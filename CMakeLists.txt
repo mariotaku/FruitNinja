@@ -199,6 +199,11 @@ endif()
 function(fn_link_game_engine_group _target _visibility)
     if (MSVC)
         target_link_libraries(${_target} ${_visibility} fruit-ninja-game)
+    elseif (APPLE)
+        # ld64 (macOS) has no --start-group/--end-group. fruit-ninja-game
+        # already PUBLIC-links mortar_engine, so CMake orders the pair and
+        # ld64's two-level namespace resolves the mutual references.
+        target_link_libraries(${_target} ${_visibility} fruit-ninja-game)
     else()
         target_link_libraries(${_target} ${_visibility}
             -Wl,--start-group fruit-ninja-game mortar_engine -Wl,--end-group)
