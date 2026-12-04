@@ -30,11 +30,22 @@
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Release"
       }
+    },
+    {
+      "name": "host-mac",
+      "displayName": "Debug (macOS, Ninja)",
+      "description": "Native macOS Debug build. Dependencies come from Homebrew (sdl2-compat, sdl2_image, freetype, tinyxml2) via find_package/FetchContent -- no vcpkg toolchain.",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/mac",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug"
+      }
     }
   ],
   "buildPresets": [
     { "name": "host", "configurePreset": "host" },
-    { "name": "host-release", "configurePreset": "host-release" }
+    { "name": "host-release", "configurePreset": "host-release" },
+    { "name": "host-mac", "configurePreset": "host-mac" }
   ],
   "testPresets": [
     {
