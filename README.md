@@ -43,6 +43,7 @@ Everything is CMake.
 | Target | Backend | Output | Build with |
 |---|---|---|---|
 | Desktop (Windows/Linux) | SDL2 + GL, ES2 shader path | executable | `cmake --preset host` |
+| Desktop (macOS) | SDL2 + GL, ES2 shader path | executable | `cmake --preset host-mac` |
 | Web | Emscripten + WebGL | static site | `tools/web/build.sh` |
 | LG webOS TV | SDL2 + GLES2 | `.ipk` | `tools/webos/build.sh` |
 | Nintendo Wii | devkitPPC + libogc, native GX | homebrew `.zip` | `tools/wii/build.sh` |
@@ -52,6 +53,21 @@ Each target has its own README with the setup details. CI builds the webOS
 one is published.
 
 Wii is playable but still rough; see `src/platform/wii/README.md`.
+
+### macOS
+
+Dependencies come from Homebrew:
+
+```
+brew install cmake ninja sdl2-compat sdl2_image freetype tinyxml2
+cmake --preset host-mac
+cmake --build --preset host-mac -j$(sysctl -n hw.ncpu)
+./build/mac/fruit-ninja
+```
+
+`sdl2_image` is only needed by the test executables. The game reads its staged
+assets from `build/mac/staging/Data`, so `FruitNinjaBada/Data` must be present
+before building.
 
 ## How to develop
 
