@@ -35,6 +35,13 @@
 #include <cstring>
 #include <ctime>
 #include <vector>
+#include <algorithm>   // Port specific: nth_element for frame-time percentiles
+
+// Port specific: no binary counterpart. Set while the window is minimized/hidden or the
+// app is backgrounded (NOT on plain FOCUS_LOST -- webOS overlays steal focus while the
+// game stays visible). run() skips sim+render+swap and blocks on events while set,
+// matching FruitNinja::OnBackground @0x001ef660 cancelling the update timer.
+static bool s_hiddenNoRender = false;
 #if defined(_WIN32)
     #include <direct.h>      // _mkdir on Windows
 #else
@@ -351,7 +358,7 @@ void Game::pollInput() {
 #endif
         if (ev.type == SDL_QUIT) {
             running = false;
-        } else if (ev.type == SDL_KEYDOWN && ev.key.keysym.sym == SDLK_F1) {
+        } else if (ev.type == SDL_KEYDOWN && !ev.key.repeat && ev.key.keysym.sym == SDLK_F1) {
             // Port specific: 4-level debug overlay cycle (dev aid, not in the binary).
             static const char* kDebugHitboxLevelNames[4] = {
                 "off", "entity", "entity+HUD", "entity+HUD+font"
@@ -364,27 +371,27 @@ void Game::pollInput() {
             snprintf(osd, sizeof(osd), "Hitbox: %s",
                      kDebugHitboxLevelNames[FN::g_DebugHitboxes]);
             OSD_AddMessage(osd);
-        } else if (ev.type == SDL_KEYDOWN && ev.key.keysym.sym == SDLK_F2) {
+        } else if (ev.type == SDL_KEYDOWN && !ev.key.repeat && ev.key.keysym.sym == SDLK_F2) {
             // Port specific: glPolygonMode(GL_LINE) around the 3D
             // entity draw pass. Desktop GL only -- no-op under GLES.
             FN::g_DebugWireframe = !FN::g_DebugWireframe;
             LOG_DEBUG("Debug", "Wireframe %s", FN::g_DebugWireframe ? "ON" : "OFF");
             // Port specific: OSD toast confirmation (binary OSD is a dead stub).
             OSD_AddMessage(FN::g_DebugWireframe ? "Wireframe: ON" : "Wireframe: OFF");
-        } else if (ev.type == SDL_KEYDOWN && ev.key.keysym.sym == SDLK_F3) {
+        } else if (ev.type == SDL_KEYDOWN && !ev.key.repeat && ev.key.keysym.sym == SDLK_F3) {
             // Port specific: FPS counter overlay (DebugFps_Draw, top-left corner).
             FN::g_ShowFps = !FN::g_ShowFps;
             LOG_DEBUG("Debug", "FPS overlay %s", FN::g_ShowFps ? "ON" : "OFF");
             // Port specific: OSD toast confirmation (binary OSD is a dead stub).
             OSD_AddMessage(FN::g_ShowFps ? "FPS overlay: ON" : "FPS overlay: OFF");
-        } else if (ev.type == SDL_KEYDOWN && ev.key.keysym.sym == SDLK_F4) {
+        } else if (ev.type == SDL_KEYDOWN && !ev.key.repeat && ev.key.keysym.sym == SDLK_F4) {
             // Port specific: OSD toast per SFX played (SoundManager::SFXPlay).
             // Display-only diagnostic; never gates actual audio.
             FN::g_bOsdSfx = !FN::g_bOsdSfx;
             LOG_DEBUG("Debug", "SFX OSD %s", FN::g_bOsdSfx ? "ON" : "OFF");
             // Port specific: OSD toast confirmation (binary OSD is a dead stub).
             OSD_AddMessage(FN::g_bOsdSfx ? "SFX OSD: ON" : "SFX OSD: OFF");
-        } else if (ev.type == SDL_KEYDOWN && ev.key.keysym.sym == SDLK_F7) {
+        } else if (ev.type == SDL_KEYDOWN && !ev.key.repeat && ev.key.keysym.sym == SDLK_F7) {
             // Port specific: debug-only, no binary equivalent
             FN::g_DebugTimeScale = (FN::g_DebugTimeScale == 1.0f) ? 0.1f : 1.0f;
             LOG_DEBUG("Debug", "timeScale = %.1f", FN::g_DebugTimeScale);
@@ -493,7 +500,7 @@ void Game::pollInput() {
                     }
                 }
             }
-        } else if (ev.type == SDL_KEYDOWN && fn_is_back_key(ev.key.keysym)) {
+        } else if (ev.type == SDL_KEYDOWN && !ev.key.repeat && fn_is_back_key(ev.key.keysym)) {
             // Port specific: ESC-as-back on desktop, and the TV remote's Back
             // key on webOS (see fn_is_back_key above). No binary counterpart --
             // the binary is touch-only Bada hardware and its one key listener
@@ -570,6 +577,7 @@ void Game::pollInput() {
             Paused();
             // Port specific: v1.6.1 FruitNinja::OnBackground @0x001ef660 -> MAMAudioController::StopAudioSubsystem (all audio).
             Mortar::SoundManager::GetInstance().StopAudioSubsystem();
+            if (ev.window.event != SDL_WINDOWEVENT_FOCUS_LOST) s_hiddenNoRender = true;
             LOG_INFO("GameSDL", "focus-loss pause (SDL_WINDOWEVENT %d)", (int)ev.window.event);
             if (inputTranslator) inputTranslator->ReleaseAllFingers();
             // Port specific: OS-timer-cancel gate (see Game.h m_bBackgrounded) -- freezes
@@ -582,6 +590,7 @@ void Game::pollInput() {
             Paused();
             // Port specific: v1.6.1 FruitNinja::OnBackground @0x001ef660 -> MAMAudioController::StopAudioSubsystem (all audio).
             Mortar::SoundManager::GetInstance().StopAudioSubsystem();
+            s_hiddenNoRender = true;
             LOG_INFO("GameSDL", "app-background pause (SDL_APP_WILLENTERBACKGROUND)");
             if (inputTranslator) inputTranslator->ReleaseAllFingers();
             // Port specific: OS-timer-cancel gate (see Game.h m_bBackgrounded).
@@ -596,6 +605,7 @@ void Game::pollInput() {
             // Port specific: v1.6.1 FruitNinja::OnForeground @0x001ef6dc -> StartAudioSubsystem.
             Mortar::SoundManager::GetInstance().StartAudioSubsystem();
             UnPaused();
+            if (ev.window.event == SDL_WINDOWEVENT_RESTORED) s_hiddenNoRender = false;
             LOG_INFO("GameSDL", "focus-gained unpause (SDL_WINDOWEVENT %d)", (int)ev.window.event);
             // Port specific: OS-timer-cancel gate (see Game.h m_bBackgrounded) -- restarts
             // stepUpdate() next iteration. No explicit dt-reference reset needed: run()'s
@@ -609,9 +619,13 @@ void Game::pollInput() {
             // Port specific: v1.6.1 FruitNinja::OnForeground @0x001ef6dc -> StartAudioSubsystem.
             Mortar::SoundManager::GetInstance().StartAudioSubsystem();
             UnPaused();
+            s_hiddenNoRender = false;
             LOG_INFO("GameSDL", "app-foreground unpause (SDL_APP_DIDENTERFOREGROUND)");
             // Port specific: OS-timer-cancel gate (see Game.h m_bBackgrounded).
             m_bBackgrounded = false;
+        } else if (ev.type == SDL_WINDOWEVENT && ev.window.event == SDL_WINDOWEVENT_SHOWN) {
+            // Port specific: window shown again after HIDDEN -- resume rendering.
+            s_hiddenNoRender = false;
         } else {
             // Port specific: accumulate touch events into pending state; dispatch
             // happens in stepUpdate()->DispatchForSimTick() (#173 fix).
@@ -750,17 +764,71 @@ void Game::run() {
     // Detect actual vsync state and display refresh target once at loop entry.
     // SDL_GL_SetSwapInterval(1) is a request that drivers may ignore; check
     // the actual interval rather than assuming the request was honoured.
-    bool vsyncOn = (SDL_GL_GetSwapInterval() != 0);
+    // Port specific: SDL_GL_GetSwapInterval() reports only what was REQUESTED; a driver
+    // may accept it and still not block in SwapWindow. apiVsync is the claim, vsyncOn
+    // the measured verdict (probe below); until the probe ends we trust the API.
+    const bool apiVsync = (SDL_GL_GetSwapInterval() != 0);
+    bool vsyncOn = apiVsync;
     double targetMs = 1000.0 / 60.0;
     {
         SDL_DisplayMode dm;
         int win = SDL_GetWindowDisplayIndex(static_cast<SDL_Window*>(window));
-        if (SDL_GetCurrentDisplayMode(win < 0 ? 0 : win, &dm) == 0 && dm.refresh_rate > 0) {
+        // refresh_rate 0 (unknown) or < 24 (bogus/power-save) -> assume 60 Hz.
+        if (SDL_GetCurrentDisplayMode(win < 0 ? 0 : win, &dm) == 0 && dm.refresh_rate >= 24) {
             targetMs = 1000.0 / dm.refresh_rate;
         }
     }
 
+    // Vsync probe: swap-to-swap intervals over the first kProbeFrames presented frames
+    // (re-run after returning from background). Median < 0.5 x refresh period means
+    // SwapWindow is not blocking -> sleep fallback.
+    const int kProbeFrames = 30;
+    const int kProbeSkip = 2;
+    float probeBuf[kProbeFrames];
+    int probeCount = 0, probeSeen = 0;
+    bool probing = apiVsync;
+    bool probeLogged = false;
+    double lastSwapMs = -1.0;
+
+    // Frame-time stats (--fps): fixed ring, no per-frame allocation.
+    const int kRing = 1024;
+    static float ring[kRing];
+    static float scratch[kRing];
+    int ringN = 0, ringHead = 0;
+    int stFrames = 0, stSlow = 0, stSteps[4] = {0, 0, 0, 0};
+    double stSumMs = 0.0, stMaxMs = 0.0, stDroppedMs = 0.0, stWindowMs = 0.0;
+#if FN_RENDER_STATS
+    double rsDraws = 0.0, rsBinds = 0.0, rsProg = 0.0, rsUpload = 0.0;
+#endif
+
+    double nextFallbackMs = -1.0;
+    bool wasHidden = false;
+
     while (running) {
+        // Port specific: minimized/hidden/backgrounded -> no sim, no render, no swap
+        // (binary OnBackground @0x001ef660 cancels the update timer). Block on events.
+        if (s_hiddenNoRender) {
+            wasHidden = true;
+            SDL_WaitEventTimeout(NULL, 100);   // NULL: peek only; pollInput consumes
+            pollInput();
+            last = SDL_GetPerformanceCounter();
+            continue;
+        }
+        if (wasHidden) {
+            wasHidden = false;
+            probing = apiVsync;
+            probeCount = probeSeen = 0;
+            probeLogged = false;
+            vsyncOn = apiVsync;
+            lastSwapMs = -1.0;
+            nextFallbackMs = -1.0;
+            ringN = ringHead = 0;
+            stFrames = stSlow = 0;
+            stSteps[0] = stSteps[1] = stSteps[2] = stSteps[3] = 0;
+            stSumMs = stMaxMs = stDroppedMs = stWindowMs = 0.0;
+            last = SDL_GetPerformanceCounter();
+        }
+
         Uint64 now = SDL_GetPerformanceCounter();
         double ms = static_cast<double>(now - last) * 1000.0 / freq;
         last = now;
@@ -804,6 +872,11 @@ void Game::run() {
         bool freeze = m_bBackgrounded &&
                       game_work.mMainScreen && game_work.mMainScreen->IsInGameplay();
         int steps = freeze ? 0 : driver.advance(ms);
+        {
+            // Port specific: time discarded by the spiral-of-death cap (stats only).
+            double capMs = driver.frameMs * driver.maxSteps;
+            if (!freeze && ms > capMs) stDroppedMs += ms - capMs;
+        }
         for (int i = 0; i < steps && running; ++i) {
             stepUpdate();
 #if defined(FN_RENDER_INTERP) && FN_RENDER_INTERP
@@ -834,6 +907,31 @@ void Game::run() {
         }
 
         renderFrame(static_cast<float>(driver.alpha()), steps);
+
+        // Vsync probe sample: interval between consecutive swaps.
+        if (probing) {
+            double swapMs = static_cast<double>(SDL_GetPerformanceCounter()) * 1000.0 / freq;
+            if (lastSwapMs >= 0.0 && ++probeSeen > kProbeSkip) {
+                probeBuf[probeCount++] = static_cast<float>(swapMs - lastSwapMs);
+            }
+            lastSwapMs = swapMs;
+            if (probeCount >= kProbeFrames) {
+                std::nth_element(probeBuf, probeBuf + kProbeFrames / 2, probeBuf + kProbeFrames);
+                double med = probeBuf[kProbeFrames / 2];
+                vsyncOn = !(med < 0.5 * targetMs);
+                probing = false;
+                if (!probeLogged) {
+                    probeLogged = true;
+                    printf("[vsync] api=on median_swap=%.2fms refresh=%.2fms -> %s\n",
+                           med, targetMs, vsyncOn ? "blocking" : "NOT blocking, sleep fallback");
+                    fflush(stdout);
+                }
+            }
+        } else if (!apiVsync && !probeLogged) {
+            probeLogged = true;
+            printf("[vsync] api=off -> sleep fallback\n");
+            fflush(stdout);
+        }
 
         // Port specific: "Limit to 60 FPS" (FN::g_FpsCap60, SettingsScreen
         // checkbox) -- caps PRESENT rate only, sim stays the fixed 60 Hz
@@ -876,13 +974,75 @@ void Game::run() {
         }
 
         if (!vsyncOn) {
-            double frameMs = static_cast<double>(SDL_GetPerformanceCounter() - frameStart) * 1000.0 / freq;
+            // Port specific: sleep fallback on a deadline grid (same idea as
+            // s_nextPresentMs): the deadline advances one period from the SCHEDULED
+            // time so SDL_Delay's ms truncation/jitter does not accumulate; resync
+            // when more than one frame late.
             double cappedTargetMs = (FN::g_FpsCap60 && capTargetMs > targetMs) ? capTargetMs : targetMs;
-            if (frameMs < cappedTargetMs) {
-                SDL_Delay(static_cast<Uint32>(cappedTargetMs - frameMs));
+            double nowMs = static_cast<double>(SDL_GetPerformanceCounter()) * 1000.0 / freq;
+            (void)frameStart;
+            if (nextFallbackMs < 0.0) nextFallbackMs = nowMs;
+            double delayMs = nextFallbackMs - nowMs;
+            if (delayMs >= 1.0) {
+                SDL_Delay(static_cast<Uint32>(delayMs));
             }
-        } else if (steps == 0 && !FN::g_FpsCap60) {
-            SDL_Delay(1);   // vsync on but not blocking (e.g. minimized) -- don't peg a core
+            if (nowMs - nextFallbackMs > cappedTargetMs) nextFallbackMs = nowMs;
+            nextFallbackMs += cappedTargetMs;
+        } else {
+            nextFallbackMs = -1.0;
+            if (steps == 0 && !FN::g_FpsCap60) {
+                SDL_Delay(1);   // vsync on but not blocking (e.g. minimized) -- don't peg a core
+            }
+        }
+
+        // Frame-time stats (--fps only). printf, not LOG_*: LOG_* is errors-only on
+        // webOS release builds.
+        if (FN::g_ShowFps) {
+            ring[ringHead] = static_cast<float>(ms);
+            ringHead = (ringHead + 1) % kRing;
+            if (ringN < kRing) ++ringN;
+            ++stFrames;
+            stSumMs += ms;
+            stWindowMs += ms;
+            if (ms > stMaxMs) stMaxMs = ms;
+            if (ms > 1.5 * targetMs) ++stSlow;
+            ++stSteps[steps > 3 ? 3 : (steps < 0 ? 0 : steps)];
+#if FN_RENDER_STATS
+            if (Renderer* r = Renderer::GetInstance()) {
+                const Renderer::RenderStats& rs = r->LastFrameStats();
+                rsDraws  += rs.drawCalls2D + rs.drawCalls3D;
+                rsBinds  += rs.textureBinds;
+                rsProg   += rs.programSwitches;
+                rsUpload += rs.uploadBytes;
+            }
+#endif
+            if (stWindowMs >= 5000.0 && ringN > 0) {
+                for (int i = 0; i < ringN; ++i) scratch[i] = ring[i];
+                int i50 = ringN * 50 / 100, i95 = ringN * 95 / 100, i99 = ringN * 99 / 100;
+                if (i99 > ringN - 1) i99 = ringN - 1;
+                std::nth_element(scratch, scratch + i50, scratch + ringN);
+                float p50 = scratch[i50];
+                std::nth_element(scratch, scratch + i95, scratch + ringN);
+                float p95 = scratch[i95];
+                std::nth_element(scratch, scratch + i99, scratch + ringN);
+                float p99 = scratch[i99];
+                printf("[frametime] frames=%d avg=%.2f p50=%.2f p95=%.2f p99=%.2f max=%.2f ms slow(>1.5x%.1f)=%d "
+                       "steps0/1/2/3+=%d/%d/%d/%d dropped=%.1fms vsync=%s",
+                       stFrames, stSumMs / stFrames, p50, p95, p99, stMaxMs, targetMs, stSlow,
+                       stSteps[0], stSteps[1], stSteps[2], stSteps[3], stDroppedMs,
+                       probing ? "probing" : (vsyncOn ? "blocking" : (apiVsync ? "api-on-not-blocking" : "off")));
+#if FN_RENDER_STATS
+                printf(" draws=%.1f binds=%.1f progsw=%.1f upload=%.0fB",
+                       rsDraws / stFrames, rsBinds / stFrames, rsProg / stFrames, rsUpload / stFrames);
+                rsDraws = rsBinds = rsProg = rsUpload = 0.0;
+#endif
+                printf("\n");
+                fflush(stdout);
+                ringN = ringHead = 0;
+                stFrames = stSlow = 0;
+                stSteps[0] = stSteps[1] = stSteps[2] = stSteps[3] = 0;
+                stSumMs = stMaxMs = stDroppedMs = stWindowMs = 0.0;
+            }
         }
     }
 }

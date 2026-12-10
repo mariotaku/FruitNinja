@@ -331,7 +331,9 @@ int main(int argc, char* argv[]) {
         return 1;
     }
     guard.gl = gl;
-    SDL_GL_SetSwapInterval(1);
+    if (SDL_GL_SetSwapInterval(1) != 0) {
+        LOG_WARN("mainSDL", "SDL_GL_SetSwapInterval(1) failed: %s (run() falls back to sleep pacing)", SDL_GetError());
+    }
 
     if (!gl_load_functions()) {
         LOG_ERROR("mainSDL", "Failed to load required GL functions");
@@ -358,6 +360,40 @@ int main(int argc, char* argv[]) {
         GLint gotDepth = 0;
         glGetIntegerv(GL_DEPTH_BITS, &gotDepth);
         LOG_INFO("GL", "depth buffer bits: %d (requested 24)", gotDepth);
+        if (gotDepth == 0) {
+            // Port specific: some drivers expose only a 16-bit depth pixel format and
+            // reject a 24-bit request outright. Recreate window + context requesting
+            // 16 bits (same windowFlags, so the webOS fullscreen path is unchanged)
+            // before giving up.
+            LOG_ERROR("GL", "context has 0 depth bits at 24-bit request; retrying with 16-bit depth.");
+            SDL_GL_DeleteContext(gl);
+            guard.gl = 0;
+            SDL_DestroyWindow(window);
+            guard.window = 0;
+            SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 16);
+            window = SDL_CreateWindow("Fruit Ninja",
+                SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
+                winW, winH, windowFlags);
+            if (!window) {
+                LOG_ERROR("mainSDL", "Window failed (16-bit depth retry): %s", SDL_GetError());
+                return 1;
+            }
+            guard.window = window;
+            gl = SDL_GL_CreateContext(window);
+            if (!gl) {
+                LOG_ERROR("mainSDL", "GL context failed (16-bit depth retry): %s", SDL_GetError());
+                return 1;
+            }
+            guard.gl = gl;
+            SDL_GL_SetSwapInterval(1);
+            if (!gl_load_functions()) {
+                LOG_ERROR("mainSDL", "Failed to load required GL functions (16-bit depth retry)");
+                return 1;
+            }
+            gotDepth = 0;
+            glGetIntegerv(GL_DEPTH_BITS, &gotDepth);
+            LOG_INFO("GL", "depth buffer bits after retry: %d (requested 16)", gotDepth);
+        }
         if (gotDepth == 0) {
             LOG_ERROR("GL", "FATAL: context has 0 depth bits; depth test cannot occlude (splats would cover fruits).");
             return 1;
