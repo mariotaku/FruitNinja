@@ -221,6 +221,15 @@ private:
     // fresh synthesized press.
     bool fingerSuspended[16];
 
+    // DIFFERS (see PushPress in the .cpp): a channel pressed since the last
+    // DispatchForSimTick that is released before that dispatch has its
+    // Touch::OnReleased deferred (pendingRelease) until after the next
+    // Touch::Update(0), so a same-tick tap is visible in states1 for one tick.
+    bool pressedSinceDispatch[16];
+    bool pendingRelease[16];
+    void PushPress(int ch, float gx, float gy);
+    void PushRelease(int ch);
+
     // Convert normalized SDL touch coords to game coords (centred ortho).
     void TransformTouchNormalized(float nx, float ny, float& gx, float& gy);
 
@@ -258,6 +267,7 @@ public:
     bool TestGetFingerActive(int ch) const { return ch >= 0 && ch < 16 ? fingerActive[ch] : false; }
     float TestGetFingerX(int ch) const { return ch >= 0 && ch < 16 ? fingerX[ch] : 0.0f; }
     float TestGetFingerY(int ch) const { return ch >= 0 && ch < 16 ? fingerY[ch] : 0.0f; }
+    bool TestGetPendingRelease(int ch) const { return ch >= 0 && ch < 16 ? pendingRelease[ch] : false; }
     bool TestGetFingerSuspended(int ch) const { return ch >= 0 && ch < 16 ? fingerSuspended[ch] : false; }
 #endif
 };

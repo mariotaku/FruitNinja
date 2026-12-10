@@ -69,6 +69,39 @@ InputTranslatorSDL::InputTranslatorSDL()
     memset(fingerActive, 0, sizeof(fingerActive));
     memset(fingerMap, 0xFF, sizeof(fingerMap));
     memset(fingerSuspended, 0, sizeof(fingerSuspended));
+    memset(pressedSinceDispatch, 0, sizeof(pressedSinceDispatch));
+    memset(pendingRelease, 0, sizeof(pendingRelease));
+}
+
+// DIFFERS: original = poll model loses sub-tick taps (v1.6.1 Mortar::Touch::Update
+// @0x00242d14 / _Update @0x00242958 snapshot states2 -> states1 once per frame; the
+// Bada hardware reports held state, so a press that is also released inside one
+// frame is simply never reported), using deferred release because SDL delivers
+// discrete events and TV frames can exceed one sim tick: DOWN(-1) and UP(1)
+// applied in one Touch::Update drain leave states1 showing only phase 1, so no
+// TouchDown callback / TouchInRegion (needs phase<1) ever sees the tap.
+// A release for a channel pressed since the last dispatch is held back until
+// DispatchForSimTick has run Touch::Update(0) (press visible for one tick), then
+// pushed into the ring and applied by the next tick's drain. Always flushed by
+// DispatchForSimTick or ReleaseAllFingers, so a finger can never stay stuck.
+void InputTranslatorSDL::PushPress(int ch, float gx, float gy) {
+    if (pendingRelease[ch]) {
+        // Re-press on a channel whose release is still deferred: send the
+        // release now to keep ring order (the new DOWN merges into the dying
+        // slot -- rare sub-tick double-tap, accepted).
+        pendingRelease[ch] = false;
+        Mortar::Touch::GetInstance().OnReleased(ch + 1);
+    }
+    pressedSinceDispatch[ch] = true;
+    Mortar::Touch::GetInstance().OnPressed(ch + 1, gx, gy);
+}
+
+void InputTranslatorSDL::PushRelease(int ch) {
+    if (pressedSinceDispatch[ch]) {
+        pendingRelease[ch] = true;
+        return;
+    }
+    Mortar::Touch::GetInstance().OnReleased(ch + 1);
 }
 
 // Port specific: see the out-of-window release/re-press header comment block
@@ -190,7 +223,7 @@ void InputTranslatorSDL::PointerPressHoverChannel(float gx, float gy) {
     // out-of-window suspend/resume path, so keep it clear here.
     fingerSuspended[HOVER_CHANNEL] = false;
 
-    Mortar::Touch::GetInstance().OnPressed(HOVER_CHANNEL + 1, gx, gy);
+    PushPress(HOVER_CHANNEL, gx, gy);
     TLOG("MOTION press ch=%d game=(%g,%g)\n", HOVER_CHANNEL, gx, gy);
 }
 
@@ -201,7 +234,7 @@ void InputTranslatorSDL::PointerReleaseHoverChannel() {
 
     fingerActive[HOVER_CHANNEL] = false;
 
-    Mortar::Touch::GetInstance().OnReleased(HOVER_CHANNEL + 1);
+    PushRelease(HOVER_CHANNEL);
     TLOG("MOTION release ch=%d\n", HOVER_CHANNEL);
 }
 
@@ -235,6 +268,16 @@ void InputTranslatorSDL::ReleaseAllFingers() {
 
         fingerActive[ch]    = false;
         fingerSuspended[ch] = false;
+    }
+
+    // Flush deferred releases too (finger already cleared on the SDL side),
+    // so a focus-loss can never leave a deferred release un-sent.
+    for (int ch = 0; ch < 16; ++ch) {
+        if (pendingRelease[ch]) {
+            Mortar::Touch::GetInstance().OnReleased(ch + 1);
+        }
+        pendingRelease[ch]       = false;
+        pressedSinceDispatch[ch] = false;
     }
 
     // Drain the releases we just queued so the next sim tick starts clean.
@@ -294,7 +337,7 @@ void InputTranslatorSDL::DrainSDLEvent(const SDL_Event& ev, SDL_Window* window) 
 
         // Push into the Touch ring buffer immediately -- preserves the DOWN
         // edge even if an UP arrives before the next DispatchForSimTick.
-        Mortar::Touch::GetInstance().OnPressed(ch + 1, gx, gy);
+        PushPress(ch, gx, gy);
         break;
     }
 
@@ -326,7 +369,7 @@ void InputTranslatorSDL::DrainSDLEvent(const SDL_Event& ev, SDL_Window* window) 
             TLOG("OUT-OF-WINDOW ch=%d raw=(%g,%g) -- synthesizing release at last in-bounds (%g,%g)\n",
                  ch, ev.tfinger.x, ev.tfinger.y, fingerX[ch], fingerY[ch]);
 
-            Mortar::Touch::GetInstance().OnReleased(ch + 1);
+            PushRelease(ch);
             fingerSuspended[ch] = true;
             break;  // do not update fingerX/Y to the out-of-bounds coord
         }
@@ -343,7 +386,7 @@ void InputTranslatorSDL::DrainSDLEvent(const SDL_Event& ev, SDL_Window* window) 
             TLOG("RE-ENTER-WINDOW ch=%d raw=(%g,%g) game=(%g,%g) -- synthesizing fresh press\n",
                  ch, ev.tfinger.x, ev.tfinger.y, gx, gy);
 
-            Mortar::Touch::GetInstance().OnPressed(ch + 1, gx, gy);
+            PushPress(ch, gx, gy);
             break;
         }
 
@@ -406,7 +449,7 @@ void InputTranslatorSDL::DrainSDLEvent(const SDL_Event& ev, SDL_Window* window) 
         // Push release into the Touch ring buffer immediately. The DOWN (if
         // any) is already in the ring ahead of this UP, so Touch::Update(0.0f)
         // applies them in order. No edge lost.
-        Mortar::Touch::GetInstance().OnReleased(ch + 1);
+        PushRelease(ch);
         break;
     }
 
@@ -454,7 +497,7 @@ void InputTranslatorSDL::DrainSDLEvent(const SDL_Event& ev, SDL_Window* window) 
                     TLOG("MOUSEBUTTONDOWN (fallback) ch=%d raw=(%g,%g) game=(%g,%g)\n",
                          ch, nx, ny, gx, gy);
 
-                    Mortar::Touch::GetInstance().OnPressed(ch + 1, gx, gy);
+                    PushPress(ch, gx, gy);
                 }
             }
         }
@@ -493,7 +536,7 @@ void InputTranslatorSDL::DrainSDLEvent(const SDL_Event& ev, SDL_Window* window) 
                 if (!wasOut && nowOut) {
                     TLOG("MOUSEMOTION (fallback) OUT-OF-WINDOW ch=%d -- synthesizing release at last in-bounds (%g,%g)\n",
                          MOUSE_CHANNEL, fingerX[MOUSE_CHANNEL], fingerY[MOUSE_CHANNEL]);
-                    Mortar::Touch::GetInstance().OnReleased(MOUSE_CHANNEL + 1);
+                    PushRelease(MOUSE_CHANNEL);
                     fingerSuspended[MOUSE_CHANNEL] = true;
                 } else if (wasOut && !nowOut) {
                     float gx, gy;
@@ -503,7 +546,7 @@ void InputTranslatorSDL::DrainSDLEvent(const SDL_Event& ev, SDL_Window* window) 
                     fingerSuspended[MOUSE_CHANNEL] = false;
                     TLOG("MOUSEMOTION (fallback) RE-ENTER-WINDOW ch=%d game=(%g,%g) -- synthesizing fresh press\n",
                          MOUSE_CHANNEL, gx, gy);
-                    Mortar::Touch::GetInstance().OnPressed(MOUSE_CHANNEL + 1, gx, gy);
+                    PushPress(MOUSE_CHANNEL, gx, gy);
                 } else if (wasOut) {
                     TransformTouchNormalized(nx, ny, fingerX[MOUSE_CHANNEL], fingerY[MOUSE_CHANNEL]);
                     TLOG("MOUSEMOTION (fallback) MOVE (suspended, still out) ch=%d\n", MOUSE_CHANNEL);
@@ -582,14 +625,19 @@ void InputTranslatorSDL::DrainSDLEvent(const SDL_Event& ev, SDL_Window* window) 
 
         SDL_FingerID mouseId = (SDL_FingerID)SDL_TOUCH_MOUSEID;
         int ch = MOUSE_CHANNEL;
+        if (ev.button.button != SDL_BUTTON_LEFT) break;
         if (!fingerActive[ch] || fingerMap[ch] != mouseId) break;
 
         TLOG("MOUSEBUTTONUP (drain) ch=%d game=(%g,%g)\n", ch, fingerX[ch], fingerY[ch]);
 
+        // A suspended (out-of-window) channel already released to the engine
+        // on the OUT crossing -- no second release; clear the flag either way.
+        bool wasSuspended = fingerSuspended[ch];
         fingerActive[ch] = false;
+        fingerSuspended[ch] = false;
         ReleaseFingerId(mouseId);
 
-        Mortar::Touch::GetInstance().OnReleased(ch + 1);
+        if (!wasSuspended) PushRelease(ch);
         break;
     }
 
@@ -632,6 +680,10 @@ void InputTranslatorSDL::DrainSDLEvent(const SDL_Event& ev, SDL_Window* window) 
 // _Update copies BEFORE it runs State::Update on states2, a released slot keeps
 // a non-zero extId/touchId in states1 for exactly one tick -- that one tick is
 // what makes SendIndividualTouchCallbacks' mask-4 release a true edge.
+// TODO: catch-up steps -- GameSDL polls input once then runs N stepUpdate; step 1's
+// Touch::Update(0) drains the whole ring and steps 2..N see no new edges, so a
+// frame spanning several ticks collapses press/move history into one tick.
+// Fixing it needs per-step ring slicing in GameSDL's loop (out of scope here).
 void InputTranslatorSDL::DispatchForSimTick() {
     // Port specific: FN::g_MotionMode is written directly by SettingsScreen /
     // the F5 hotkey -- no SDL event announces the flip. Poll it here: on any
@@ -644,4 +696,14 @@ void InputTranslatorSDL::DispatchForSimTick() {
     }
 
     Mortar::Touch::GetInstance().Update(0.0f);
+
+    // Presses are now visible in states1; send any deferred releases so the
+    // next tick's drain applies them (see PushPress/PushRelease DIFFERS).
+    for (int ch = 0; ch < 16; ++ch) {
+        pressedSinceDispatch[ch] = false;
+        if (pendingRelease[ch]) {
+            pendingRelease[ch] = false;
+            Mortar::Touch::GetInstance().OnReleased(ch + 1);
+        }
+    }
 }
