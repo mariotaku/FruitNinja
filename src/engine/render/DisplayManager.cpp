@@ -51,6 +51,7 @@ void DisplayManager::BeginFrame() {
     // or survive into the wrong frame).
     if (Renderer* r = Renderer::GetInstance()) {
         r->InvalidateStateCache();
+        r->RollFrameStats();   // Port specific: FN_RENDER_STATS per-frame snapshot
     }
 
     // ASM-spec v1.6.1 GlClientStates::Reset @0x00258000: frame top disables GL_BLEND

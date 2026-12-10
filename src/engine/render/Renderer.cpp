@@ -28,8 +28,12 @@
 
 Renderer* Renderer::s_instance = nullptr;
 
+
 #if defined(FRUIT_PLATFORM_WII)
-Renderer::Renderer() : m_Merge2DPreTransform(false), m_WhiteTexBuf(nullptr), m_WhiteTex(kWhiteTexSentinel) {}
+Renderer::Renderer() : m_Merge2DPreTransform(false), m_WhiteTexBuf(nullptr), m_WhiteTex(kWhiteTexSentinel) {
+    memset(&m_Stats, 0, sizeof(m_Stats));
+    memset(&m_LastStats, 0, sizeof(m_LastStats));
+}
 
 // Stage-2 2D batching is GL-backend only; GX draws immediately, so the
 // barrier call sites (DisplayManager, portable setters) link against this.
@@ -38,12 +42,13 @@ void Renderer::Flush2D() {}
 Renderer::Renderer()
     : m_Merge2DPreTransform(FN_2D_PRETRANSFORM_DEFAULT != 0),
       m_QuadVBO(0), m_WhiteTex(0), m_RingCursor(0),
-      m_BatchTex(0), m_BatchPreXf(false) {
+      m_Batch2DUsed(0), m_BatchTex(0), m_BatchPreXf(false) {
+    memset(&m_Stats, 0, sizeof(m_Stats));
+    memset(&m_LastStats, 0, sizeof(m_LastStats));
     memset(&m_GLState, 0, sizeof(m_GLState));
     memset(m_BatchMVP, 0, sizeof(m_BatchMVP));
 #if defined(FRUIT_PLATFORM_WEBOS)
     memset(m_PoolVBO, 0, sizeof(m_PoolVBO));
-    memset(m_PoolVBOCap, 0, sizeof(m_PoolVBOCap));
     m_PoolVBONext = 0;
 #endif
 }
@@ -65,6 +70,7 @@ void Renderer::SetBlendEnabled(bool enabled) {
         // blend state -- draw them before it changes.
         Flush2D();
         if (enabled) glEnable(GL_BLEND); else glDisable(GL_BLEND);
+        FN_RSTAT(m_Stats.blendChanges++);
         m_GLState.blendOn = enabled;
         m_GLState.blendValid = true;
     }
@@ -79,6 +85,7 @@ void Renderer::SetCullFaceEnabled(bool enabled) {
         // Stage-2 barrier: see SetBlendEnabled.
         Flush2D();
         if (enabled) glEnable(GL_CULL_FACE); else glDisable(GL_CULL_FACE);
+        FN_RSTAT(m_Stats.cullChanges++);
         m_GLState.cullOn = enabled;
         m_GLState.cullValid = true;
     }
@@ -95,6 +102,7 @@ void Renderer::BindTextureForUpload(uint32_t texId) {
     // drain them before the upload can touch anything.
     Flush2D();
     glBindTexture(GL_TEXTURE_2D, (GLuint)texId);
+    FN_RSTAT(m_Stats.textureBinds++);
     m_GLState.boundTex = (GLuint)texId;
     m_GLState.boundTexValid = true;
     m_GLState.requestedTex = texId;   // mirror the legacy eager binding
@@ -112,7 +120,7 @@ void Renderer::NotifyTextureDeleted(uint32_t texId) {
     // earlier in the same frame should Flush2D() BEFORE deleting. In
     // practice all deletion sites (screen teardown, test cleanup) sit
     // outside active 2D drawing, so the batch is empty here.
-    if (!m_Batch2D.empty() && m_BatchTex == (GLuint)texId) {
+    if (m_Batch2DUsed != 0 && m_BatchTex == (GLuint)texId) {
         Flush2D();
     }
     // GL rebinds 0 when the currently-bound texture is deleted; mirror that,
@@ -125,6 +133,11 @@ void Renderer::NotifyTextureDeleted(uint32_t texId) {
         m_GLState.requestedTex = 0;
     }
 #endif
+}
+
+void Renderer::RollFrameStats() {
+    m_LastStats = m_Stats;
+    memset(&m_Stats, 0, sizeof(m_Stats));
 }
 
 void Renderer::InvalidateStateCache() {

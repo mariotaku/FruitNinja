@@ -61,6 +61,17 @@ bool Renderer::init() {
     glActiveTexture(GL_TEXTURE0);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
+    // Port specific: tightly-packed pixel unpack for every texture upload
+    // (RGB / RGB565 / RGBA5551 rows are not 4-byte aligned; the GL default of
+    // 4 would skew them). FontInterface already sets the same value; nothing
+    // in the port relies on alignment 4 (RGBA8 rows are 4-aligned either way).
+    glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+
+    // Port specific: 2D batch staging buffer, allocated once (zero-filled once
+    // here) and reused through a used-bytes cursor -- no per-flush memset.
+    m_Batch2D.resize((size_t)kRingSize);
+    m_Batch2DUsed = 0;
+
     // Port specific: allocate the persistent 2D ring storage once.
     glGenBuffers(1, &m_QuadVBO);
     glBindBuffer(GL_ARRAY_BUFFER, m_QuadVBO);
@@ -86,7 +97,7 @@ bool Renderer::init() {
 }
 
 void Renderer::shutdown() {
-    m_Batch2D.clear();   // drop, don't draw -- the GL objects are going away
+    m_Batch2DUsed = 0;   // drop, don't draw -- the GL objects are going away
     m_Quad2D.Destroy();
     m_Mesh3D.Destroy();
     if (m_WhiteTex) {
@@ -104,7 +115,6 @@ void Renderer::shutdown() {
             glDeleteBuffers(1, &m_PoolVBO[i]);
             m_PoolVBO[i] = 0;
         }
-        m_PoolVBOCap[i] = 0;
     }
     m_PoolVBONext = 0;
 #endif
@@ -164,19 +174,19 @@ void Renderer::DrawShaded2D(const void* verts, int vertCount, int stride,
 
     // Batch break: texture change, pre-transform mode change, MVP change
     // (only when not pre-transforming), or ring overflow.
-    if (!m_Batch2D.empty()) {
+    if (m_Batch2DUsed != 0) {
         bool brk = (m_BatchTex != effectiveTex) || (m_BatchPreXf != preXf);
         if (!brk && !preXf) {
             brk = (memcmp(m_BatchMVP, M, sizeof(m_BatchMVP)) != 0);
         }
-        if (!brk && m_Batch2D.size() + newBytes > (size_t)kRingSize) {
+        if (!brk && m_Batch2DUsed + newBytes > (size_t)kRingSize) {
             brk = true;
         }
         if (brk) {
             Flush2D();
         }
     }
-    if (m_Batch2D.empty()) {
+    if (m_Batch2DUsed == 0) {
         m_BatchTex   = effectiveTex;
         m_BatchPreXf = preXf;
         if (!preXf) {
@@ -184,8 +194,14 @@ void Renderer::DrawShaded2D(const void* verts, int vertCount, int stride,
         }
     }
 
-    const size_t base = m_Batch2D.size();
-    m_Batch2D.resize(base + newBytes);
+    const size_t base = m_Batch2DUsed;
+    // Degenerate single submission larger than the whole ring (batch already
+    // flushed above, so base == 0): grow the staging buffer, as the old
+    // vector-backed batch did. Never taken for ring-sized draws.
+    if (base + newBytes > m_Batch2D.size()) {
+        m_Batch2D.resize(base + newBytes);
+    }
+    m_Batch2DUsed = base + newBytes;
     Shaded2DVertex* dst = reinterpret_cast<Shaded2DVertex*>(&m_Batch2D[base]);
     const unsigned char* src = static_cast<const unsigned char*>(verts);
 
@@ -223,13 +239,14 @@ void Renderer::DrawShaded2D(const void* verts, int vertCount, int stride,
 // See Renderer.h for the full contract. Draws the pending 2D batch: one ring
 // upload + one glDrawArrays(GL_TRIANGLES), state-cached, no trailing restore.
 void Renderer::Flush2D() {
-    const size_t bytes = m_Batch2D.size();
+    const size_t bytes = m_Batch2DUsed;
     if (bytes == 0) return;
     const int vertCount = (int)(bytes / sizeof(Shaded2DVertex));
     GLStateShadow& st = m_GLState;
 
     if (!st.programValid || st.program != m_Quad2D.Program()) {
         m_Quad2D.Use();
+        FN_RSTAT(m_Stats.programSwitches++);
         st.program = m_Quad2D.Program();
         st.programValid = true;
     }
@@ -251,12 +268,17 @@ void Renderer::Flush2D() {
 
     if (!st.boundTexValid || st.boundTex != m_BatchTex) {
         glBindTexture(GL_TEXTURE_2D, m_BatchTex);
+        FN_RSTAT(m_Stats.textureBinds++);
         st.boundTex = m_BatchTex;
         st.boundTexValid = true;
     }
 
     const GLsizeiptr size = (GLsizeiptr)bytes;
     const void* packed = &m_Batch2D[0];
+    FN_RSTAT(m_Stats.drawCalls2D++);
+    FN_RSTAT(m_Stats.vertices += (uint32_t)vertCount);
+    FN_RSTAT(m_Stats.uploadCalls++);
+    FN_RSTAT(m_Stats.uploadBytes += (uint32_t)size);
 
 #if defined(FRUIT_PLATFORM_WEBOS)
     // Port specific: webOS TV vendor GL drivers stall the CPU on a
@@ -276,14 +298,14 @@ void Renderer::Flush2D() {
             glEnableVertexAttribArray(2);
             st.ringReady = true;
         }
-        if (size > m_PoolVBOCap[i]) {
-            m_PoolVBOCap[i] = (size + 4095) & ~(GLsizeiptr)4095;
-        }
-        glBufferData(GL_ARRAY_BUFFER, m_PoolVBOCap[i], NULL, GL_DYNAMIC_DRAW);
+        // Orphan at roundup(size, 4096) for THIS flush (no monotonic per-slot
+        // cap: a slot that once held a big batch no longer re-allocates the
+        // big size on every later small flush).
+        glBufferData(GL_ARRAY_BUFFER, (size + 4095) & ~(GLsizeiptr)4095, NULL, GL_DYNAMIC_DRAW);
         glBufferSubData(GL_ARRAY_BUFFER, 0, size, packed);
         ConfigureRingAttribs();  // attrib pointers capture the bound buffer object
         glDrawArrays(GL_TRIANGLES, 0, vertCount);
-        m_Batch2D.clear();
+        m_Batch2DUsed = 0;
         return;
     }
 #endif
@@ -309,7 +331,7 @@ void Renderer::Flush2D() {
         glDrawArrays(GL_TRIANGLES, 0, vertCount);
         m_RingCursor = kRingSize;
         st.ringReady = false;
-        m_Batch2D.clear();
+        m_Batch2DUsed = 0;
         return;
     }
 
@@ -323,7 +345,7 @@ void Renderer::Flush2D() {
     glBufferSubData(GL_ARRAY_BUFFER, (GLintptr)m_RingCursor, size, packed);
     glDrawArrays(GL_TRIANGLES, (GLint)(m_RingCursor / (GLsizeiptr)sizeof(Shaded2DVertex)), vertCount);
     m_RingCursor += size;   // size is a multiple of 24, cursor stays aligned
-    m_Batch2D.clear();      // keeps capacity -- no per-frame reallocation
+    m_Batch2DUsed = 0;      // cursor reset -- no per-frame memset/realloc
 }
 
 // See Renderer.h for the full contract. Port specific: state-cached; no
@@ -339,6 +361,7 @@ void Renderer::DrawMesh3D(GLuint vbo, GLuint ibo, int vertCount, int indexCount,
 
     if (!st.programValid || st.program != m_Mesh3D.Program()) {
         m_Mesh3D.Use();
+        FN_RSTAT(m_Stats.programSwitches++);
         st.program = m_Mesh3D.Program();
         st.programValid = true;
     }
@@ -352,6 +375,7 @@ void Renderer::DrawMesh3D(GLuint vbo, GLuint ibo, int vertCount, int indexCount,
     const GLuint effectiveTex = tex ? tex : m_WhiteTex;
     if (!st.boundTexValid || st.boundTex != effectiveTex) {
         glBindTexture(GL_TEXTURE_2D, effectiveTex);
+        FN_RSTAT(m_Stats.textureBinds++);
         st.boundTex = effectiveTex;
         st.boundTexValid = true;
     }
@@ -387,6 +411,8 @@ void Renderer::DrawMesh3D(GLuint vbo, GLuint ibo, int vertCount, int indexCount,
         glVertexAttrib4f(2, 1.0f, 1.0f, 1.0f, 1.0f);
     }
 
+    FN_RSTAT(m_Stats.drawCalls3D++);
+    FN_RSTAT(m_Stats.vertices += (uint32_t)((ibo && indexCount > 0) ? indexCount : vertCount));
     if (ibo && indexCount > 0) {
         glDrawElements(prim, indexCount, GL_UNSIGNED_SHORT, (const void*)0);
     } else {

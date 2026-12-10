@@ -23,7 +23,14 @@ const char* Quad2D_FS =
     // ladder; every other backend (EMSCRIPTEN / ES1 / default GLES2 / bada
     // stub) is ES-flavoured and wants an explicit default precision.
 #if !defined(FRUIT_GL_API_GL_COMPAT)
+    // Port specific: Mali-400/450 have no fragment-shader highp; a bare
+    // `precision highp float` fails to compile there. Gate on the standard
+    // GL_FRAGMENT_PRECISION_HIGH macro.
+    "#ifdef GL_FRAGMENT_PRECISION_HIGH\n"
     "precision highp float;\n"
+    "#else\n"
+    "precision mediump float;\n"
+    "#endif\n"
 #endif
     "uniform sampler2D u_tex;\n"
     "varying vec2 v_uv;\n"
