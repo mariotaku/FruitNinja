@@ -590,6 +590,7 @@ uint32_t SoundManager::SFXPlay(const char* name, MortarSound* sound) {
         std::map<uint32_t, SoundBuffer*>::iterator it = m_SoundCache.find(hash);
         if (it != m_SoundCache.end()) {
             buf = it->second;
+            if (!buf) return 0;  // null entry: a prior SongPlay load failed
         } else {
             buf = LoadSound(name);
             if (!buf) return 0;
@@ -772,14 +773,29 @@ void SoundManager::SFXUnpauseAll() {
 }
 
 // Interruption (phone call / OS focus loss) -- vtable +0x10/+0x14/+0x18
+// v1.6.1 SoundManager::BeginInterruption @0x00230ed0 / EndInterruption
+// @0x00230ed4: empty bodies (bx lr).
 void SoundManager::BeginInterruption() {
-    m_Interrupted = true;
-    SFXPauseAll();
 }
 
 void SoundManager::EndInterruption() {
-    m_Interrupted = false;
-    SFXUnpauseAll();
+}
+
+// Port specific: analogue of v1.6.1 MAMAudioController::StopAudioSubsystem /
+// StartAudioSubsystem (FruitNinja::OnBackground @0x001ef660 / OnForeground
+// @0x001ef6dc). Pausing the device freezes the mixer; voice cursors and
+// playing flags are untouched so resume restores exactly what was playing.
+void SoundManager::StopAudioSubsystem() {
+    if (!m_AudioDevice) return;
+    SDL_PauseAudioDevice(m_AudioDevice, 1);
+}
+
+// DIFFERS: original = start only if a SettingInfo bool is false (v1.6.1
+// FruitNinja::OnForeground @0x001ef6dc); the bool is not RE'd, so start
+// unconditionally so the device is never left paused.
+void SoundManager::StartAudioSubsystem() {
+    if (!m_AudioDevice) return;
+    SDL_PauseAudioDevice(m_AudioDevice, 0);
 }
 
 bool SoundManager::IsInterrupted() { return m_Interrupted; }
@@ -810,7 +826,24 @@ void SoundManager::SongPlay(const char* name) {
         if (lower[i] >= 'A' && lower[i] <= 'Z') lower[i] = (char)(lower[i] + ('a' - 'A'));
     }
 
-    SoundBuffer* buf = LoadSound(lower.c_str());
+    // v1.6.1 SongPlay @0x002307a0: a live song (+0x34 != 0) is stopped first
+    // (SongStop @0x00230598); the old buffer stays cached, never freed.
+    if (m_MusicVoice.id != 0) SongStop();
+
+    // v1.6.1 Mortar::GetSound @0x00230654: StringHash(name) lookup in the
+    // sound cache; miss -> LoadSound + insert. Songs are never reloaded.
+    // Port specific: a failed load is cached as a null entry so a missing
+    // asset (e.g. "background") does not re-hit the filesystem every call;
+    // the binary's GetSound retries. SFXPlay treats a null entry as a miss-drop.
+    uint32_t hash = StringHash(lower.c_str());
+    SoundBuffer* buf = nullptr;
+    std::map<uint32_t, SoundBuffer*>::iterator cit = m_SoundCache.find(hash);
+    if (cit != m_SoundCache.end()) {
+        buf = cit->second;
+    } else {
+        buf = LoadSound(lower.c_str());
+        m_SoundCache[hash] = buf;
+    }
     if (!buf) {
         // background.caf isn't shipped -- silent fallthrough so caller-side
         // music attempts don't crash.

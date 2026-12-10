@@ -129,9 +129,21 @@ public:
     virtual void SFXUnpauseAll();
 
     // Interruption (phone call / OS focus loss) -- vtable +0x10/+0x14/+0x18
+    // v1.6.1 BeginInterruption @0x00230ed0 / EndInterruption @0x00230ed4 are EMPTY
+    // (bx lr); m_Interrupted therefore never becomes true. The real background
+    // audio stop is FruitNinja::OnBackground -> MAMAudioController::StopAudioSubsystem.
     virtual void BeginInterruption();
     virtual void EndInterruption();
     virtual bool IsInterrupted();
+
+    // Port specific: analogue of v1.6.1 MAMAudioController::StopAudioSubsystem /
+    // StartAudioSubsystem as called from FruitNinja::OnBackground @0x001ef660 /
+    // OnForeground @0x001ef6dc. Non-virtual (not in the binary's SoundManager
+    // vtable). Stop halts ALL audio (SFX + music) without touching voice state
+    // (SDL: SDL_PauseAudioDevice; web: SFXPauseAll), so Start resumes exactly
+    // what was playing. Called from GameSDL.cpp background/foreground handling.
+    void StopAudioSubsystem();
+    void StartAudioSubsystem();
 
     // Music control -- SongPlay is stub (mp3 not implemented); PCM stubs are wired.
     // DIFFERS: SongPlay is a stub (TODO mp3 streaming); original used Osp::Media::Player

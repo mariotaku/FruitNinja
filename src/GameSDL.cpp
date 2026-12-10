@@ -3,6 +3,7 @@
 // in Game.h are cast to SDL_Window* / SDL_GLContext at the SDL boundary.
 
 #include "Game.h"
+#include "engine/audio/SoundManager.h"
 #include "game/GameWork.h"
 #include <SDL.h>
 #include "platform/InputTranslatorSDL.h"
@@ -567,6 +568,8 @@ void Game::pollInput() {
             // < 0.001), so the menu->play intro (m_PauseAmount ramping, e.g. "60 SECONDS"/GO)
             // is exempt on its own. Clears touch so no blade stays held (#154, #162).
             Paused();
+            // Port specific: v1.6.1 FruitNinja::OnBackground @0x001ef660 -> MAMAudioController::StopAudioSubsystem (all audio).
+            Mortar::SoundManager::GetInstance().StopAudioSubsystem();
             LOG_INFO("GameSDL", "focus-loss pause (SDL_WINDOWEVENT %d)", (int)ev.window.event);
             if (inputTranslator) inputTranslator->ReleaseAllFingers();
             // Port specific: OS-timer-cancel gate (see Game.h m_bBackgrounded) -- freezes
@@ -577,6 +580,8 @@ void Game::pollInput() {
             // -> Game::Paused (vtable +0x48), unconditional (see focus-loss note above).
             // Equivalent to Bada OnBackground on iOS/Android.
             Paused();
+            // Port specific: v1.6.1 FruitNinja::OnBackground @0x001ef660 -> MAMAudioController::StopAudioSubsystem (all audio).
+            Mortar::SoundManager::GetInstance().StopAudioSubsystem();
             LOG_INFO("GameSDL", "app-background pause (SDL_APP_WILLENTERBACKGROUND)");
             if (inputTranslator) inputTranslator->ReleaseAllFingers();
             // Port specific: OS-timer-cancel gate (see Game.h m_bBackgrounded).
@@ -588,6 +593,8 @@ void Game::pollInput() {
             // -> Game::UnPaused (vtable +0x4c). Ends audio interruption. Game stays paused
             // (user must dismiss PauseScreen) because UnPaused gates UnpauseGame on m_PauseAmount!=0,
             // and SkipToPause has set m_PauseAmount=0.
+            // Port specific: v1.6.1 FruitNinja::OnForeground @0x001ef6dc -> StartAudioSubsystem.
+            Mortar::SoundManager::GetInstance().StartAudioSubsystem();
             UnPaused();
             LOG_INFO("GameSDL", "focus-gained unpause (SDL_WINDOWEVENT %d)", (int)ev.window.event);
             // Port specific: OS-timer-cancel gate (see Game.h m_bBackgrounded) -- restarts
@@ -599,6 +606,8 @@ void Game::pollInput() {
         } else if (ev.type == SDL_APP_DIDENTERFOREGROUND) {
             // Port specific: mobile foreground event -> binary FruitNinja::OnForeground @0x001ef6cc
             // -> Game::UnPaused (vtable +0x4c). Restores audio; gameplay stays paused per above.
+            // Port specific: v1.6.1 FruitNinja::OnForeground @0x001ef6dc -> StartAudioSubsystem.
+            Mortar::SoundManager::GetInstance().StartAudioSubsystem();
             UnPaused();
             LOG_INFO("GameSDL", "app-foreground unpause (SDL_APP_DIDENTERFOREGROUND)");
             // Port specific: OS-timer-cancel gate (see Game.h m_bBackgrounded).

@@ -893,13 +893,22 @@ void SoundManager::SFXUnpauseAll() {
     fnaudio_unpause_all_sfx();
 }
 
+// v1.6.1 SoundManager::BeginInterruption @0x00230ed0 / EndInterruption
+// @0x00230ed4: empty bodies (bx lr).
 void SoundManager::BeginInterruption() {
-    m_Interrupted = true;
-    SFXPauseAll();
 }
 
 void SoundManager::EndInterruption() {
-    m_Interrupted = false;
+}
+
+// Port specific: analogue of v1.6.1 MAMAudioController::StopAudioSubsystem /
+// StartAudioSubsystem (FruitNinja::OnBackground @0x001ef660 / OnForeground
+// @0x001ef6dc). Preserves the prior web behaviour (pause/unpause all SFX).
+void SoundManager::StopAudioSubsystem() {
+    SFXPauseAll();
+}
+
+void SoundManager::StartAudioSubsystem() {
     SFXUnpauseAll();
 }
 
