@@ -519,6 +519,15 @@ target_include_directories(test_delegate PRIVATE
 )
 add_test(NAME delegate COMMAND test_delegate)
 
+# SoundManager mixer core (MixVoiceChunked) bit-identical to the original
+# per-sample loop. Header-only; no SDL / audio device.
+add_executable(test_sound_mix test_sound_mix.cpp)
+target_include_directories(test_sound_mix PRIVATE
+    ${CMAKE_SOURCE_DIR}/src
+    ${CMAKE_SOURCE_DIR}/src/engine
+)
+add_test(NAME sound_mix COMMAND test_sound_mix)
+
 # Mortar::Event multicast -- subscribe/fire/unsubscribe correctness.
 # High-fan-in infra: ComboModifier, ExplodyFruitModifier, TimeSinkModifier,
 # SuperFruitGlow, and FruitCamera all depend on this type.
