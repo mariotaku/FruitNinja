@@ -307,6 +307,15 @@ target_include_directories(test_transition PRIVATE
 add_test(NAME transition COMMAND test_transition)
 set_tests_properties(transition PROPERTIES TIMEOUT 60)
 
+# Math sin LUT (v1.6.1 @0x0029b894) + Math::SinIdx/CosIdx bit-exact pins. Pure CPU.
+add_executable(test_sintable test_sintable.cpp)
+target_link_libraries(test_sintable PRIVATE mortar_engine)
+target_include_directories(test_sintable PRIVATE
+    ${CMAKE_SOURCE_DIR}/src/engine
+)
+add_test(NAME sintable COMMAND test_sintable)
+set_tests_properties(sintable PROPERTIES TIMEOUT 30)
+
 # --- #228 engine low-level leaf coverage (pure-CPU, no GPU/audio/IO) ---
 # StringHash: Jenkins lookup3 + case-fold; assert known binary DAT hash constants.
 add_executable(test_stringhash test_stringhash.cpp)

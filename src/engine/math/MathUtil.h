@@ -3,6 +3,7 @@
 
 #include <cmath>
 #include <cstdint>
+#include <cstring>
 
 #ifndef M_PI
 #define M_PI 3.14159265358979323846
@@ -33,17 +34,26 @@ inline float GetSmallestDelta(float a, float b) {
 // TODO: v1.6.1 0x001d8d74 (GetSmallestDeltaIdx) -- 16-bit angle-index analog of
 //   GetSmallestDelta; wraps in the 16-bit index domain. Not yet RE'd.
 
-// Matches v1.6.1 Math::SinIdx @0x002420ac / Math::CosIdx @0x002420d4.
-// Binary reads from a 4096-entry float LUT keyed by (idx >> 4);
-// we use sinf/cosf directly — same output, no LUT needed on modern FPUs.
-// Returns float in [-1, 1]. Takes uint16_t so the angle wraps naturally
-// for signed 16-bit inputs (0x8000..0xFFFF = negative half turn).
+// ASM-spec v1.6.1 Math::SinIdx @0x002420ac: return sinTable[idx >> 4];  (no mask, no interp)
+// ASM-spec v1.6.1 Math::CosIdx @0x002420d4: return sinTable[((idx >> 4) + 1024) & 0xFFF];
+// Table = binary's 4096-float LUT @0x0029b894 (bit-exact), see SinTable.inc.
+// The global SinIdx/CosIdx below are the hot-path inline forms; Math::SinIdx/CosIdx
+// (out-of-line, MathUtil.cpp) return identical values.
+namespace Math { namespace detail {
+extern const uint32_t g_SinTableBits[4096];
+inline float SinTableAt(unsigned i) {
+    float f;
+    std::memcpy(&f, &g_SinTableBits[i], sizeof(f));
+    return f;
+}
+} }
+
 inline float SinIdx(uint16_t idx) {
-    return sinf((float)idx * (float)(2.0 * M_PI / 65536.0));
+    return Math::detail::SinTableAt((unsigned)(idx >> 4));
 }
 
 inline float CosIdx(uint16_t idx) {
-    return cosf((float)idx * (float)(2.0 * M_PI / 65536.0));
+    return Math::detail::SinTableAt((((unsigned)(idx >> 4)) + 1024u) & 0xFFFu);
 }
 
 namespace Math {
@@ -57,10 +67,10 @@ template<class T>
 inline T Max(T a, T b) { return a > b ? a : b; }
 
 
-// v1.6.1 Math::SinIdx @0x002420ac — 4096-entry sin LUT; sinf() is equivalent
+// v1.6.1 Math::SinIdx @0x002420ac — 4096-entry sin LUT (bit-exact table)
 float SinIdx(unsigned short idx);
 
-// v1.6.1 Math::CosIdx @0x002420d4 — phase-shifts SinIdx by +1024 (90 deg); shares sin LUT
+// v1.6.1 Math::CosIdx @0x002420d4 — LUT index +1024 (90 deg), masked 0xFFF
 float CosIdx(unsigned short idx);
 
 // v1.6.1 Math::TanIdx @0x00242104 — SinIdx/CosIdx with 100000.0f fallback when cos==0
