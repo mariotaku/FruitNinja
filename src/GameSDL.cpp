@@ -17,6 +17,7 @@
 #include "game/GameTaskState.h"
 #include "game/GameTaskInput.h"   // Port specific: RegressMenuCallback for ESC-as-back
 #include "screens/PauseScreen.h"
+#include "screens/SettingsScreen.h"  // wheel scroll while the settings are open
 #include "screens/MainScreen.h"   // IsInGameplay() for the background-freeze gate
 #include "hud/HUD.h"              // Port specific: walk HUD::controls for ESC/wheel routing
 #include "hud/ScrollingMenu.h"    // Port specific: mouse-wheel scroll target
@@ -417,7 +418,10 @@ void Game::pollInput() {
             // discrete one-row-per-notch ScrollByItems path.
             // Guard: don't scroll a screen mid-transition (same shape as
             // the in-game m_PauseAmount guard below -- see GetTransitionAlpha).
-            if (game_work.mHud) {
+            if (SettingsScreen* settings = SettingsScreen::GetInstance()) {
+                // It is modal, so a list behind it must not scroll.
+                settings->ScrollByWheel((float)ev.wheel.y);
+            } else if (game_work.mHud) {
                 ScrollingMenu* activeList = nullptr;
                 float transitionAlpha = 1.0f;
                 for (std::list<HUDControl*>::iterator it = game_work.mHud->controls.begin();

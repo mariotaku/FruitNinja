@@ -1259,6 +1259,16 @@ void SettingsScreen::CancelWidgetTouches(int slot) {
 }
 
 #ifndef __bada__
+void SettingsScreen::ScrollByWheel(float notches) {
+    if (m_AnimPhase != ANIM_OPEN) return;
+    if (m_LangDrop && m_LangDrop->IsOpen()) {
+        m_LangDrop->ScrollByWheel(notches);
+    } else {
+        // Friction makes a velocity v travel about 9 * v, so one notch moves ~36 units.
+        m_ScrollVel -= notches * 4.0f;
+    }
+}
+
 // Port specific: no binary counterpart (see SettingsScreen.h). Runs the
 // scroll velocity->position integration (friction decay + spring-back) that
 // UpdateScroll()'s tail used to run inline at the fixed 60Hz sim rate.
