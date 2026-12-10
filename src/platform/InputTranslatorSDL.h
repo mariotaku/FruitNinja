@@ -110,7 +110,7 @@
 //     is lost. Focus-loss / WINDOW events still fire ReleaseAllFingers().
 //
 //   DispatchForSimTick() -- once per sim tick from stepUpdate(), BEFORE
-//     GameTaskUpdate. Calls Touch::Update(cutoff): 0 = drain the ENTIRE ring (single-step frame / last catch-up step), else only events stamped <= the step slice end
+//     GameTaskUpdate. Calls Touch::Update(cutoff): 0 = drain the ENTIRE ring (single-step frame / last catch-up step), else only the events of this step's slice
 //     accumulated since the last tick (binary-faithful: dt==0 skips the
 //     timestamp guard). Ordering matters -- states1 must be fresh before
 //     GameUpdate's InputManager::Update polls it.
@@ -196,22 +196,17 @@ public:
     // events themselves are raised later in the same tick by GameUpdate ->
     // InputManager::Update, so this MUST run before GameTaskUpdate.
     //
-    // Port specific (no binary counterpart): catch-up step slicing. When
-    // BeginFrameSteps(N>1, nowMs) was called for this display frame, the Nth
-    // DispatchForSimTick of that frame (k = 0..N-1) drains only ring events
-    // whose SDL timestamp <= winStart + (k+1)/N * (winEnd - winStart) (via the
-    // binary's timestamp-guarded Touch::Update(dt) path); the last step drains
-    // everything (Touch::Update(0)). Without BeginFrameSteps (headless,
-    // runFrames, N==1) every call is a full drain -- identical to before.
-    // The binary has one tick per draw so it has no such split.
+    // Port specific (no binary counterpart): catch-up step slicing. After
+    // BeginFrameSteps(N > 1) the next N calls each apply one Nth of the events
+    // queued for this display frame, in arrival order; the last one drains
+    // everything. Without BeginFrameSteps (headless, runFrames, N==1) every
+    // call is a full drain. The binary has one tick per draw, so no such split.
     void DispatchForSimTick();
 
     // Port specific: declare that the next stepCount DispatchForSimTick calls
-    // belong to one display frame polled at SDL_GetTicks()==nowMs. The window
-    // [previous consumed frame's nowMs, nowMs] is split evenly across the
-    // steps. stepCount <= 1 or 0 is a plain full-drain (state untouched when 0,
-    // so events and the window carry over to the next frame that does step).
-    void BeginFrameSteps(int stepCount, uint32_t nowMs);
+    // belong to one display frame. 0 keeps the events queued for the next frame
+    // that does step.
+    void BeginFrameSteps(int stepCount);
 
     // legacy wrapper -- retained so existing callers that invoke
     // BeginFrame() are not broken. No-op.
@@ -275,18 +270,8 @@ private:
     bool motionModeWasOn;
 
     // Port specific: catch-up step slicing state (see DispatchForSimTick).
-    // Event timestamps are stored in the Touch ring as float ms relative to
-    // m_epochMs (rebased when the ring is empty) so float precision holds.
-    uint32_t m_epochMs;
-    bool     m_epochSet;
-    uint32_t m_winStartMs;
-    uint32_t m_winEndMs;
-    bool     m_winValid;
-    int      m_stepCount;
-    int      m_stepIdx;
-    float    m_lastEvT;      // ring timestamp of the event being drained
-    float    m_pressT[16];   // ring timestamp of the last press per channel
-    float    RelT(uint32_t ms) const;
+    int m_stepCount;
+    int m_stepIdx;
 
 #ifdef FN_TEST
 public:

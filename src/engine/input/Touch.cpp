@@ -119,16 +119,34 @@ void Touch::_Update() {
 #endif
 }
 
+#ifndef __bada__
+// Port specific: the slot of this finger id was released but not freed yet.
+static bool IsReleasing(const TouchState* states, uint32_t extId) {
+    for (int i = 0; i < Touch::MAX_SLOTS; i++) {
+        if (states[i].extId == extId) return states[i].phase == 1;
+    }
+    return false;
+}
+#endif
+
 // v1.6.1 Mortar::Touch::Update @0x00242d14 -- Update(float dt).
 // Drain events with timestamp <= dt (or all if dt == 0.0); then _Update().
-// Port: InputTranslatorSDL passes dt = the end of a catch-up step's slice of the
-// frame (ring entries carry SDL-event timestamps via SetPortEventTime) for all
-// but the last step of a multi-step frame, and 0.0f otherwise (full drain).
+// Port: InputTranslatorSDL passes dt = the 1-based number of the catch-up step
+// (ring entries are stamped by SliceForSteps) for all but the last step of a
+// multi-step frame, and 0.0f otherwise (full drain).
 void Touch::Update(float dt) {
     bool drainAll = (dt == 0.0f);
     while (eventBuffer.m_eventHead != eventBuffer.m_eventTail) {
         TEvnt& ev = eventBuffer.memory[eventBuffer.m_eventHead % MAX_EVENTS];
         if (!drainAll && ev.timestamp > dt) break;
+#ifndef __bada__
+        // DIFFERS: original = a press always applies at once (v1.6.1
+        // Mortar::Touch::Update @0x00242d14), using a one-tick wait when the
+        // same finger id is being released in this drain: ___UpdateInternal
+        // would move the dying slot instead of claiming a new one, and the
+        // second of two quick taps would be lost.
+        if (ev.isActive && !ev.isMove && IsReleasing(states2, ev.extId)) break;
+#endif
         ___UpdateInternal(ev.extId, ev.isActive, ev.x, ev.y);
         eventBuffer.m_eventHead++;
     }
@@ -140,7 +158,12 @@ void Touch::Update(float dt) {
 // isActive: true=press OR move, false=release (matches binary param 'b').
 void Touch::__UpdateInternal(unsigned long extId, bool isActive, float x, float y, float t) {
     int next = eventBuffer.m_eventTail + 1;
+#ifndef __bada__
+    // Port specific: loop, because Update can stop early at a waiting press.
+    while (next - eventBuffer.m_eventHead >= MAX_EVENTS) {
+#else
     if (next - eventBuffer.m_eventHead >= MAX_EVENTS) {
+#endif
         Update(0.0f);
     }
     TEvnt& ev = eventBuffer.memory[eventBuffer.m_eventTail % MAX_EVENTS];
@@ -363,12 +386,24 @@ void Touch::Clear() {
 // OnPressed: isActive=true (press). OnMoved: isActive=true (move).
 // OnReleased: isActive=false (release). All route through ring buffer.
 
-static float s_portEventT = 0.0f;
+void Touch::SliceForSteps(int steps) {
+    const int head  = eventBuffer.m_eventHead;
+    const int count = eventBuffer.m_eventTail - head;
+    for (int i = 0; i < count; ++i) {
+        eventBuffer.memory[(head + i) % MAX_EVENTS].timestamp = (float)(i * steps / count + 1);
+    }
+}
 
-void Touch::SetPortEventTime(float t) { s_portEventT = t; }
+bool Touch::HasQueuedPress(uint32_t extId) const {
+    for (int i = eventBuffer.m_eventHead; i < eventBuffer.m_eventTail; ++i) {
+        const TEvnt& e = eventBuffer.memory[i % MAX_EVENTS];
+        if (e.extId == extId && e.isActive && !e.isMove) return true;
+    }
+    return false;
+}
 
 void Touch::OnPressed(uint32_t extId, float x, float y) {
-    __UpdateInternal(extId, true, x, y, s_portEventT);
+    __UpdateInternal(extId, true, x, y, 0.0f);
 }
 
 // DIFFERS: original = every move is a separate ring entry via __UpdateInternal
@@ -387,18 +422,17 @@ void Touch::OnMoved(uint32_t extId, float x, float y) {
             if (e.isActive && e.isMove) {
                 e.x = x;
                 e.y = y;
-                e.timestamp = s_portEventT;
                 return;
             }
             break;
         }
     }
-    __UpdateInternal(extId, true, x, y, s_portEventT);
+    __UpdateInternal(extId, true, x, y, 0.0f);
     eventBuffer.memory[(eventBuffer.m_eventTail - 1) % MAX_EVENTS].isMove = 1;
 }
 
 void Touch::OnReleased(uint32_t extId) {
-    __UpdateInternal(extId, false, 0.0f, 0.0f, s_portEventT);
+    __UpdateInternal(extId, false, 0.0f, 0.0f, 0.0f);
 }
 
 // Tier A slot read helper. Returns TouchState* by slot index for callers

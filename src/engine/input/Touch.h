@@ -103,7 +103,13 @@ struct RingBufferT_TEvnt {
 class Touch {
 public:
     static const int MAX_SLOTS = 8;
+#ifdef __bada__
     static const int MAX_EVENTS = 10;  // binary backing buffer = 200B / 20B per TEvnt
+#else
+    // Port specific: room for a 1000 Hz mouse over a 60 ms frame, so a slow
+    // frame's motion reaches SliceForSteps un-coalesced (binary: 10).
+    static const int MAX_EVENTS = 64;
+#endif
 
     static Touch& GetInstance();
 
@@ -113,7 +119,9 @@ public:
     // v1.6.1 Mortar::Touch::Update @0x00242d14 -- Update(float dt).
     // Drain events with timestamp <= dt (or all if dt == 0.0); then _Update().
     // InputTranslatorSDL uses dt != 0 to slice the ring per catch-up sim step
-    // (events are stamped via SetPortEventTime); the last step uses dt == 0.
+    // (see SliceForSteps); the last step uses dt == 0.
+    // Port specific: stops early at a press whose finger id is still being
+    // released in this same drain; that press is applied by the next Update.
     void Update(float dt);
 
     // v1.6.1 Mortar::Touch::_Update @0x00242958 -- _Update().
@@ -191,13 +199,18 @@ public:
 
     // Port-specific helpers (not in binary) -- used by SDL translator.
     // Route through __UpdateInternal for ring-buffer ordering.
-    // Port specific: every event is stamped with the time set by
-    // SetPortEventTime (ms, translator-relative; 0 = "always drainable"), so
-    // Update(dt != 0) can slice the ring per sim step. See InputTranslatorSDL.
-    // OnMoved (DIFFERS from binary, see Touch.cpp) coalesces into the newest queued move for the same extId (taking
-    // its position + timestamp) once >= MAX_EVENTS-3 entries are pending, so a
-    // 1000 Hz mouse / 8 fingers never hits the __UpdateInternal overflow flush.
-    static void SetPortEventTime(float t);
+    // OnMoved (DIFFERS from binary, see Touch.cpp) coalesces into the newest
+    // queued move for the same extId once >= MAX_EVENTS-3 entries are pending,
+    // so it never hits the __UpdateInternal overflow flush.
+    //
+    // Port specific: SliceForSteps spreads the queued events evenly, in arrival
+    // order, over `steps` sim steps: each entry's timestamp becomes its 1-based
+    // step number, so Update((float)k) applies the events of steps 1..k.
+    // SDL2 timestamps cannot be used for this: SDL stamps an event when it is
+    // pumped, so all events of one display frame carry the same time.
+    void SliceForSteps(int steps);
+    // Port specific: true while a press for extId is queued but not yet applied.
+    bool HasQueuedPress(uint32_t extId) const;
     void OnPressed (uint32_t extId, float x, float y);
     void OnMoved   (uint32_t extId, float x, float y);
     void OnReleased(uint32_t extId);

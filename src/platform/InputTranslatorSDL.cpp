@@ -63,11 +63,8 @@ static bool MouseTouchFallbackActive() {
 }
 
 InputTranslatorSDL::InputTranslatorSDL()
-    : motionModeWasOn(FN::g_MotionMode),
-      m_epochMs(0), m_epochSet(false), m_winStartMs(0), m_winEndMs(0),
-      m_winValid(false), m_stepCount(0), m_stepIdx(0), m_lastEvT(0.0f)
+    : motionModeWasOn(FN::g_MotionMode), m_stepCount(0), m_stepIdx(0)
 {
-    memset(m_pressT, 0, sizeof(m_pressT));
     memset(fingerX, 0, sizeof(fingerX));
     memset(fingerY, 0, sizeof(fingerY));
     memset(fingerActive, 0, sizeof(fingerActive));
@@ -91,13 +88,12 @@ InputTranslatorSDL::InputTranslatorSDL()
 void InputTranslatorSDL::PushPress(int ch, float gx, float gy) {
     if (pendingRelease[ch]) {
         // Re-press on a channel whose release is still deferred: send the
-        // release now to keep ring order (the new DOWN merges into the dying
-        // slot -- rare sub-tick double-tap, accepted).
+        // release now to keep ring order; Touch::Update holds the new DOWN
+        // back until the old slot is free.
         pendingRelease[ch] = false;
         Mortar::Touch::GetInstance().OnReleased(ch + 1);
     }
     pressedSinceDispatch[ch] = true;
-    m_pressT[ch] = m_lastEvT;
     Mortar::Touch::GetInstance().OnPressed(ch + 1, gx, gy);
 }
 
@@ -261,7 +257,6 @@ void InputTranslatorSDL::ProcessSDLEvent(const SDL_Event& ev, SDL_Window* window
 // settled immediately. Called when the SDL window loses focus or is minimized
 // so no blade stays armed across a background/restore cycle (#162).
 void InputTranslatorSDL::ReleaseAllFingers() {
-    Mortar::Touch::SetPortEventTime(0.0f);
     for (int ch = 0; ch < 16; ++ch) {
         if (!fingerActive[ch]) continue;
 
@@ -287,7 +282,11 @@ void InputTranslatorSDL::ReleaseAllFingers() {
     }
 
     // Drain the releases we just queued so the next sim tick starts clean.
-    Mortar::Touch::GetInstance().Update(0.0f);
+    // Loop: Update stops early at a press that waits for its slot to be freed.
+    Mortar::Touch& touch = Mortar::Touch::GetInstance();
+    do {
+        touch.Update(0.0f);
+    } while (touch.eventBuffer.m_eventHead != touch.eventBuffer.m_eventTail);
 }
 
 // Drain one SDL event into the Mortar::Touch ring buffer and into per-channel
@@ -312,11 +311,6 @@ void InputTranslatorSDL::ReleaseAllFingers() {
 // Non-touch events (WINDOW/FOCUS/keyboard) are handled inline as before.
 // Called from pollInput() for every SDL_PollEvent result.
 void InputTranslatorSDL::DrainSDLEvent(const SDL_Event& ev, SDL_Window* window) {
-    // Port specific: stamp every ring entry this event produces with its SDL
-    // timestamp so DispatchForSimTick can slice the ring per catch-up step.
-    if (!m_epochSet) { m_epochMs = ev.common.timestamp; m_epochSet = true; }
-    m_lastEvT = RelT(ev.common.timestamp);
-    Mortar::Touch::SetPortEventTime(m_lastEvT);
     switch (ev.type) {
 
     // === Touch (multitouch, up to 16 fingers) ===
@@ -686,7 +680,7 @@ void InputTranslatorSDL::DrainSDLEvent(const SDL_Event& ev, SDL_Window* window) 
 //
 // Binary cadence (v1.6.1 Mortar::Touch::Update @0x00242d14): dt == 0 (used here
 // for single-step frames and the last step of a catch-up frame; earlier steps
-// pass a per-slice timestamp cutoff, see below) skips the
+// pass their step number as the cutoff, see below) skips the
 // timestamp guard and pops the ENTIRE ring in order via ___UpdateInternal into
 // states2, then _Update() snapshots states2 -> states1 and advances the phase
 // state machine (-1 just-pressed -> 0 held; phase 1 frees the slot). Because
@@ -699,9 +693,10 @@ void InputTranslatorSDL::DrainSDLEvent(const SDL_Event& ev, SDL_Window* window) 
 // may run N stepUpdate() calls (N>=2 below 60 fps). Draining the whole ring in
 // step 1 would hand step 1 all of the frame's motion (Nx delta) and steps 2..N
 // none, bunching blade points and making the SlashEntity motion-speed gate
-// frame-rate dependent. With BeginFrameSteps(N, nowMs) active, step k instead
-// calls the binary's timestamp-guarded Touch::Update(dt) with dt = end of its
-// slice of the frame window; the last step drains everything (Update(0)).
+// frame-rate dependent. With BeginFrameSteps(N) active, step k instead calls the
+// binary's timestamp-guarded Touch::Update(dt) with dt = k, which applies the kth
+// Nth of the queued events (Touch::SliceForSteps); the last step drains
+// everything (Update(0)).
 void InputTranslatorSDL::DispatchForSimTick() {
     // Port specific: FN::g_MotionMode is written directly by SettingsScreen /
     // the F5 hotkey -- no SDL event announces the flip. Poll it here: on any
@@ -713,50 +708,23 @@ void InputTranslatorSDL::DispatchForSimTick() {
         PointerReleaseHoverChannel();
     }
 
-    // cutoff: 0 = full drain (binary dt==0 path); else drain events <= cutoff.
+    // cutoff: 0 = full drain (binary dt==0 path); else the 1-based step number.
     float cutoff = 0.0f;
-    bool lastStep = true;
-    if (m_stepCount > 1) {
-        lastStep = (m_stepIdx + 1 >= m_stepCount);
-        if (!lastStep) {
-            uint32_t span = m_winEndMs - m_winStartMs;
-            uint32_t off = (uint32_t)(((uint64_t)span * (uint64_t)(m_stepIdx + 1)) /
-                                      (uint64_t)m_stepCount);
-            cutoff = RelT(m_winStartMs + off);
-            // 0.0f would mean "drain all" to Touch::Update; keep it a real bound.
-            if (cutoff <= 0.0f) cutoff = 0.001f;
-        }
+    if (m_stepIdx + 1 < m_stepCount) {
+        cutoff = (float)++m_stepIdx;
+    } else {
+        m_stepCount = m_stepIdx = 0;
     }
 
     Mortar::Touch& touch = Mortar::Touch::GetInstance();
     touch.Update(cutoff);
 
-    if (lastStep) {
-        // Ring is fully drained: safe point to rebase the float epoch.
-        if (m_epochSet && m_winValid && touch.eventBuffer.m_eventHead == touch.eventBuffer.m_eventTail &&
-            m_winEndMs - m_epochMs > 300000u) {
-            m_epochMs = m_winEndMs;
-            for (int ch = 0; ch < 16; ++ch) m_pressT[ch] = 0.0f;
-        }
-        if (m_stepCount > 0) {
-            m_winStartMs = m_winEndMs;
-            m_stepCount = 0;
-            m_stepIdx = 0;
-        }
-    } else {
-        ++m_stepIdx;
-    }
-
     // Presses are now visible in states1; send any deferred releases so the
     // next tick's drain applies them (see PushPress/PushRelease DIFFERS).
-    // Port specific: in a sliced step only channels whose press was actually in
-    // this slice (timestamp <= cutoff) count as dispatched -- a deferred release
-    // for a press still queued behind the cutoff must keep waiting, or press and
-    // release would be applied by one Update and the tap lost.
-    Mortar::Touch::SetPortEventTime(0.0f);
+    // Port specific: a press still queued (later step, or waiting for its slot)
+    // keeps its release deferred, or one Update would apply both and lose the tap.
     for (int ch = 0; ch < 16; ++ch) {
-        bool dispatched = (cutoff == 0.0f) || (m_pressT[ch] <= cutoff);
-        if (!dispatched) continue;
+        if (!pressedSinceDispatch[ch] || touch.HasQueuedPress(ch + 1)) continue;
         pressedSinceDispatch[ch] = false;
         if (pendingRelease[ch]) {
             pendingRelease[ch] = false;
@@ -765,15 +733,9 @@ void InputTranslatorSDL::DispatchForSimTick() {
     }
 }
 
-float InputTranslatorSDL::RelT(uint32_t ms) const {
-    return (float)(int32_t)(ms - m_epochMs);
-}
-
-void InputTranslatorSDL::BeginFrameSteps(int stepCount, uint32_t nowMs) {
+void InputTranslatorSDL::BeginFrameSteps(int stepCount) {
     if (stepCount <= 0) return;
-    if (!m_epochSet) { m_epochMs = nowMs; m_epochSet = true; }
-    if (!m_winValid) { m_winStartMs = nowMs; m_winValid = true; }
-    m_winEndMs = nowMs;
+    if (stepCount > 1) Mortar::Touch::GetInstance().SliceForSteps(stepCount);
     m_stepCount = stepCount;
     m_stepIdx = 0;
 }

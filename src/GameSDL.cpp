@@ -891,10 +891,10 @@ void Game::run() {
             if (!freeze && ms > capMs) stDroppedMs += ms - capMs;
         }
         // Port specific: tell the input translator how many catch-up steps this
-        // frame's single poll feeds, so each step drains only its slice of the
-        // timestamped ring (see InputTranslatorSDL::DispatchForSimTick). The
+        // frame's single poll feeds, so each step drains only its share of the
+        // queued events (see InputTranslatorSDL::DispatchForSimTick). The
         // binary has one tick per draw, so no counterpart.
-        if (inputTranslator) inputTranslator->BeginFrameSteps(steps, SDL_GetTicks());
+        if (inputTranslator) inputTranslator->BeginFrameSteps(steps);
         for (int i = 0; i < steps && running; ++i) {
             stepUpdate();
 #if defined(FN_RENDER_INTERP) && FN_RENDER_INTERP

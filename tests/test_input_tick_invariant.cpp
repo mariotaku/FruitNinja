@@ -516,24 +516,19 @@ static void test_ninth_finger_is_dropped() {
 }
 
 
-// Stamp an SDL event with a millisecond timestamp (same field offset for every
-// SDL event type).
-static SDL_Event WithTs(SDL_Event ev, Uint32 ts) {
-    ev.common.timestamp = ts;
-    return ev;
+// Port specific catch-up slicing (BeginFrameSteps). No event here gets a distinct
+// timestamp: SDL stamps all events of one frame with the same pump time.
+static void RunFrame(InputTranslatorSDL& tr) {
+    tr.BeginFrameSteps(1);
+    tr.DispatchForSimTick();
 }
 
-// Port specific catch-up slicing (BeginFrameSteps): hold a finger from a
-// priming frame so the window start/epoch are established.
 static void PrimeHeldFinger(InputTranslatorSDL& tr) {
-    tr.BeginFrameSteps(1, 1000);
-    tr.DispatchForSimTick();
-    tr.DrainSDLEvent(WithTs(MakeFingerDown((SDL_FingerID)1, 0.1f, 0.5f), 1005), NULL);
-    tr.BeginFrameSteps(1, 1016);
-    tr.DispatchForSimTick();
+    tr.DrainSDLEvent(MakeFingerDown((SDL_FingerID)1, 0.1f, 0.5f), NULL);
+    RunFrame(tr);
 }
 
-// (a) 2-step frame, motion spread over the window: each step sees its half.
+// (a) 2-step frame, four motions: each step sees its half.
 static void test_catchup_two_steps_split_motion() {
     printf("  test_catchup_two_steps_split_motion...\n");
     ResetTouch();
@@ -544,19 +539,17 @@ static void test_catchup_two_steps_split_motion() {
     int slot = FindLiveSlot(touch);
     CHECK(slot >= 0);
 
-    // Window 1016..1050, midpoint 1033.
     float gx[4];
-    Uint32 ts[4]   = { 1020, 1030, 1040, 1049 };
-    float  nx[4]   = { 0.2f, 0.3f, 0.4f, 0.5f };
+    float nx[4] = { 0.2f, 0.3f, 0.4f, 0.5f };
     for (int i = 0; i < 4; ++i) {
-        tr.DrainSDLEvent(WithTs(MakeFingerMotion((SDL_FingerID)1, nx[i], 0.5f), ts[i]), NULL);
+        tr.DrainSDLEvent(MakeFingerMotion((SDL_FingerID)1, nx[i], 0.5f), NULL);
         gx[i] = tr.TestGetFingerX(0);
     }
-    tr.BeginFrameSteps(2, 1050);
+    tr.BeginFrameSteps(2);
 
     tr.DispatchForSimTick();
     float step1 = touch.states1[slot].currX;
-    CHECK_NEAR(step1, gx[1], 0.01f);       // events <= 1033 only
+    CHECK_NEAR(step1, gx[1], 0.01f);       // first half only
     tr.DispatchForSimTick();
     float step2 = touch.states1[slot].currX;
     CHECK_NEAR(step2, gx[3], 0.01f);       // last step = final position
@@ -577,15 +570,20 @@ static void test_catchup_single_step_unchanged() {
     CHECK(slot >= 0);
     float last = 0.0f;
     for (int i = 0; i < 4; ++i) {
-        tr.DrainSDLEvent(WithTs(MakeFingerMotion((SDL_FingerID)1, 0.2f + 0.1f * i, 0.5f),
-                                1020 + 10 * i), NULL);
+        tr.DrainSDLEvent(MakeFingerMotion((SDL_FingerID)1, 0.2f + 0.1f * i, 0.5f), NULL);
         last = tr.TestGetFingerX(0);
     }
-    tr.BeginFrameSteps(1, 1050);
-    tr.DispatchForSimTick();
+    RunFrame(tr);
     CHECK_NEAR(touch.states1[slot].currX, last, 0.01f);
     CHECK(touch.eventBuffer.m_eventHead == touch.eventBuffer.m_eventTail);
     printf("  PASS\n");
+}
+
+static bool IsTouchLive(const Mortar::Touch& t, uint32_t extId) {
+    for (int s = 0; s < Mortar::Touch::MAX_SLOTS; ++s) {
+        if (t.states1[s].extId == extId && t.states1[s].phase <= 0) return true;
+    }
+    return false;
 }
 
 // (c) press+release inside a 2-step frame is still visible for >= 1 tick.
@@ -593,63 +591,84 @@ static void test_catchup_tap_visible_one_tick() {
     printf("  test_catchup_tap_visible_one_tick...\n");
     Mortar::Touch& touch = Mortar::Touch::GetInstance();
 
-    // Tap entirely in slice 1 (window 1000..1032, cutoff 1016).
+    // Tap in step 1.
     {
         ResetTouch();
         InputTranslatorSDL tr;
         tr.Init();
-        tr.BeginFrameSteps(1, 1000);
-        tr.DispatchForSimTick();
-        tr.DrainSDLEvent(WithTs(MakeFingerDown((SDL_FingerID)2, 0.5f, 0.5f), 1005), NULL);
-        tr.DrainSDLEvent(WithTs(MakeFingerUp((SDL_FingerID)2, 0.5f, 0.5f), 1010), NULL);
-        tr.BeginFrameSteps(2, 1032);
+        tr.DrainSDLEvent(MakeFingerDown((SDL_FingerID)2, 0.5f, 0.5f), NULL);
+        tr.DrainSDLEvent(MakeFingerUp((SDL_FingerID)2, 0.5f, 0.5f), NULL);
+        tr.BeginFrameSteps(2);
         tr.DispatchForSimTick();               // step 1: press visible
         CHECK(FindLiveSlot(touch) >= 0);
         tr.DispatchForSimTick();               // step 2: release applied
         CHECK(FindLiveSlot(touch) < 0);
     }
-    // Tap entirely in slice 2: step 1 must NOT apply the deferred release.
+    // Tap in step 2, behind another finger's motion: step 1 must NOT apply the
+    // deferred release.
     {
         ResetTouch();
         InputTranslatorSDL tr;
         tr.Init();
-        tr.BeginFrameSteps(1, 1000);
-        tr.DispatchForSimTick();
-        tr.DrainSDLEvent(WithTs(MakeFingerDown((SDL_FingerID)2, 0.5f, 0.5f), 1040), NULL);
-        tr.DrainSDLEvent(WithTs(MakeFingerUp((SDL_FingerID)2, 0.5f, 0.5f), 1045), NULL);
-        tr.BeginFrameSteps(2, 1050);
+        PrimeHeldFinger(tr);
+        for (int i = 0; i < 3; ++i) {
+            tr.DrainSDLEvent(MakeFingerMotion((SDL_FingerID)1, 0.2f + 0.1f * i, 0.5f), NULL);
+        }
+        tr.DrainSDLEvent(MakeFingerDown((SDL_FingerID)2, 0.5f, 0.5f), NULL);
+        tr.DrainSDLEvent(MakeFingerUp((SDL_FingerID)2, 0.5f, 0.5f), NULL);
+        tr.BeginFrameSteps(2);
         tr.DispatchForSimTick();               // step 1: nothing yet
-        CHECK(FindLiveSlot(touch) < 0);
-        CHECK(tr.TestGetPendingRelease(0));
+        CHECK(!IsTouchLive(touch, 2));
+        CHECK(tr.TestGetPendingRelease(1));
         tr.DispatchForSimTick();               // step 2: press visible
-        CHECK(FindLiveSlot(touch) >= 0);
-        tr.BeginFrameSteps(1, 1066);
-        tr.DispatchForSimTick();               // next tick: release applied
-        CHECK(FindLiveSlot(touch) < 0);
+        CHECK(IsTouchLive(touch, 2));
+        RunFrame(tr);                          // next tick: release applied
+        CHECK(!IsTouchLive(touch, 2));
     }
     printf("  PASS\n");
 }
 
-// (d) 30 moves on one channel inside one step window: coalesced, no overflow
+// (d) Two quick taps, the second DOWN arriving while the first is being released:
+// both must produce a press edge (phase -1).
+static void test_consecutive_taps_both_seen() {
+    printf("  test_consecutive_taps_both_seen...\n");
+    ResetTouch();
+    InputTranslatorSDL tr;
+    tr.Init();
+    Mortar::Touch& touch = Mortar::Touch::GetInstance();
+    int presses = 0;
+    for (int tick = 0; tick < 6; ++tick) {
+        if (tick < 2) {
+            tr.DrainSDLEvent(MakeFingerDown((SDL_FingerID)1, 0.5f, 0.5f), NULL);
+            tr.DrainSDLEvent(MakeFingerUp((SDL_FingerID)1, 0.5f, 0.5f), NULL);
+        }
+        RunFrame(tr);
+        for (int s = 0; s < Mortar::Touch::MAX_SLOTS; ++s) {
+            if (touch.states1[s].extId != 0 && touch.states1[s].phase == -1) ++presses;
+        }
+    }
+    CHECK(presses == 2);
+    CHECK(FindLiveSlot(touch) < 0);            // nothing left held
+    CHECK(touch.eventBuffer.m_eventHead == touch.eventBuffer.m_eventTail);
+    printf("  PASS\n");
+}
+
+// (e) More moves on one channel than the ring holds, in one step: coalesced, no overflow
 // flush, so the press edge (phase -1) survives and the final position wins.
 static void test_move_coalescing_no_overflow() {
     printf("  test_move_coalescing_no_overflow...\n");
     ResetTouch();
     InputTranslatorSDL tr;
     tr.Init();
-    tr.BeginFrameSteps(1, 1000);
-    tr.DispatchForSimTick();
-    tr.DrainSDLEvent(WithTs(MakeFingerDown((SDL_FingerID)1, 0.1f, 0.5f), 1001), NULL);
+    tr.DrainSDLEvent(MakeFingerDown((SDL_FingerID)1, 0.1f, 0.5f), NULL);
     float last = 0.0f;
-    for (int i = 0; i < 30; ++i) {
-        tr.DrainSDLEvent(WithTs(MakeFingerMotion((SDL_FingerID)1, 0.2f + 0.01f * i, 0.5f),
-                                1002 + i), NULL);
+    for (int i = 0; i < 2 * Mortar::Touch::MAX_EVENTS; ++i) {
+        tr.DrainSDLEvent(MakeFingerMotion((SDL_FingerID)1, 0.2f + 0.005f * i, 0.5f), NULL);
         last = tr.TestGetFingerX(0);
     }
     Mortar::Touch& touch = Mortar::Touch::GetInstance();
     CHECK(touch.eventBuffer.m_eventTail - touch.eventBuffer.m_eventHead < Mortar::Touch::MAX_EVENTS);
-    tr.BeginFrameSteps(1, 1033);
-    tr.DispatchForSimTick();
+    RunFrame(tr);
     int slot = FindLiveSlot(touch);
     CHECK(slot >= 0);
     CHECK(touch.states1[slot].phase == -1);
@@ -681,6 +700,7 @@ int main(int argc, char* argv[]) {
     test_catchup_two_steps_split_motion();
     test_catchup_single_step_unchanged();
     test_catchup_tap_visible_one_tick();
+    test_consecutive_taps_both_seen();
     test_move_coalescing_no_overflow();
 
     printf("test_input_tick_invariant: PASS\n");
