@@ -528,6 +528,12 @@ target_include_directories(test_sound_mix PRIVATE
 )
 add_test(NAME sound_mix COMMAND test_sound_mix)
 
+# Every preloaded sound must still play, whatever state its decode is in. The threaded
+# path needs -DFN_OGG_AUDIO=ON (webOS default); without it this covers the plain path.
+fn_add_game_test(test_sound_preload test_sound_preload.cpp NO_GL_CONTEXT)
+add_test(NAME sound_preload COMMAND test_sound_preload)
+set_tests_properties(sound_preload PROPERTIES TIMEOUT 60 ENVIRONMENT "SDL_AUDIODRIVER=dummy")
+
 # Mortar::Event multicast -- subscribe/fire/unsubscribe correctness.
 # High-fan-in infra: ComboModifier, ExplodyFruitModifier, TimeSinkModifier,
 # SuperFruitGlow, and FruitCamera all depend on this type.

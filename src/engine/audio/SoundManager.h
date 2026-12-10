@@ -258,6 +258,12 @@ private:
     // Returns nullptr on failure (logs to stderr).
     SoundBuffer* LoadSound(const char* name);
 
+#if defined(FN_OGG_AUDIO)
+    // Port specific: background decoding, see SoundManagerSDL.cpp.
+    static int PreloadThread(void* self);
+    void CollectPreloaded(uint32_t hash);
+#endif
+
     // Find a voice by handle. Returns nullptr if not found or idle.
     Voice* FindVoice(uint32_t id);
 
