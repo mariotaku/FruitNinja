@@ -294,7 +294,8 @@ int main(int argc, char* argv[]) {
     // many drivers offer no 16-bit-depth pixel format and silently fall back
     // to 0 bits rather than rounding up, which makes GL_DEPTH_TEST a no-op
     // and causes splats (z=-50) to paint over fruits (z>=+32).
-    SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
+    // Other drivers have only 16-bit depth configs, so 16 is the second try.
+    const int kDepthSizes[2] = { 24, 16 };
 
     Uint32 windowFlags = SDL_WINDOW_OPENGL | SDL_WINDOW_SHOWN;
 #if defined(FRUIT_PLATFORM_WEBOS)
@@ -315,99 +316,71 @@ int main(int argc, char* argv[]) {
         windowFlags |= SDL_WINDOW_FULLSCREEN;
     }
 #endif
-    SDL_Window* window = SDL_CreateWindow(
-        "Fruit Ninja",
-        SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
-        winW, winH,
-        windowFlags
-    );
-    if (!window) {
-        LOG_ERROR("mainSDL", "Window failed: %s", SDL_GetError());
-        return 1;
-    }
-    guard.window = window;
+    // Port specific: a driver can refuse a depth size in three ways -- no window, no
+    // context, or a context with 0 depth bits (SDL_GL_SetAttribute is only a hint).
+    // Each one moves on to the next size. Without a real depth buffer GL_DEPTH_TEST is
+    // a no-op and later-drawn splats would paint over fruits regardless of z values.
+    SDL_Window* window = NULL;
+    SDL_GLContext gl = NULL;
+    GLint gotDepth = 0;
+    for (int i = 0; i < 2 && gotDepth == 0; ++i) {
+        if (gl) SDL_GL_DeleteContext(gl);
+        if (window) SDL_DestroyWindow(window);
+        guard.gl = gl = NULL;
+        guard.window = window = NULL;
 
-    // Logged BEFORE the call: on Windows a software-GL fallback (Mesa
-    // llvmpipe) hitting the real display adapter instead can hard-terminate
-    // the process from inside SDL_GL_CreateContext with no SEH exception and
-    // no chance to reach the !gl check below -- this line is the last thing
-    // that survives in that case, so a bare exit code isn't silent about
-    // where it died (see tests/README.md / tests/CMakeLists.txt for the
-    // equivalent ctest-side env wiring).
-    LOG_INFO("mainSDL", "Creating GL context (SDL_GL_CreateContext)...");
-    SDL_GLContext gl = SDL_GL_CreateContext(window);
-    if (!gl) {
-        LOG_ERROR("mainSDL", "GL context failed: %s", SDL_GetError());
-        return 1;
-    }
-    guard.gl = gl;
-    if (SDL_GL_SetSwapInterval(1) != 0) {
-        LOG_WARN("mainSDL", "SDL_GL_SetSwapInterval(1) failed: %s (run() falls back to sleep pacing)", SDL_GetError());
-    }
-
-    if (!gl_load_functions()) {
-        LOG_ERROR("mainSDL", "Failed to load required GL functions");
-        return 1;
-    }
-
-    LOG_INFO("GL", "GL Vendor: %s", (const char*)glGetString(GL_VENDOR));
-    LOG_INFO("GL", "GL Renderer: %s", (const char*)glGetString(GL_RENDERER));
-    LOG_INFO("GL", "GL Version: %s", (const char*)glGetString(GL_VERSION));
-
-    // Surface the "Microsoft 1.1 software ICD" fallback to the user --
-    // rendering will be broken in that case, but the game would otherwise
-    // silently start with a black screen.
-    if (!gl_check_runtime()) {
-        LOG_ERROR("GL", "Aborting: rendering pipeline cannot proceed without a real GL driver.");
-        return 1;
-    }
-
-    // Port specific: verify the driver actually granted a depth buffer.
-    // SDL_GL_SetAttribute is a hint; the driver may silently grant 0 bits.
-    // Without a real depth buffer GL_DEPTH_TEST is a no-op and later-drawn
-    // splats would paint over fruits regardless of z values.
-    {
-        GLint gotDepth = 0;
-        glGetIntegerv(GL_DEPTH_BITS, &gotDepth);
-        LOG_INFO("GL", "depth buffer bits: %d (requested 24)", gotDepth);
-        if (gotDepth == 0) {
-            // Port specific: some drivers expose only a 16-bit depth pixel format and
-            // reject a 24-bit request outright. Recreate window + context requesting
-            // 16 bits (same windowFlags, so the webOS fullscreen path is unchanged)
-            // before giving up.
-            LOG_ERROR("GL", "context has 0 depth bits at 24-bit request; retrying with 16-bit depth.");
-            SDL_GL_DeleteContext(gl);
-            guard.gl = 0;
-            SDL_DestroyWindow(window);
-            guard.window = 0;
-            SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 16);
-            window = SDL_CreateWindow("Fruit Ninja",
-                SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
-                winW, winH, windowFlags);
-            if (!window) {
-                LOG_ERROR("mainSDL", "Window failed (16-bit depth retry): %s", SDL_GetError());
-                return 1;
-            }
-            guard.window = window;
-            gl = SDL_GL_CreateContext(window);
-            if (!gl) {
-                LOG_ERROR("mainSDL", "GL context failed (16-bit depth retry): %s", SDL_GetError());
-                return 1;
-            }
-            guard.gl = gl;
-            SDL_GL_SetSwapInterval(1);
-            if (!gl_load_functions()) {
-                LOG_ERROR("mainSDL", "Failed to load required GL functions (16-bit depth retry)");
-                return 1;
-            }
-            gotDepth = 0;
-            glGetIntegerv(GL_DEPTH_BITS, &gotDepth);
-            LOG_INFO("GL", "depth buffer bits after retry: %d (requested 16)", gotDepth);
+        SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, kDepthSizes[i]);
+        guard.window = window = SDL_CreateWindow(
+            "Fruit Ninja",
+            SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
+            winW, winH,
+            windowFlags
+        );
+        if (!window) {
+            LOG_ERROR("mainSDL", "Window failed (%d-bit depth): %s", kDepthSizes[i], SDL_GetError());
+            continue;
         }
-        if (gotDepth == 0) {
-            LOG_ERROR("GL", "FATAL: context has 0 depth bits; depth test cannot occlude (splats would cover fruits).");
+
+        // Logged BEFORE the call: on Windows a software-GL fallback (Mesa
+        // llvmpipe) hitting the real display adapter instead can hard-terminate
+        // the process from inside SDL_GL_CreateContext with no SEH exception and
+        // no chance to reach the !gl check below -- this line is the last thing
+        // that survives in that case, so a bare exit code isn't silent about
+        // where it died (see tests/README.md / tests/CMakeLists.txt for the
+        // equivalent ctest-side env wiring).
+        LOG_INFO("mainSDL", "Creating GL context (SDL_GL_CreateContext)...");
+        guard.gl = gl = SDL_GL_CreateContext(window);
+        if (!gl) {
+            LOG_ERROR("mainSDL", "GL context failed (%d-bit depth): %s", kDepthSizes[i], SDL_GetError());
+            continue;
+        }
+        if (SDL_GL_SetSwapInterval(1) != 0) {
+            LOG_WARN("mainSDL", "SDL_GL_SetSwapInterval(1) failed: %s (run() falls back to sleep pacing)", SDL_GetError());
+        }
+
+        if (!gl_load_functions()) {
+            LOG_ERROR("mainSDL", "Failed to load required GL functions");
             return 1;
         }
+
+        LOG_INFO("GL", "GL Vendor: %s", (const char*)glGetString(GL_VENDOR));
+        LOG_INFO("GL", "GL Renderer: %s", (const char*)glGetString(GL_RENDERER));
+        LOG_INFO("GL", "GL Version: %s", (const char*)glGetString(GL_VERSION));
+
+        // Surface the "Microsoft 1.1 software ICD" fallback to the user --
+        // rendering will be broken in that case, but the game would otherwise
+        // silently start with a black screen.
+        if (!gl_check_runtime()) {
+            LOG_ERROR("GL", "Aborting: rendering pipeline cannot proceed without a real GL driver.");
+            return 1;
+        }
+
+        glGetIntegerv(GL_DEPTH_BITS, &gotDepth);
+        LOG_INFO("GL", "depth buffer bits: %d (requested %d)", gotDepth, kDepthSizes[i]);
+    }
+    if (gotDepth == 0) {
+        LOG_ERROR("GL", "FATAL: no GL context with a depth buffer; depth test cannot occlude (splats would cover fruits).");
+        return 1;
     }
 
     if (!game.init(window, gl)) {
