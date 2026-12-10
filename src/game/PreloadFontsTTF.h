@@ -48,6 +48,8 @@ void UnloadFontsTTF();
 //      (MainScreen, GameModeScreen, DojoScreen, ShopScreen, GameOverScreen)
 //      draw, at their real sizes -- covers CJK/other non-ASCII glyphs the
 //      ASCII pass doesn't reach, for whatever language is active.
+//   3. Outlined/shadowed text shown during or right after a match ("TIME UP!",
+//      "BONUS", "NEW BEST!", the pomegranate hit counter).
 // Then flushes the atlas ONCE via FontInterface::BuildPendingTextures() so the
 // GL upload happens here, not on first screen open.
 //

@@ -360,6 +360,7 @@ SlashEntity::SlashEntity()
 #if !defined(__bada__)
     , m_FingerId(0)
     , m_RawTouchPos(0, 0, 0)
+    , m_SpeedPrevPos(0, 0, 0)
     , m_SmoothedSpeed(0.0f)
     , m_pCurrentTarget(nullptr)
 #endif
@@ -758,6 +759,16 @@ void SlashEntity::UpdateModColour(Colour* outColour, float dt) {
     }
 }
 
+#if !defined(__bada__)
+// Port specific: the cut speed (game units per sim tick) for a motion threshold.
+// Settings files and the sensitivity slider (0..20) keep their old numbers: 0 cuts
+// on any movement, the default 10 is the middle of where it used to cut (4 to 10,
+// depending on tick timing), and 20 needs a firm flick.
+static float MotionCutSpeed(float threshold) {
+    return threshold <= 10.0f ? threshold * 0.7f : 7.0f + (threshold - 10.0f) * 2.3f;
+}
+#endif
+
 // ---------------------------------------------------------------------------
 // Touch ingestion
 // ---------------------------------------------------------------------------
@@ -816,6 +827,9 @@ void SlashEntity::OnTouchActive(float x, float y) {
 
     _Vector3<float> dir;
     if (isSeed) {
+#if !defined(__bada__)
+        m_SpeedPrevPos = newPos;   // the jump to a new stroke is not blade speed
+#endif
         // Binary LAB_001ea1b4: copy current touch pos into all three anchors.
         m_TailPos     = newPos;
         m_HeadPos     = newPos;
@@ -1637,7 +1651,10 @@ void SlashEntity::Update(float dt) {
         // jittery Magic-Remote/mouse read doesn't flicker the motion-mode
         // cut gate (see the cut-decision block below). k=0.4 -- fast enough
         // to follow a real flick, slow enough to average out per-tick noise.
-        m_SmoothedSpeed += (bladeMag - m_SmoothedSpeed) * 0.4f;
+        const float moveX = m_RawTouchPos.x - m_SpeedPrevPos.x;
+        const float moveY = m_RawTouchPos.y - m_SpeedPrevPos.y;
+        m_SpeedPrevPos = m_RawTouchPos;
+        m_SmoothedSpeed += (sqrtf(moveX * moveX + moveY * moveY) - m_SmoothedSpeed) * 0.4f;
 #endif
         float volScale = 1.0f;
         float rawScale = bladeMag / 15.0f;
@@ -1711,7 +1728,7 @@ void SlashEntity::Update(float dt) {
 #if !defined(__bada__)
         if (FN::g_MotionMode
             && m_FingerId >= FN::MOTION_GATE_CHANNEL_MIN && m_FingerId <= FN::MOTION_GATE_CHANNEL_MAX
-            && m_SmoothedSpeed < FN::g_MotionSpeedThreshold) {
+            && m_SmoothedSpeed < MotionCutSpeed(FN::g_MotionSpeedThreshold)) {
             runCut = false;
         }
 #endif

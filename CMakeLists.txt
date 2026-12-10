@@ -491,6 +491,21 @@ if (EMSCRIPTEN AND NOT FN_WEB_DEBUG)
     message(STATUS "Emscripten: non-error logging compiled out (FN_LOG_ERRORS_ONLY)")
 endif()
 
+# --- webOS: strip non-error logging (Port specific) ---
+# Same rationale as web: release TV builds don't need per-frame log formatting.
+option(FN_WEBOS_DEBUG "webOS build keeping all log tiers (disables FN_LOG_ERRORS_ONLY)" OFF)
+if (FRUIT_PLATFORM_WEBOS AND NOT FN_WEBOS_DEBUG)
+    add_compile_definitions(FN_LOG_ERRORS_ONLY=1)
+    message(STATUS "webOS: non-error logging compiled out (FN_LOG_ERRORS_ONLY)")
+endif()
+
+# webOS: per-function/data sections so the link-time --gc-sections (see the
+# fruit-ninja target) can drop unused code from every static lib. Set here,
+# before any target is created, so it reaches all engine/game libs.
+if (FRUIT_PLATFORM_WEBOS)
+    add_compile_options(-ffunction-sections -fdata-sections)
+endif()
+
 # --- Emscripten profiling build (Chrome/Firefox flame-graph profiling) ---
 # Keeps C++ function names in the wasm name section (--profiling-funcs) so the
 # DevTools Performance flame chart shows real symbols instead of wasm-function[N].
@@ -805,7 +820,7 @@ endif()
 # target_sources(fruit-ninja-game PRIVATE ...).
 
 # Shared staging dir: fn_asset_staging (below) stages BOTH host and web
-# textures to WebP here (see tools/assets/stage-assets.py). Host reads it
+# textures to lossless FNW1-prefixed WebP here (see tools/assets/stage-assets.py). Host reads it
 # directly via FN_DATA_DIR_PATH; web additionally --preload-file's it into
 # MEMFS at /FruitNinjaBada/Data (below).
 set(FN_STAGING_DATA_DIR "${CMAKE_BINARY_DIR}/staging/Data")
@@ -880,7 +895,7 @@ if(NOT FN_ASM_VERIFY)
     # Port specific: unified build-time asset staging, feeds BOTH host and web
     # builds. Runs tools/assets/stage-assets.py, which mirrors
     # FruitNinjaBada/Data into FN_STAGING_DATA_DIR, transcoding every *.tex
-    # (Tex1) to WebP via Pillow (host + web alike -- see the libwebp reader in
+    # (Tex1) to lossless FNW1-prefixed WebP via Pillow (host + web alike -- see the libwebp reader in
     # TextureFileFormat.cpp, which dispatches by content magic not extension),
     # and merging in the pre-generated widget art from
     # assets/ui-widgets/generated/*.tex. That widget art is itself generated
@@ -1420,7 +1435,8 @@ else()
     # webOS TVs' system libstdc++ predates symbols this build emits.
     # Host/web/Wii are unaffected (this block is webOS-only).
     if (FRUIT_PLATFORM_WEBOS)
-        target_link_options(fruit-ninja PRIVATE -static-libstdc++ -static-libgcc)
+        target_link_options(fruit-ninja PRIVATE -static-libstdc++ -static-libgcc
+            -Wl,--gc-sections -Wl,-O1)
         # LicensingWebOS.cpp resolves SDL_OpenURL at runtime via dlsym (keeps the
         # symbol out of the import table so it loads on old TVs that lack it).
         target_link_libraries(fruit-ninja PRIVATE ${CMAKE_DL_LIBS})

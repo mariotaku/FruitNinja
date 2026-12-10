@@ -28,8 +28,12 @@
 
 Renderer* Renderer::s_instance = nullptr;
 
+
 #if defined(FRUIT_PLATFORM_WII)
-Renderer::Renderer() : m_Merge2DPreTransform(false), m_WhiteTexBuf(nullptr), m_WhiteTex(kWhiteTexSentinel) {}
+Renderer::Renderer() : m_Merge2DPreTransform(false), m_WhiteTexBuf(nullptr), m_WhiteTex(kWhiteTexSentinel) {
+    memset(&m_Stats, 0, sizeof(m_Stats));
+    memset(&m_LastStats, 0, sizeof(m_LastStats));
+}
 
 // Stage-2 2D batching is GL-backend only; GX draws immediately, so the
 // barrier call sites (DisplayManager, portable setters) link against this.
@@ -37,13 +41,18 @@ void Renderer::Flush2D() {}
 #else
 Renderer::Renderer()
     : m_Merge2DPreTransform(FN_2D_PRETRANSFORM_DEFAULT != 0),
-      m_QuadVBO(0), m_WhiteTex(0), m_RingCursor(0),
-      m_BatchTex(0), m_BatchPreXf(false) {
+      m_Mesh3D(nullptr), m_QuadVBO(0), m_WhiteTex(0), m_RingCursor(0),
+      m_Batch2DUsed(0), m_BatchTex(0), m_BatchPreXf(false) {
+    memset(&m_Stats, 0, sizeof(m_Stats));
+    memset(&m_LastStats, 0, sizeof(m_LastStats));
     memset(&m_GLState, 0, sizeof(m_GLState));
+    memset(m_Viewport, 0, sizeof(m_Viewport));
+    m_ViewportValid = false;
+    m_DiscardProc = nullptr;
+    m_DiscardExt = false;
     memset(m_BatchMVP, 0, sizeof(m_BatchMVP));
 #if defined(FRUIT_PLATFORM_WEBOS)
     memset(m_PoolVBO, 0, sizeof(m_PoolVBO));
-    memset(m_PoolVBOCap, 0, sizeof(m_PoolVBOCap));
     m_PoolVBONext = 0;
 #endif
 }
@@ -65,6 +74,7 @@ void Renderer::SetBlendEnabled(bool enabled) {
         // blend state -- draw them before it changes.
         Flush2D();
         if (enabled) glEnable(GL_BLEND); else glDisable(GL_BLEND);
+        FN_RSTAT(m_Stats.blendChanges++);
         m_GLState.blendOn = enabled;
         m_GLState.blendValid = true;
     }
@@ -79,6 +89,7 @@ void Renderer::SetCullFaceEnabled(bool enabled) {
         // Stage-2 barrier: see SetBlendEnabled.
         Flush2D();
         if (enabled) glEnable(GL_CULL_FACE); else glDisable(GL_CULL_FACE);
+        FN_RSTAT(m_Stats.cullChanges++);
         m_GLState.cullOn = enabled;
         m_GLState.cullValid = true;
     }
@@ -95,6 +106,7 @@ void Renderer::BindTextureForUpload(uint32_t texId) {
     // drain them before the upload can touch anything.
     Flush2D();
     glBindTexture(GL_TEXTURE_2D, (GLuint)texId);
+    FN_RSTAT(m_Stats.textureBinds++);
     m_GLState.boundTex = (GLuint)texId;
     m_GLState.boundTexValid = true;
     m_GLState.requestedTex = texId;   // mirror the legacy eager binding
@@ -112,7 +124,7 @@ void Renderer::NotifyTextureDeleted(uint32_t texId) {
     // earlier in the same frame should Flush2D() BEFORE deleting. In
     // practice all deletion sites (screen teardown, test cleanup) sit
     // outside active 2D drawing, so the batch is empty here.
-    if (!m_Batch2D.empty() && m_BatchTex == (GLuint)texId) {
+    if (m_Batch2DUsed != 0 && m_BatchTex == (GLuint)texId) {
         Flush2D();
     }
     // GL rebinds 0 when the currently-bound texture is deleted; mirror that,
@@ -127,6 +139,22 @@ void Renderer::NotifyTextureDeleted(uint32_t texId) {
 #endif
 }
 
+void Renderer::NotifyBufferDeleted(uint32_t bufId) {
+#if !defined(FRUIT_PLATFORM_WII)
+    GLStateShadow& st = m_GLState;
+    if (st.arrayBufValid && st.arrayBuf == (GLuint)bufId) { st.arrayBuf = 0; }
+    if (st.elemBufValid && st.elemBuf == (GLuint)bufId) { st.elemBuf = 0; }
+    if (st.layoutValid && st.layVbo == (GLuint)bufId) { st.layoutValid = false; }
+#else
+    (void)bufId;
+#endif
+}
+
+void Renderer::RollFrameStats() {
+    m_LastStats = m_Stats;
+    memset(&m_Stats, 0, sizeof(m_Stats));
+}
+
 void Renderer::InvalidateStateCache() {
 #if !defined(FRUIT_PLATFORM_WII)
     // Stage-2 barrier: drain pending 2D verts before forgetting the shadow
@@ -137,8 +165,14 @@ void Renderer::InvalidateStateCache() {
     m_GLState.blendValid    = false;
     m_GLState.cullValid     = false;
     m_GLState.mvp2DValid    = false;
-    m_GLState.mvp3DValid    = false;
     m_GLState.ringReady     = false;
+    m_GLState.arrayBufValid = false;
+    m_GLState.elemBufValid  = false;
+    m_GLState.attribMaskValid = false;
+    m_GLState.constUV       = false;
+    m_GLState.constCol      = false;
+    m_GLState.layoutValid   = false;
+    m_ViewportValid         = false;
     // The only texture unit the port ever samples from; re-assert in case
     // external GL code moved it.
     glActiveTexture(GL_TEXTURE0);

@@ -68,7 +68,8 @@ ALWAYS (both host and web):
 
   1. TEXTURES (// Port specific: compressed textures via Pillow/libwebp):
      every *.tex whose header parses as a Tex1 with a known pixel format is
-     decoded to RGBA8888 and re-encoded as WebP via Pillow (not ffmpeg --
+     decoded to RGBA8888 and re-encoded as LOSSLESS WebP via Pillow, prefixed by
+     an 8-byte header "FNW1" + u8 source Tex1 fmt + 3 pad (not ffmpeg --
      this is the point: it works on any host with no ffmpeg-libwebp, no
      shell dependency), then written back under the SAME relative path +
      SAME .tex filename (WebP bytes inside a .tex-named file). The engine
@@ -295,12 +296,15 @@ WIDGET_TEX_RELDIR = os.path.join("assets", "ui-widgets", "generated")
 EXCLUDED_SAVE_FILES = {"fruitysave.xml", "itemsave.xml", "settingssave.xml"}
 
 # --- Texture transcoding (host + web): Tex1 .tex -> WebP-in-.tex -------------
-# WEBP_QUALITY is the lossy quality 0..100 (higher = better/larger). If UI/text
-# looks soft or shows compression artifacts, flip WEBP_LOSSLESS to True for
-# pixel-exact (larger) output. These are for real game photo-textures; the
-# pre-generated widget art (WIDGET_TEX_RELDIR) is lossless by its own script.
-WEBP_QUALITY = "90"
-WEBP_LOSSLESS = False
+# Port specific: staged textures are LOSSLESS WebP (exact source pixels) behind
+# an 8-byte header FNW_MAGIC + u8 source Tex1 fmt + 3 pad bytes, so the runtime
+# (ReadWebP) can repack to the original 16-bit Tex1 layout (the Bada .tex is
+# 16-bit; staging keeps exact source pixels + bit depth). Widget art
+# (WIDGET_TEX_RELDIR) stays plain RIFF/RGBA8, lossless by its own script.
+# While lossless, quality is the compression EFFORT (100 = smallest file).
+WEBP_QUALITY = "100"
+WEBP_LOSSLESS = True
+FNW_MAGIC = b"FNW1"
 
 # Tex1 header/format constants + the decode core live in tools/lib/tex_decoder.py
 # (shared with tools/assets/convert_tex.py).
@@ -491,13 +495,15 @@ def transcode_sfx_file(src_path, dst_ogg, stats):
 
 
 def is_webp_file(path):
-    """True if path already holds WebP bytes (RIFF....WEBP magic)."""
+    """True if path holds a current staged texture: FNW1 header + RIFF/WEBP.
+    Old plain-RIFF (lossy) staged files are NOT current -> re-transcoded."""
     try:
         with open(path, "rb") as f:
-            head = f.read(12)
+            head = f.read(20)
     except OSError:
         return False
-    return len(head) >= 12 and head[0:4] == b"RIFF" and head[8:12] == b"WEBP"
+    return (len(head) >= 20 and head[0:4] == FNW_MAGIC
+            and head[8:12] == b"RIFF" and head[16:20] == b"WEBP")
 
 
 def needs_tex_transcode(src_path, dst_tex):
@@ -508,14 +514,39 @@ def needs_tex_transcode(src_path, dst_tex):
     return os.path.getmtime(dst_tex) < os.path.getmtime(src_path)
 
 
-def encode_webp(rgba_bytes, w, h, dst_tex):
-    """Encode flat RGBA8888 to WebP via Pillow and atomically write dst_tex
-    (same .tex name, WebP bytes)."""
+def clear_hidden_rgb(img):
+    """Zero the RGB of texels no draw can show: alpha 0 with all 8 neighbours
+    (wrapping) alpha 0 too. A texel next to a visible one keeps its colour, because
+    bilinear filtering blends it into the edge. Saves about 20% of the staged size."""
+    from PIL import Image, ImageFilter
+    w, h = img.size
+    visible = img.getchannel("A").point(lambda a: 255 if a else 0)
+    tiled = Image.new("L", (w + 2, h + 2))
+    for dx in (-w, 0, w):
+        for dy in (-h, 0, h):
+            tiled.paste(visible, (1 + dx, 1 + dy))
+    keep = tiled.filter(ImageFilter.MaxFilter(3)).crop((1, 1, w + 1, h + 1))
+    return Image.composite(img, Image.new("RGBA", (w, h)), keep)
+
+
+def encode_webp(rgba_bytes, w, h, dst_tex, src_fmt):
+    """Encode flat RGBA8888 to lossless WebP via Pillow and atomically write
+    dst_tex (same .tex name): FNW1 + src_fmt + 3 pad bytes + RIFF bytes.
+    exact=True keeps the RGB under alpha=0 that clear_hidden_rgb left in place,
+    so every texel that can be seen repacks bit-exactly to 16 bits."""
     _ensure_pillow()
     from PIL import Image
     img = Image.frombuffer("RGBA", (w, h), bytes(rgba_bytes), "raw", "RGBA", 0, 1)
+    # 3D meshes draw with blending off, so there RGB shows even where alpha is 0.
+    if "models" not in os.path.normpath(dst_tex).split(os.sep):
+        img = clear_hidden_rgb(img)
     tmp = dst_tex + ".tmp.webp"
-    img.save(tmp, format="WEBP", quality=int(WEBP_QUALITY), lossless=WEBP_LOSSLESS)
+    img.save(tmp, format="WEBP", quality=int(WEBP_QUALITY), method=6,
+             lossless=WEBP_LOSSLESS, exact=True)
+    with open(tmp, "rb") as f:
+        riff = f.read()
+    with open(tmp, "wb") as f:
+        f.write(FNW_MAGIC + bytes([src_fmt & 0xff, 0, 0, 0]) + riff)
     os.replace(tmp, dst_tex)
 
 
@@ -567,7 +598,7 @@ def transcode_tex_file(src_path, dst_tex, stats):
     if erase_boxes:
         rgba = bytearray(rgba)
         erase_boxes_rgba(rgba, w, h, erase_boxes)
-    encode_webp(rgba, w, h, dst_tex)
+    encode_webp(rgba, w, h, dst_tex, fmt)
     stats["tex_transcoded"] += 1
     stats["tex_webp_bytes"] += os.path.getsize(dst_tex)
 

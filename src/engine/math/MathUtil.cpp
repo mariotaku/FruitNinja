@@ -8,30 +8,25 @@ namespace {
 
 namespace Math {
 
-// Port specific: SinIdx/CosIdx/AtanIdx/Atan2Idx are an accepted sinf/cosf/atan2f
-// approximation of the binary's lookup tables (4096-entry sin LUT @0x001be4a4;
-// quadrant-folded atan LUT). They are within the LUT's quantization (sub-degree),
-// so visually identical, but a `sinf` call can never byte-pair with a table
-// index+load (see feedback_index_trig_approximation_ok -- the approximation is
-// permanently accepted, not deferred).
-//
-// These bodies must stay compiled under __bada__. Guarding them out does not
-// make the divergence go away, it makes the four symbols SILENTLY UNPAIRED:
-// they drop out of the asm-verify denominator instead of showing as a known,
-// accepted divergence, which is a verification hole rather than a clean run.
-// The permanent accept belongs in tools/asm-verify/triage.json (ACCEPT-cosmetic,
-// keys _ZN4Math6SinIdxEt / _ZN4Math6CosIdxEt / _ZN4Math7AtanIdxEf /
-// _ZN4Math8Atan2IdxEff), not in a preprocessor guard.
+namespace detail {
+// v1.6.1 (anonymous namespace)::sinTable @0x0029b894
+const uint32_t g_SinTableBits[4096] = {
+#include "SinTable.inc"
+};
+}
 
-// v1.6.1 Math::SinIdx @0x002420ac — 4096-entry sin LUT; sinf() is equivalent
+// ASM-spec v1.6.1 Math::SinIdx @0x002420ac: sinTable[idx >> 4]
 float SinIdx(unsigned short idx) {
-    return sinf((float)idx * (2.0f * (float)M_PI / 65536.0f));
+    return detail::SinTableAt((unsigned)(idx >> 4));
 }
 
-// v1.6.1 Math::CosIdx @0x002420d4 — phase-shifts SinIdx by +1024 (90 deg); shares sin LUT
+// ASM-spec v1.6.1 Math::CosIdx @0x002420d4: sinTable[((idx >> 4) + 1024) & 0xFFF]
 float CosIdx(unsigned short idx) {
-    return cosf((float)idx * (2.0f * (float)M_PI / 65536.0f));
+    return detail::SinTableAt((((unsigned)(idx >> 4)) + 1024u) & 0xFFFu);
 }
+
+// Port specific: AtanIdx/Atan2Idx remain an atan2f approximation of the binary's
+// quadrant-folded atan LUT (triage.json ACCEPT-cosmetic, not guarded out).
 
 // ASM-verified: 2026-05-06T15:30 v1.6.1 Math::TanIdx @ 0x00242104 (asm-inspector)
 // SinIdx/CosIdx with 100000.0f (=0x47C35000) fallback when cos==0.

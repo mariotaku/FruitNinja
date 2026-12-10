@@ -4,9 +4,13 @@
 
 #include "audio/MortarSound.h"
 #include "core/Singleton.h"
+#include <algorithm>
 #include <cstdint>
 #include <map>
 #include <string>
+#if !defined(__bada__)
+#include <atomic>
+#endif
 
 namespace Mortar {
 
@@ -45,14 +49,81 @@ struct SoundBuffer {
 // A silent (byte 0) voice is NOT paused: its cursor keeps advancing, loops
 // wrap, and completion is still detected -- muting never stalls playback. That
 // part IS faithful and is load-bearing (GameSound reaps the slot on completion).
+//
+// Threading (Port specific): the SDL audio callback thread writes id/playing
+// (voice completion) while the game thread polls them via SFXIsActive /
+// SFXIsPaused / SFXSetVolume without taking SDL_LockAudioDevice. id, playing
+// and volume are therefore std::atomic on host builds. Under __bada__ (the
+// GCC 4.4.1 asm-verify cross-build, which has no <atomic> and never runs this
+// code) they degrade to plain volatile of the same layout.
+// Multi-field mutation (alloc / stop / pause-all) still happens under the
+// device lock; only single-field reads and the volume byte store are
+// lock-free. Voices are only ever ALLOCATED by the game thread, so an id
+// match followed by a read of another field cannot observe a reallocated voice.
+#if defined(__bada__)
+typedef volatile uint32_t VoiceU32;
+typedef volatile uint8_t  VoiceU8;
+typedef volatile bool     VoiceBool;
+#else
+typedef std::atomic<uint32_t> VoiceU32;
+typedef std::atomic<uint8_t>  VoiceU8;
+typedef std::atomic<bool>     VoiceBool;
+#endif
+
 struct Voice {
-    uint32_t   id;           // monotonic ID; 0 = idle
+    VoiceU32   id;           // monotonic ID; 0 = idle
     SoundBuffer* buf;        // pointer into s_soundCache
     int        cursor;       // current sample position
-    uint8_t    volume;       // raw 0-255 volume byte; linear gain = volume/255
-    bool       playing;      // true = active; false = paused or idle
+    VoiceU8    volume;       // raw 0-255 volume byte; linear gain = volume/255
+    VoiceBool  playing;      // true = active; false = paused or idle
     Voice() : id(0), buf(nullptr), cursor(0), volume(255), playing(false) {}
 };
+
+// Pure mixing core for one voice (audio thread; no SDL dependency so it is
+// unit-testable). Accumulates (int32_t)((float)src * vol) into accum[0..
+// mixSamples) for nSamples device samples, advancing v.cursor exactly as a
+// per-sample walk would: wraps to loopStart at end of a looping buffer, and on
+// end of a one-shot clears id/playing and stops. vol <= 0 (muted / zero
+// volume) advances the cursor arithmetically without touching accum -- the
+// voice is NOT paused (see Voice comment). Chunked: one run per contiguous
+// span between wrap/completion boundaries. Bit-identical to the original
+// per-sample loop.
+inline void MixVoiceChunked(Voice& v, int nSamples, int mixSamples,
+                            float vol, int32_t* accum) {
+    const SoundBuffer* b = v.buf;
+    const int16_t* src   = b->samples;
+    const int total      = b->sampleCount;
+    int cursor           = v.cursor;
+    int s                = 0;
+    while (s < nSamples) {
+        if (cursor >= total) {
+            if (b->loop) {
+                cursor = b->loopStart;
+                if (cursor >= total) {   // degenerate loopStart: would read OOB
+                    v.id = 0;
+                    v.playing = false;
+                    break;
+                }
+            } else {
+                v.id = 0;
+                v.playing = false;
+                break;
+            }
+        }
+        const int run = std::min(nSamples - s, total - cursor);
+        if (vol > 0.0f && s < mixSamples) {
+            const int m = std::min(run, mixSamples - s);
+            const int16_t* p = src + cursor;
+            int32_t* a = accum + s;
+            for (int i = 0; i < m; i++) {
+                a[i] += (int32_t)((float)p[i] * vol);
+            }
+        }
+        cursor += run;
+        s      += run;
+    }
+    v.cursor = cursor;
+}
 
 static const int VOICE_COUNT = 16;
 
@@ -129,9 +200,21 @@ public:
     virtual void SFXUnpauseAll();
 
     // Interruption (phone call / OS focus loss) -- vtable +0x10/+0x14/+0x18
+    // v1.6.1 BeginInterruption @0x00230ed0 / EndInterruption @0x00230ed4 are EMPTY
+    // (bx lr); m_Interrupted therefore never becomes true. The real background
+    // audio stop is FruitNinja::OnBackground -> MAMAudioController::StopAudioSubsystem.
     virtual void BeginInterruption();
     virtual void EndInterruption();
     virtual bool IsInterrupted();
+
+    // Port specific: analogue of v1.6.1 MAMAudioController::StopAudioSubsystem /
+    // StartAudioSubsystem as called from FruitNinja::OnBackground @0x001ef660 /
+    // OnForeground @0x001ef6dc. Non-virtual (not in the binary's SoundManager
+    // vtable). Stop halts ALL audio (SFX + music) without touching voice state
+    // (SDL: SDL_PauseAudioDevice; web: SFXPauseAll), so Start resumes exactly
+    // what was playing. Called from GameSDL.cpp background/foreground handling.
+    void StopAudioSubsystem();
+    void StartAudioSubsystem();
 
     // Music control -- SongPlay is stub (mp3 not implemented); PCM stubs are wired.
     // DIFFERS: SongPlay is a stub (TODO mp3 streaming); original used Osp::Media::Player
@@ -174,6 +257,12 @@ private:
     // in SoundManagerSDL.cpp LoadSound about the binary's fixed >>4).
     // Returns nullptr on failure (logs to stderr).
     SoundBuffer* LoadSound(const char* name);
+
+#if defined(FN_OGG_AUDIO)
+    // Port specific: background decoding, see SoundManagerSDL.cpp.
+    static int PreloadThread(void* self);
+    void CollectPreloaded(uint32_t hash);
+#endif
 
     // Find a voice by handle. Returns nullptr if not found or idle.
     Voice* FindVoice(uint32_t id);

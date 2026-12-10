@@ -8,6 +8,7 @@
 #include "debug/Logger.h"
 #include "debug/GLHandleLeakCheck.h"
 #include "util/Endian.h"
+#include "util/StringHash.h"
 #include <cstring>
 #include <vector>
 #ifndef __bada__
@@ -25,6 +26,39 @@
 #include "render/gl_funcsWii.h"
 #endif
 
+namespace {
+// Port specific: bounded once-only warning sets. No allocation, no growth: when a
+// set is full, further distinct keys are silently dropped.
+template <size_t N>
+struct OnceSet {
+    uint32_t keys[N];
+    size_t   count;
+    OnceSet() : count(0) {}
+    // Returns true the first time `key` is seen (and room remains).
+    bool First(uint32_t key) {
+        for (size_t i = 0; i < count; ++i) {
+            if (keys[i] == key) return false;
+        }
+        if (count >= N) return false;
+        keys[count++] = key;
+        return true;
+    }
+};
+
+// Load-time only (never per frame): report a failed glTexImage2D (e.g. GL_OUT_OF_MEMORY).
+void CheckUploadError(const char* path, int width, int height, unsigned fmt) {
+#if !defined(FRUIT_PLATFORM_WII) && !defined(__bada__)
+    GLenum err = glGetError();
+    if (err != 0) {
+        LOG_ERROR("TEXTURE/Upload", "GL error 0x%04x uploading '%s' %dx%d fmt=0x%02x",
+                  (unsigned)err, path ? path : "<memory>", width, height, fmt);
+    }
+#else
+    (void)path; (void)width; (void)height; (void)fmt;
+#endif
+}
+} // namespace
+
 #if defined(FN_BIG_ENDIAN)
 namespace {
 // Port specific: Tex1 16-bit-per-texel formats (RGBA5551/RGBA4444/RGB565) are
@@ -41,6 +75,38 @@ void SwapPixels16(const void* src, void* dstBuf, size_t pixelCount) {
 }
 }
 #endif
+
+namespace {
+// RGBA4444 (texFmt 0x10): GL expands each nibble n -> n*17 == (n<<4)|n, the
+// same result the former CPU unpack produced. On-disk texels are little-endian
+// uint16 (R in the top nibble), matching GL_RGBA/GL_UNSIGNED_SHORT_4_4_4_4 on
+// LE hosts. Big-endian (Wii) keeps the CPU unpack path.
+void UploadRGBA4444(int width, int height, const void* src) {
+#if defined(FN_BIG_ENDIAN)
+    const size_t pixCount = (size_t)width * (size_t)height;
+    std::vector<unsigned char> rgba(pixCount * 4);
+    const unsigned short* src16 = reinterpret_cast<const unsigned short*>(src);
+    for (size_t i = 0; i < pixCount; ++i) {
+        // On-disk value is little-endian; the native load assembled it
+        // byte-swapped, so swap back before unpacking.
+        unsigned short p = Endian::fnByteSwap16(src16[i]);
+        unsigned char r = (unsigned char)((p >> 12) & 0xF);
+        unsigned char g = (unsigned char)((p >>  8) & 0xF);
+        unsigned char b = (unsigned char)((p >>  4) & 0xF);
+        unsigned char a = (unsigned char)((p >>  0) & 0xF);
+        rgba[i*4 + 0] = (r << 4) | r;
+        rgba[i*4 + 1] = (g << 4) | g;
+        rgba[i*4 + 2] = (b << 4) | b;
+        rgba[i*4 + 3] = (a << 4) | a;
+    }
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0,
+                 GL_RGBA, GL_UNSIGNED_BYTE, rgba.data());
+#else
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0,
+                 GL_RGBA, GL_UNSIGNED_SHORT_4_4_4_4, src);
+#endif
+}
+}
 
 namespace Mortar {
 
@@ -166,10 +232,9 @@ void Texture2D_Bada::Set() {
     // every build -- Renderer::DrawQuad reads s_CurrentlySetTexture unguarded
     // (the same predicate Mesh::DrawQuadUnCached @0x00240a70 evaluates).
     if (m_TexId == 0) {
-        static bool s_warned = false;
-        if (!s_warned) {
+        static OnceSet<32> s_warned;
+        if (s_warned.First((uint32_t)(uintptr_t)this)) {
             LOG_WARN("TEXTURE/Set", "m_TexId==0 (load failed or not yet uploaded); skipping bind");
-            s_warned = true;
         }
         Texture::s_LastBoundTexId = 0;
         Texture::s_CurrentlySetTexture = 0;
@@ -250,6 +315,13 @@ void Texture2D_Bada::Cache() {
         return;
     }
 
+    if (TextureFileFormat::IsTex2Produced(raw)) {
+        // TODO: v1.6.1 0x0022b404 (Tex2Format::ReadFormatInternal) -- Tex2 GL upload not ported
+        LOG_ERROR("TEXTURE/Cache", "Tex2 texture not supported (upload not ported)");
+        m_Source->UnlockLayers(raw);
+        return;
+    }
+
     TextureFileFormat::Tex1Data* tex1 =
         static_cast<TextureFileFormat::Tex1Data*>(raw);
 
@@ -307,31 +379,9 @@ void Texture2D_Bada::Cache() {
 #endif
                 break;
             }
-            case 0x10: { // RGBA4444 -> CPU-unpack to RGBA8888
-                const size_t pixCount = (size_t)width * (size_t)height;
-                std::vector<unsigned char> rgba(pixCount * 4);
-                const unsigned short* src16 = reinterpret_cast<const unsigned short*>(pixels);
-                size_t i;
-                for (i = 0; i < pixCount; ++i) {
-                    unsigned short p = src16[i];
-#if defined(FN_BIG_ENDIAN)
-                    // On-disk value is little-endian; the native load above
-                    // assembled it byte-swapped, so swap back before unpacking.
-                    p = Endian::fnByteSwap16(p);
-#endif
-                    unsigned char r = (unsigned char)((p >> 12) & 0xF);
-                    unsigned char g = (unsigned char)((p >>  8) & 0xF);
-                    unsigned char b = (unsigned char)((p >>  4) & 0xF);
-                    unsigned char a = (unsigned char)((p >>  0) & 0xF);
-                    rgba[i*4 + 0] = (r << 4) | r;
-                    rgba[i*4 + 1] = (g << 4) | g;
-                    rgba[i*4 + 2] = (b << 4) | b;
-                    rgba[i*4 + 3] = (a << 4) | a;
-                }
-                glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0,
-                             GL_RGBA, GL_UNSIGNED_BYTE, rgba.data());
+            case 0x10: // RGBA4444
+                UploadRGBA4444(width, height, pixels);
                 break;
-            }
             case 0x11: { // RGB565
 #if defined(FN_BIG_ENDIAN)
                 std::vector<unsigned char> swapped((size_t)width * (size_t)height * 2);
@@ -358,6 +408,7 @@ void Texture2D_Bada::Cache() {
                 LOG_ERROR("TEXTURE/Cache", "unsupported format 0x%02x", (unsigned)tex1->texFmt);
                 break;
         }
+        CheckUploadError(0, width, height, (unsigned)tex1->texFmt);
     }
 
     m_Source->UnlockLayers(raw);
@@ -577,31 +628,9 @@ static Mortar::SmartPtr<Texture> UploadTex1ToGL(
 #endif
             break;
         }
-        case 0x10: { // RGBA4444 -> CPU-unpack to RGBA8888
-            const size_t pixCount = (size_t)width * (size_t)height;
-            std::vector<unsigned char> rgba(pixCount * 4);
-            const unsigned short* src16 = reinterpret_cast<const unsigned short*>(raw);
-            size_t i;
-            for (i = 0; i < pixCount; ++i) {
-                unsigned short p = src16[i];
-#if defined(FN_BIG_ENDIAN)
-                // On-disk value is little-endian; the native load above
-                // assembled it byte-swapped, so swap back before unpacking.
-                p = Endian::fnByteSwap16(p);
-#endif
-                unsigned char r = (unsigned char)((p >> 12) & 0xF);
-                unsigned char g = (unsigned char)((p >>  8) & 0xF);
-                unsigned char b = (unsigned char)((p >>  4) & 0xF);
-                unsigned char a = (unsigned char)((p >>  0) & 0xF);
-                rgba[i*4 + 0] = (r << 4) | r;
-                rgba[i*4 + 1] = (g << 4) | g;
-                rgba[i*4 + 2] = (b << 4) | b;
-                rgba[i*4 + 3] = (a << 4) | a;
-            }
-            glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0,
-                         GL_RGBA, GL_UNSIGNED_BYTE, rgba.data());
+        case 0x10: // RGBA4444
+            UploadRGBA4444(width, height, raw);
             break;
-        }
         case 0x11: { // RGB565
 #if defined(FN_BIG_ENDIAN)
             std::vector<unsigned char> swapped((size_t)width * (size_t)height * 2);
@@ -637,6 +666,7 @@ static Mortar::SmartPtr<Texture> UploadTex1ToGL(
                       pathForLog ? pathForLog : "<memory>");
             return Mortar::SmartPtr<Texture>();
     }
+    CheckUploadError(pathForLog, width, height, (unsigned)d->texFmt);
 
     return Mortar::SmartPtr<Texture>(tex);
 }
@@ -664,7 +694,10 @@ Mortar::SmartPtr<Texture> Texture::Load(const char* path) {
             std::string altPath = std::string(dm.m_TextureOverloadPrefix) + path;
             return Texture::Load(altPath.c_str());
         }
-        LOG_INFO("TEXTURE/Load", "no such file '%s' (caller handles via IsValid)", path);
+        static OnceSet<256> s_missing;
+        if (s_missing.First(StringHash(path))) {
+            LOG_ERROR("TEXTURE/Load", "no such file '%s' (caller handles via IsValid)", path);
+        }
         return Mortar::SmartPtr<Texture>();
     }
 
@@ -672,6 +705,14 @@ Mortar::SmartPtr<Texture> Texture::Load(const char* path) {
     TextureSourceData* raw = src->LockLayers();
     if (!raw) {
         LOG_ERROR("TEXTURE/Load", "failed to parse '%s'", path);
+        return Mortar::SmartPtr<Texture>();
+    }
+
+    if (TextureFileFormat::IsTex2Produced(raw)) {
+        // Tex2 reader yields a plain TextureSourceData, not Tex1Data; casting it would read past the object.
+        // TODO: v1.6.1 0x0022b404 (Tex2Format::ReadFormatInternal) -- Tex2 GL upload not ported
+        LOG_ERROR("TEXTURE/Load", "Tex2 texture not supported (upload not ported): '%s'", path);
+        src->UnlockLayers(raw);
         return Mortar::SmartPtr<Texture>();
     }
 

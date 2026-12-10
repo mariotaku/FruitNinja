@@ -270,6 +270,11 @@ void UiDropdown::Update(float dt) {
 }
 
 #ifndef __bada__
+void UiDropdown::ScrollByWheel(float notches) {
+    // Friction makes a velocity v travel about 9 * v, so one notch moves ~36 units.
+    if (m_Open) m_PendingVel -= notches * 4.0f;
+}
+
 // Port specific: no binary counterpart (see UiDropdown.h). Runs the scroll
 // velocity->position integration (friction decay + spring-back) that
 // Update()'s tail used to run inline at the fixed 60Hz sim rate. Called by

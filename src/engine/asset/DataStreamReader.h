@@ -44,6 +44,13 @@ class Immutable;
 
 namespace Mortar {
 
+// Port specific: LP64 hosts -- binary's unsigned long is 4 bytes (v1.6.1 DataStreamReader::Read @0x00250c28)
+#if defined(__SIZEOF_LONG__) && __SIZEOF_LONG__ == 4
+typedef unsigned long WireULong;
+#else
+typedef uint32_t WireULong;
+#endif
+
 class DataStreamReader {
 public:
     // ASM-spec v1.6.1 DataStreamReader::SetSource @0x00250bdc:

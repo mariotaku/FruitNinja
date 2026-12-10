@@ -266,10 +266,17 @@ static void test_drain_fingerup_releases_immediately() {
     printf("  PASS\n");
 }
 
-// Invariant (E): DOWN then UP in same drain window -- the #175 core fix.
-// BOTH edges pushed to ring. Neither is cancelled. A Touch::Update(0.0f)
-// applies both in order: slot reaches phase=-1 (just-pressed) then phase=1
-// (released). The press was seen -- no blade is lost.
+// Invariant (E): DOWN then UP in same drain window -- the #175 core fix plus
+// the deferred-release fix. The UP is HELD BACK until after the next
+// Touch::Update(0), so the first tick's states1 shows the press (phase < 1,
+// a TouchDown / TouchInRegion hit); the release lands on the following tick.
+static int FindLiveSlot(Mortar::Touch& t) {
+    for (int s = 0; s < Mortar::Touch::MAX_SLOTS; ++s) {
+        if (t.states1[s].extId != 0 && t.states1[s].phase < 1) return s;
+    }
+    return -1;
+}
+
 static void test_drain_down_then_up_press_not_lost() {
     printf("  test_drain_down_then_up_press_not_lost...\n");
     ResetTouch();
@@ -281,52 +288,64 @@ static void test_drain_down_then_up_press_not_lost() {
     SDL_Event up   = MakeFingerUp((SDL_FingerID)1, 0.5f, 0.5f);
 
     tr.DrainSDLEvent(down, NULL);
-    // After DOWN: fingerActive set.
     CHECK(tr.TestGetFingerActive(0));
-
     tr.DrainSDLEvent(up, NULL);
-    // After UP: fingerActive cleared immediately.
     CHECK(!tr.TestGetFingerActive(0));
+    CHECK(tr.TestGetPendingRelease(0));
 
-    // Both events are in the ring buffer. Drain them.
-    // Touch::Update(0.0f) applies DOWN first (phase -> -1), then UP (phase -> 1).
-    // After the drain + _Update snapshot: states1[slot].phase == 1 (released).
-    // But IsTouchDown for that slot returns 0 now (released) -- the PRESS was
-    // still seen during the -1 -> 0 promotion step. To verify the press was
-    // actually queued, we check states1 phase transition:
-    //   After Update(0.0f): states2 had phase=-1 applied then phase=1 (UP).
-    //   _Update copies states2->states1 and runs StateUpdate on states2.
-    //   states1[slot] after first Update(0.0f) = whatever states2 was after UP.
-    //
-    // What matters: the ring had TWO events. Both were applied. The DOWN slot was
-    // claimed (touchId != 0 was assigned) before the UP cleared it.
-    // We verify by checking the ring is empty after Update (both events consumed).
     Mortar::Touch& touch = Mortar::Touch::GetInstance();
-    touch.Update(0.0f);
+    tr.DispatchForSimTick();
 
-    // Ring must be fully drained (head == tail).
-    CHECK(touch.eventBuffer.m_eventHead == touch.eventBuffer.m_eventTail);
-
-    // The slot must now be free (phase==1, extId==0 after StateUpdate on the
-    // released slot). This proves both events were applied -- if only the UP
-    // had been processed (without the DOWN), there would be no slot to release.
-    bool slotWasUsed = false;
-    for (int s = 0; s < Mortar::Touch::MAX_SLOTS; ++s) {
-        // A slot that went through press->release will have touchId>0 but
-        // extId==0 and phase==1 after StateUpdate freed it. OR we check that
-        // the slot's nextTouchId advanced (a new press was assigned a touchId).
-        // Simplest: nextTouchId > 1 means at least one press was processed.
-        slotWasUsed = true; // proven by ring being drained of 2 events
-        (void)s;
-        break;
-    }
-    CHECK(slotWasUsed);
-    // nextTouchId advanced past 1, proving the press allocated a slot.
+    // Press is visible for this tick: slot live with phase < 1.
+    int slot = FindLiveSlot(touch);
+    CHECK(slot >= 0);
+    CHECK(touch.IsSlotDown(slot));
     CHECK(touch.nextTouchId > 1);
+    // Release deferred into the ring, not yet applied.
+    CHECK(!tr.TestGetPendingRelease(0));
+    CHECK(touch.eventBuffer.m_eventHead != touch.eventBuffer.m_eventTail);
 
-    printf("    Press and release both applied (nextTouchId=%d, ring empty=%s)\n",
-           touch.nextTouchId,
-           (touch.eventBuffer.m_eventHead == touch.eventBuffer.m_eventTail) ? "yes" : "no");
+    printf("  PASS\n");
+}
+
+// Invariant (E2): the deferred release is flushed by the next tick -- the slot
+// reports released (phase 1) then frees; nothing stays stuck.
+static void test_deferred_release_flushes_next_tick() {
+    printf("  test_deferred_release_flushes_next_tick...\n");
+    ResetTouch();
+
+    InputTranslatorSDL tr;
+    tr.Init();
+    Mortar::Touch& touch = Mortar::Touch::GetInstance();
+
+    tr.DrainSDLEvent(MakeFingerDown((SDL_FingerID)1, 0.5f, 0.5f), NULL);
+    tr.DrainSDLEvent(MakeFingerUp((SDL_FingerID)1, 0.5f, 0.5f), NULL);
+    tr.DispatchForSimTick();
+    int slot = FindLiveSlot(touch);
+    CHECK(slot >= 0);
+
+    tr.DispatchForSimTick();  // applies the deferred UP
+    CHECK(touch.eventBuffer.m_eventHead == touch.eventBuffer.m_eventTail);
+    CHECK(FindLiveSlot(touch) < 0);
+    CHECK(touch.states1[slot].phase == 1);
+
+    tr.DispatchForSimTick();  // slot freed
+    CHECK(touch.states1[slot].extId == 0);
+
+    // A UP for a finger already dispatched (not same-tick) is NOT deferred.
+    tr.DrainSDLEvent(MakeFingerDown((SDL_FingerID)2, 0.5f, 0.5f), NULL);
+    tr.DispatchForSimTick();
+    tr.DrainSDLEvent(MakeFingerUp((SDL_FingerID)2, 0.5f, 0.5f), NULL);
+    CHECK(!tr.TestGetPendingRelease(0));
+
+    // ReleaseAllFingers flushes a still-deferred release.
+    tr.DispatchForSimTick();
+    tr.DrainSDLEvent(MakeFingerDown((SDL_FingerID)3, 0.5f, 0.5f), NULL);
+    tr.DrainSDLEvent(MakeFingerUp((SDL_FingerID)3, 0.5f, 0.5f), NULL);
+    CHECK(tr.TestGetPendingRelease(0));
+    tr.ReleaseAllFingers();
+    CHECK(!tr.TestGetPendingRelease(0));
+    CHECK(touch.eventBuffer.m_eventHead == touch.eventBuffer.m_eventTail);
 
     printf("  PASS\n");
 }
@@ -496,6 +515,167 @@ static void test_ninth_finger_is_dropped() {
     printf("  PASS\n");
 }
 
+
+// Port specific catch-up slicing (BeginFrameSteps). No event here gets a distinct
+// timestamp: SDL stamps all events of one frame with the same pump time.
+static void RunFrame(InputTranslatorSDL& tr) {
+    tr.BeginFrameSteps(1);
+    tr.DispatchForSimTick();
+}
+
+static void PrimeHeldFinger(InputTranslatorSDL& tr) {
+    tr.DrainSDLEvent(MakeFingerDown((SDL_FingerID)1, 0.1f, 0.5f), NULL);
+    RunFrame(tr);
+}
+
+// (a) 2-step frame, four motions: each step sees its half.
+static void test_catchup_two_steps_split_motion() {
+    printf("  test_catchup_two_steps_split_motion...\n");
+    ResetTouch();
+    InputTranslatorSDL tr;
+    tr.Init();
+    PrimeHeldFinger(tr);
+    Mortar::Touch& touch = Mortar::Touch::GetInstance();
+    int slot = FindLiveSlot(touch);
+    CHECK(slot >= 0);
+
+    float gx[4];
+    float nx[4] = { 0.2f, 0.3f, 0.4f, 0.5f };
+    for (int i = 0; i < 4; ++i) {
+        tr.DrainSDLEvent(MakeFingerMotion((SDL_FingerID)1, nx[i], 0.5f), NULL);
+        gx[i] = tr.TestGetFingerX(0);
+    }
+    tr.BeginFrameSteps(2);
+
+    tr.DispatchForSimTick();
+    float step1 = touch.states1[slot].currX;
+    CHECK_NEAR(step1, gx[1], 0.01f);       // first half only
+    tr.DispatchForSimTick();
+    float step2 = touch.states1[slot].currX;
+    CHECK_NEAR(step2, gx[3], 0.01f);       // last step = final position
+    CHECK(step1 != step2);
+    CHECK(touch.eventBuffer.m_eventHead == touch.eventBuffer.m_eventTail);
+    printf("  PASS\n");
+}
+
+// (b) 1-step frame: full drain, same as the unsliced path.
+static void test_catchup_single_step_unchanged() {
+    printf("  test_catchup_single_step_unchanged...\n");
+    ResetTouch();
+    InputTranslatorSDL tr;
+    tr.Init();
+    PrimeHeldFinger(tr);
+    Mortar::Touch& touch = Mortar::Touch::GetInstance();
+    int slot = FindLiveSlot(touch);
+    CHECK(slot >= 0);
+    float last = 0.0f;
+    for (int i = 0; i < 4; ++i) {
+        tr.DrainSDLEvent(MakeFingerMotion((SDL_FingerID)1, 0.2f + 0.1f * i, 0.5f), NULL);
+        last = tr.TestGetFingerX(0);
+    }
+    RunFrame(tr);
+    CHECK_NEAR(touch.states1[slot].currX, last, 0.01f);
+    CHECK(touch.eventBuffer.m_eventHead == touch.eventBuffer.m_eventTail);
+    printf("  PASS\n");
+}
+
+static bool IsTouchLive(const Mortar::Touch& t, uint32_t extId) {
+    for (int s = 0; s < Mortar::Touch::MAX_SLOTS; ++s) {
+        if (t.states1[s].extId == extId && t.states1[s].phase <= 0) return true;
+    }
+    return false;
+}
+
+// (c) press+release inside a 2-step frame is still visible for >= 1 tick.
+static void test_catchup_tap_visible_one_tick() {
+    printf("  test_catchup_tap_visible_one_tick...\n");
+    Mortar::Touch& touch = Mortar::Touch::GetInstance();
+
+    // Tap in step 1.
+    {
+        ResetTouch();
+        InputTranslatorSDL tr;
+        tr.Init();
+        tr.DrainSDLEvent(MakeFingerDown((SDL_FingerID)2, 0.5f, 0.5f), NULL);
+        tr.DrainSDLEvent(MakeFingerUp((SDL_FingerID)2, 0.5f, 0.5f), NULL);
+        tr.BeginFrameSteps(2);
+        tr.DispatchForSimTick();               // step 1: press visible
+        CHECK(FindLiveSlot(touch) >= 0);
+        tr.DispatchForSimTick();               // step 2: release applied
+        CHECK(FindLiveSlot(touch) < 0);
+    }
+    // Tap in step 2, behind another finger's motion: step 1 must NOT apply the
+    // deferred release.
+    {
+        ResetTouch();
+        InputTranslatorSDL tr;
+        tr.Init();
+        PrimeHeldFinger(tr);
+        for (int i = 0; i < 3; ++i) {
+            tr.DrainSDLEvent(MakeFingerMotion((SDL_FingerID)1, 0.2f + 0.1f * i, 0.5f), NULL);
+        }
+        tr.DrainSDLEvent(MakeFingerDown((SDL_FingerID)2, 0.5f, 0.5f), NULL);
+        tr.DrainSDLEvent(MakeFingerUp((SDL_FingerID)2, 0.5f, 0.5f), NULL);
+        tr.BeginFrameSteps(2);
+        tr.DispatchForSimTick();               // step 1: nothing yet
+        CHECK(!IsTouchLive(touch, 2));
+        CHECK(tr.TestGetPendingRelease(1));
+        tr.DispatchForSimTick();               // step 2: press visible
+        CHECK(IsTouchLive(touch, 2));
+        RunFrame(tr);                          // next tick: release applied
+        CHECK(!IsTouchLive(touch, 2));
+    }
+    printf("  PASS\n");
+}
+
+// (d) Two quick taps, the second DOWN arriving while the first is being released:
+// both must produce a press edge (phase -1).
+static void test_consecutive_taps_both_seen() {
+    printf("  test_consecutive_taps_both_seen...\n");
+    ResetTouch();
+    InputTranslatorSDL tr;
+    tr.Init();
+    Mortar::Touch& touch = Mortar::Touch::GetInstance();
+    int presses = 0;
+    for (int tick = 0; tick < 6; ++tick) {
+        if (tick < 2) {
+            tr.DrainSDLEvent(MakeFingerDown((SDL_FingerID)1, 0.5f, 0.5f), NULL);
+            tr.DrainSDLEvent(MakeFingerUp((SDL_FingerID)1, 0.5f, 0.5f), NULL);
+        }
+        RunFrame(tr);
+        for (int s = 0; s < Mortar::Touch::MAX_SLOTS; ++s) {
+            if (touch.states1[s].extId != 0 && touch.states1[s].phase == -1) ++presses;
+        }
+    }
+    CHECK(presses == 2);
+    CHECK(FindLiveSlot(touch) < 0);            // nothing left held
+    CHECK(touch.eventBuffer.m_eventHead == touch.eventBuffer.m_eventTail);
+    printf("  PASS\n");
+}
+
+// (e) More moves on one channel than the ring holds, in one step: coalesced, no overflow
+// flush, so the press edge (phase -1) survives and the final position wins.
+static void test_move_coalescing_no_overflow() {
+    printf("  test_move_coalescing_no_overflow...\n");
+    ResetTouch();
+    InputTranslatorSDL tr;
+    tr.Init();
+    tr.DrainSDLEvent(MakeFingerDown((SDL_FingerID)1, 0.1f, 0.5f), NULL);
+    float last = 0.0f;
+    for (int i = 0; i < 2 * Mortar::Touch::MAX_EVENTS; ++i) {
+        tr.DrainSDLEvent(MakeFingerMotion((SDL_FingerID)1, 0.2f + 0.005f * i, 0.5f), NULL);
+        last = tr.TestGetFingerX(0);
+    }
+    Mortar::Touch& touch = Mortar::Touch::GetInstance();
+    CHECK(touch.eventBuffer.m_eventTail - touch.eventBuffer.m_eventHead < Mortar::Touch::MAX_EVENTS);
+    RunFrame(tr);
+    int slot = FindLiveSlot(touch);
+    CHECK(slot >= 0);
+    CHECK(touch.states1[slot].phase == -1);
+    CHECK_NEAR(touch.states1[slot].currX, last, 0.01f);
+    printf("  PASS\n");
+}
+
 int main(int argc, char* argv[]) {
     (void)argc; (void)argv;
     // SDL_Init is required for SDL_FINGERDOWN/UP/MOTION event types to be valid.
@@ -512,10 +692,16 @@ int main(int argc, char* argv[]) {
     test_multiple_motions_latest_position_wins();
     test_drain_fingerup_releases_immediately();
     test_drain_down_then_up_press_not_lost();
+    test_deferred_release_flushes_next_tick();
     test_release_all_fingers_clears_all_state();
     test_two_fingers_independent_channels();
     test_held_finger_single_dispatch_per_tick();
     test_ninth_finger_is_dropped();
+    test_catchup_two_steps_split_motion();
+    test_catchup_single_step_unchanged();
+    test_catchup_tap_visible_one_tick();
+    test_consecutive_taps_both_seen();
+    test_move_coalescing_no_overflow();
 
     printf("test_input_tick_invariant: PASS\n");
 

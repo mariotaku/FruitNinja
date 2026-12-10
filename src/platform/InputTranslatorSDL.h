@@ -110,7 +110,7 @@
 //     is lost. Focus-loss / WINDOW events still fire ReleaseAllFingers().
 //
 //   DispatchForSimTick() -- once per sim tick from stepUpdate(), BEFORE
-//     GameTaskUpdate. Calls Touch::Update(0.0f), which drains the ENTIRE ring
+//     GameTaskUpdate. Calls Touch::Update(cutoff): 0 = drain the ENTIRE ring (single-step frame / last catch-up step), else only the events of this step's slice
 //     accumulated since the last tick (binary-faithful: dt==0 skips the
 //     timestamp guard). Ordering matters -- states1 must be fresh before
 //     GameUpdate's InputManager::Update polls it.
@@ -191,11 +191,22 @@ public:
     // Called from pollInput() for every SDL_PollEvent result.
     void DrainSDLEvent(const SDL_Event& ev, SDL_Window* window);
 
-    // Drain the Mortar::Touch ring for one sim tick: Touch::Update(0.0f), which
+    // Drain the Mortar::Touch ring for one sim tick: Touch::Update(cutoff) (0 = full drain, see below), which
     // pops every queued event and advances the slot state machine. The action
     // events themselves are raised later in the same tick by GameUpdate ->
     // InputManager::Update, so this MUST run before GameTaskUpdate.
+    //
+    // Port specific (no binary counterpart): catch-up step slicing. After
+    // BeginFrameSteps(N > 1) the next N calls each apply one Nth of the events
+    // queued for this display frame, in arrival order; the last one drains
+    // everything. Without BeginFrameSteps (headless, runFrames, N==1) every
+    // call is a full drain. The binary has one tick per draw, so no such split.
     void DispatchForSimTick();
+
+    // Port specific: declare that the next stepCount DispatchForSimTick calls
+    // belong to one display frame. 0 keeps the events queued for the next frame
+    // that does step.
+    void BeginFrameSteps(int stepCount);
 
     // legacy wrapper -- retained so existing callers that invoke
     // BeginFrame() are not broken. No-op.
@@ -220,6 +231,15 @@ private:
     // events for it are NOT fed to Mortar::Touch until it re-enters and gets a
     // fresh synthesized press.
     bool fingerSuspended[16];
+
+    // DIFFERS (see PushPress in the .cpp): a channel pressed since the last
+    // DispatchForSimTick that is released before that dispatch has its
+    // Touch::OnReleased deferred (pendingRelease) until after the next
+    // Touch::Update(0), so a same-tick tap is visible in states1 for one tick.
+    bool pressedSinceDispatch[16];
+    bool pendingRelease[16];
+    void PushPress(int ch, float gx, float gy);
+    void PushRelease(int ch);
 
     // Convert normalized SDL touch coords to game coords (centred ortho).
     void TransformTouchNormalized(float nx, float ny, float& gx, float& gy);
@@ -249,6 +269,10 @@ private:
     // release event would ever arrive for it.
     bool motionModeWasOn;
 
+    // Port specific: catch-up step slicing state (see DispatchForSimTick).
+    int m_stepCount;
+    int m_stepIdx;
+
 #ifdef FN_TEST
 public:
     // Test-seam: expose state for unit-test assertions.
@@ -258,6 +282,7 @@ public:
     bool TestGetFingerActive(int ch) const { return ch >= 0 && ch < 16 ? fingerActive[ch] : false; }
     float TestGetFingerX(int ch) const { return ch >= 0 && ch < 16 ? fingerX[ch] : 0.0f; }
     float TestGetFingerY(int ch) const { return ch >= 0 && ch < 16 ? fingerY[ch] : 0.0f; }
+    bool TestGetPendingRelease(int ch) const { return ch >= 0 && ch < 16 ? pendingRelease[ch] : false; }
     bool TestGetFingerSuspended(int ch) const { return ch >= 0 && ch < 16 ? fingerSuspended[ch] : false; }
 #endif
 };

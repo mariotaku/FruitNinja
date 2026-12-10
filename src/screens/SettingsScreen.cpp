@@ -515,13 +515,10 @@ static const _Vector3<float> kCloseTextOffset(-29.0f, 3.0f, 0.0f);
 
 // ---------------------------------------------------------------------------
 // Sensitivity slider <-> FN::g_MotionSpeedThreshold mapping.
-// The slider is a generic [0,100] int widget; g_MotionSpeedThreshold is a
-// px-per-sim-tick cut speed (see debug/DebugFlags.h; tuned live via F6/F8 in
-// range roughly [0,30] elsewhere in the port). Map the slider linearly onto
-// [0,30] px/tick, INVERTED so higher slider value == more sensitive == LOWER
-// threshold (a smaller px/tick cut speed triggers on gentler flicks):
-//   threshold = 30 * (100 - sliderValue) / 100
-//   sliderValue = 100 - (threshold / 30) * 100, clamped to [0,100]
+// The slider is a generic [0,100] int widget. Map it linearly onto the threshold
+// range [0,20] (see debug/DebugFlags.h), INVERTED so a higher slider value ==
+// more sensitive == LOWER threshold (a gentler flick cuts):
+//   threshold = 20 * (100 - sliderValue) / 100
 // ---------------------------------------------------------------------------
 static const float kSensThresholdMax = 20.0f;
 
@@ -1259,6 +1256,16 @@ void SettingsScreen::CancelWidgetTouches(int slot) {
 }
 
 #ifndef __bada__
+void SettingsScreen::ScrollByWheel(float notches) {
+    if (m_AnimPhase != ANIM_OPEN) return;
+    if (m_LangDrop && m_LangDrop->IsOpen()) {
+        m_LangDrop->ScrollByWheel(notches);
+    } else {
+        // Friction makes a velocity v travel about 9 * v, so one notch moves ~36 units.
+        m_ScrollVel -= notches * 4.0f;
+    }
+}
+
 // Port specific: no binary counterpart (see SettingsScreen.h). Runs the
 // scroll velocity->position integration (friction decay + spring-back) that
 // UpdateScroll()'s tail used to run inline at the fixed 60Hz sim rate.
