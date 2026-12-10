@@ -62,7 +62,11 @@ struct TouchState {
 struct TEvnt {
     uint32_t extId;       // a: external pointer id
     bool     isActive;    // b: true=press or move, false=release
-    // 3 bytes implicit padding
+    // Port specific: lives in the binary's 3 padding bytes (sizeof stays 20).
+    // 1 = this queued entry is a pure MOVE (OnMoved), so OnMoved may coalesce
+    // a later move for the same extId into it under ring pressure.
+    uint8_t  isMove;
+    // 2 bytes implicit padding
     float    x;           // c
     float    y;           // d
     float    timestamp;   // e
@@ -108,6 +112,8 @@ public:
 
     // v1.6.1 Mortar::Touch::Update @0x00242d14 -- Update(float dt).
     // Drain events with timestamp <= dt (or all if dt == 0.0); then _Update().
+    // InputTranslatorSDL uses dt != 0 to slice the ring per catch-up sim step
+    // (events are stamped via SetPortEventTime); the last step uses dt == 0.
     void Update(float dt);
 
     // v1.6.1 Mortar::Touch::_Update @0x00242958 -- _Update().
@@ -185,6 +191,13 @@ public:
 
     // Port-specific helpers (not in binary) -- used by SDL translator.
     // Route through __UpdateInternal for ring-buffer ordering.
+    // Port specific: every event is stamped with the time set by
+    // SetPortEventTime (ms, translator-relative; 0 = "always drainable"), so
+    // Update(dt != 0) can slice the ring per sim step. See InputTranslatorSDL.
+    // OnMoved (DIFFERS from binary, see Touch.cpp) coalesces into the newest queued move for the same extId (taking
+    // its position + timestamp) once >= MAX_EVENTS-3 entries are pending, so a
+    // 1000 Hz mouse / 8 fingers never hits the __UpdateInternal overflow flush.
+    static void SetPortEventTime(float t);
     void OnPressed (uint32_t extId, float x, float y);
     void OnMoved   (uint32_t extId, float x, float y);
     void OnReleased(uint32_t extId);
