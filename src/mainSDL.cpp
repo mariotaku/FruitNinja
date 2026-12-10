@@ -303,7 +303,17 @@ int main(int argc, char* argv[]) {
     // must be passed to SDL_CreateWindow instead -- SDL core sets
     // window->w/h before Wayland_CreateWindow runs, and GetBufferSize's
     // fullscreen branch keys off SDL_WINDOW_FULLSCREEN.
-    windowFlags |= SDL_WINDOW_FULLSCREEN;
+    //
+    // Except when the reported mode isn't landscape: webOS 11+ (webOS 26)
+    // reports 1920x2160, the fullscreen buffer takes that size and LSM never
+    // shows it -- the app runs behind the launch splash forever (webosbrew
+    // home-chooser#16). A plain window is still FORCESTRETCHed to the panel.
+    SDL_DisplayMode mode;
+    if (SDL_GetDesktopDisplayMode(0, &mode) == 0 && mode.h >= mode.w) {
+        LOG_INFO("mainSDL", "webOS display mode %dx%d is not landscape -- windowed", mode.w, mode.h);
+    } else {
+        windowFlags |= SDL_WINDOW_FULLSCREEN;
+    }
 #endif
     SDL_Window* window = SDL_CreateWindow(
         "Fruit Ninja",
