@@ -8,4 +8,4 @@
 
 **Requirements**: `pip install resvg-py pillow` (resvg-py ships prebuilt wheels for common platforms incl. win_amd64; a platform without a prebuilt wheel needs a Rust toolchain to build from sdist — check before relying on this in CI).
 
-`convert_tex.py` and `stage-assets.py` share the single `.tex` decode core in [`tools/lib/tex_decoder.py`](../lib/tex_decoder.py) — the only place the Tex1 format is parsed. The gallery emits **lossless** webp for a pixel-faithful reference; `stage-assets.py` emits **lossy-90** webp (via Pillow) for size, except pre-generated widget art which is lossless (crisp vector UI art, not photographic).
+`convert_tex.py` and `stage-assets.py` share the single `.tex` decode core in [`tools/lib/tex_decoder.py`](../lib/tex_decoder.py) — the only place the Tex1 format is parsed. The gallery emits **lossless** webp for a pixel-faithful reference; `stage-assets.py` emits **lossless** webp (via Pillow) behind an 8-byte `FNW1` header (`FNW1` + source Tex1 fmt byte + 3 pad) so the runtime repacks 16-bit sources to their exact Tex1 layout; pre-generated widget art is plain lossless RIFF (RGBA8).

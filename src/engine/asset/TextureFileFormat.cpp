@@ -19,6 +19,7 @@
 
 #if !defined(__bada__) && !defined(FRUIT_PLATFORM_WII)
 #include "webp/decode.h" // Port specific: web compressed textures (libwebp)
+#include "debug/Logger.h"
 #endif
 
 namespace Mortar {
@@ -334,13 +335,62 @@ TextureSourceData* TextureFileFormat::ReadTex3Format(const void* data, unsigned 
 // Tex1 .tex fail WebPGetInfo). See TextureFileFormat.h for the ownership note.
 TextureFileFormat::WebPData::~WebPData() {
     if (m_OwnedPixels) {
-        WebPFree(m_OwnedPixels);
+        if (m_OwnedIsMalloc) {
+            free(m_OwnedPixels);
+        } else {
+            WebPFree(m_OwnedPixels);
+        }
         m_OwnedPixels = 0;
     }
 }
 
+// Port specific: staging keeps exact source pixels + bit depth. The original
+// Bada .tex is 16-bit (Tex1 fmt 0x0f/0x10/0x11); stage-assets.py stores the
+// pixels as lossless RGBA8 WebP behind an FNW1 header, and this repack returns
+// them to the exact Tex1 on-disk word layout (little-endian uint16) that the
+// Texture.cpp upload switch consumes natively. Bit order matches
+// tools/lib/tex_decoder.py: 5551 R[15..11] G[10..6] B[5..1] A[0];
+// 4444 R[15..12] G[11..8] B[7..4] A[3..0]; 565 R[15..11] G[10..5] B[4..0].
+// Returns false for any other fmt (caller keeps RGBA8).
+bool TextureFileFormat::RepackRGBA8ToTex1_16(unsigned int fmt, const uint8_t* rgba,
+                                             size_t n, uint8_t* out) {
+    if (fmt != 0x0fu && fmt != 0x10u && fmt != 0x11u) {
+        return false;
+    }
+    for (size_t i = 0; i < n; ++i) {
+        unsigned int r = rgba[i * 4 + 0];
+        unsigned int g = rgba[i * 4 + 1];
+        unsigned int b = rgba[i * 4 + 2];
+        unsigned int a = rgba[i * 4 + 3];
+        unsigned int p;
+        if (fmt == 0x0fu) {
+            p = ((r >> 3) << 11) | ((g >> 3) << 6) | ((b >> 3) << 1) | (a >> 7);
+        } else if (fmt == 0x10u) {
+            p = ((r >> 4) << 12) | ((g >> 4) << 8) | ((b >> 4) << 4) | (a >> 4);
+        } else {
+            p = ((r >> 3) << 11) | ((g >> 2) << 5) | (b >> 3);
+        }
+        out[i * 2 + 0] = (uint8_t)(p & 0xffu);
+        out[i * 2 + 1] = (uint8_t)((p >> 8) & 0xffu);
+    }
+    return true;
+}
+
+// Staged-texture header (stage-assets.py): "FNW1", u8 source Tex1 fmt, 3 pad
+// bytes, then the lossless WebP (RIFF...). Plain RIFF (no prefix) = widget art,
+// RGBA8.
 TextureSourceData* TextureFileFormat::ReadWebP(const void* data, unsigned long size) {
     const uint8_t* bytes = static_cast<const uint8_t*>(data);
+    unsigned int srcFmt = 0x01;
+    if (size >= 4 && bytes[0] == 'F' && bytes[1] == 'N' && bytes[2] == 'W') {
+        if (size < 8 + 12 || bytes[3] != '1') {
+            LOG_ERROR("TextureFileFormat", "ReadWebP: bad FNW prefix");
+            return 0;
+        }
+        srcFmt = bytes[4];
+        bytes += 8;
+        size -= 8;
+    }
     int w = 0;
     int h = 0;
     // Inert on non-WebP input (real Tex1 .tex): WebPGetInfo returns 0.
@@ -365,8 +415,22 @@ TextureSourceData* TextureFileFormat::ReadWebP(const void* data, unsigned long s
     d->info.apparentWidth  = (uint32_t)w;
     d->info.apparentHeight = (uint32_t)h;
 
+    size_t n = (size_t)w * (size_t)h;
     d->pixels     = rgba;
-    d->pixelsSize = (unsigned long)w * (unsigned long)h * 4u;
+    d->pixelsSize = (unsigned long)n * 4u;
+
+    if (srcFmt == 0x0fu || srcFmt == 0x10u || srcFmt == 0x11u) {
+        uint8_t* packed = static_cast<uint8_t*>(malloc(n * 2));
+        if (packed) {
+            RepackRGBA8ToTex1_16(srcFmt, rgba, n, packed);
+            WebPFree(rgba);
+            d->m_OwnedPixels  = packed;
+            d->m_OwnedIsMalloc = true;
+            d->texFmt         = (uint8_t)srcFmt;
+            d->pixels         = packed;
+            d->pixelsSize     = (unsigned long)n * 2u;
+        }
+    }
 
     return d;
 }

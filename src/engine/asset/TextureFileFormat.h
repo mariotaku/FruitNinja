@@ -24,6 +24,7 @@
 #include "asset/TextureSource.h"
 #include "asset/DataStreamReader.h"
 #include <cstdint>
+#include <cstddef>
 
 namespace Mortar {
 
@@ -145,14 +146,28 @@ extern const uint32_t kTex3FourCC; // = 0x01584554
 // from Tex1Data means the Cache()/UploadTex1ToGL static_cast<Tex1Data*> and the
 // texFmt=0x01 upload path work unchanged.
 struct WebPData : public Tex1Data {
-    void* m_OwnedPixels; // WebPDecodeRGBA() buffer; WebPFree'd in ~WebPData
-    WebPData() : m_OwnedPixels(0) {}
+    void* m_OwnedPixels; // WebPDecodeRGBA() buffer (WebPFree) or malloc'd 16-bit repack (free)
+    bool  m_OwnedIsMalloc;
+    WebPData() : m_OwnedPixels(0), m_OwnedIsMalloc(false) {}
     virtual ~WebPData();
 };
 
-// Returns null (inert) if data is not WebP (real Tex1 .tex), else a WebPData
-// with texFmt=0x01 RGBA8888 and the decoded pixels.
+// Accepts two shapes:
+//   - plain RIFF/WEBP (widget art): texFmt=0x01 RGBA8888, decoded pixels.
+//   - staged texture: 8-byte header "FNW1" + u8 source Tex1 fmt + 3 pad bytes,
+//     then a LOSSLESS WebP. Source fmt 0x0f (RGBA5551) / 0x10 (RGBA4444) /
+//     0x11 (RGB565) -> pixels repacked to the exact little-endian Tex1 16-bit
+//     words, texFmt = source fmt, pixelsSize = w*h*2. Fmt 0x01/other -> RGBA8.
+// Port specific: staging keeps exact source pixels + bit depth (original Bada
+// .tex is 16-bit).
+// Returns null (inert) if data is not WebP (real Tex1 .tex); null + LOG_ERROR
+// on a malformed "FNW" prefix.
 TextureSourceData* ReadWebP(const void* data, unsigned long size);
+
+// Pure repack of RGBA8 (top-left, as decoded) to Tex1 16-bit LE words; `out`
+// needs n*2 bytes. Returns false (out untouched) unless fmt is 0x0f/0x10/0x11.
+// Exact inverse of the Tex1 decoder's channel expansion.
+bool RepackRGBA8ToTex1_16(unsigned int fmt, const uint8_t* rgba, size_t n, uint8_t* out);
 #endif // !__bada__ && !FRUIT_PLATFORM_WII
 
 #if defined(FRUIT_PLATFORM_WII)

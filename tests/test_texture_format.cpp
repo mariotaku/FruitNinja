@@ -20,6 +20,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <cstdint>
 
 #define CHECK(cond) \
     do { \
@@ -249,6 +250,93 @@ static void test_tex1_rgb888_1x1()
     delete d;
 }
 
+#if !defined(__bada__) && !defined(FRUIT_PLATFORM_WII)
+// ---- WebP reader + 16-bit repack ------------------------------------------
+// Expansion mirrors tools/lib/tex_decoder.py (_EXP4/_EXP5/_EXP6).
+static void test_repack_exhaustive()
+{
+    for (unsigned int fmt = 0x0f; fmt <= 0x11; ++fmt) {
+        for (unsigned int p = 0; p < 0x10000u; ++p) {
+            uint8_t px[4];
+            if (fmt == 0x0f) {
+                unsigned r = (p >> 11) & 0x1f, g = (p >> 6) & 0x1f, b = (p >> 1) & 0x1f;
+                px[0] = (uint8_t)((r << 3) | (r >> 2)); px[1] = (uint8_t)((g << 3) | (g >> 2));
+                px[2] = (uint8_t)((b << 3) | (b >> 2)); px[3] = (p & 1) ? 0xff : 0x00;
+            } else if (fmt == 0x10) {
+                unsigned r = (p >> 12) & 0xf, g = (p >> 8) & 0xf, b = (p >> 4) & 0xf, a = p & 0xf;
+                px[0] = (uint8_t)((r << 4) | r); px[1] = (uint8_t)((g << 4) | g);
+                px[2] = (uint8_t)((b << 4) | b); px[3] = (uint8_t)((a << 4) | a);
+            } else {
+                unsigned r = (p >> 11) & 0x1f, g = (p >> 5) & 0x3f, b = p & 0x1f;
+                px[0] = (uint8_t)((r << 3) | (r >> 2)); px[1] = (uint8_t)((g << 2) | (g >> 4));
+                px[2] = (uint8_t)((b << 3) | (b >> 2)); px[3] = 0xff;
+            }
+            uint8_t out[2] = {0, 0};
+            CHECK(Mortar::TextureFileFormat::RepackRGBA8ToTex1_16(fmt, px, 1, out));
+            CHECK((unsigned)(out[0] | (out[1] << 8)) == p);
+        }
+    }
+    uint8_t o[2] = {7, 7};
+    uint8_t px[4] = {1, 2, 3, 4};
+    CHECK(!Mortar::TextureFileFormat::RepackRGBA8ToTex1_16(0x01, px, 1, o));
+    CHECK(o[0] == 7 && o[1] == 7);
+}
+
+// 2x2 lossless (exact) WebP of RGBA (11,22,33,44) (ff,00,aa,88) (0,0,0,0)
+// (ff,ff,ff,ff); generated with Pillow lossless=True, exact=True.
+static const uint8_t kWebP2x2[68] = {
+    0x52,0x49,0x46,0x46,0x3c,0x00,0x00,0x00,0x57,0x45,0x42,0x50,0x56,0x50,0x38,0x4c,
+    0x2f,0x00,0x00,0x00,0x2f,0x01,0x40,0x00,0x10,0x1f,0x20,0x10,0x20,0x58,0xf1,0xff,
+    0x68,0x43,0x20,0x90,0xc4,0xb0,0xbf,0xeb,0x02,0x01,0xc2,0xbe,0x16,0x91,0x04,0x02,
+    0x84,0x7d,0x4f,0xde,0x04,0xe0,0x5f,0x59,0x06,0xb2,0x01,0xca,0x54,0x61,0x13,0xd1,
+    0xff,0xf8,0x00,0x00};
+
+static void test_webp_fnw1()
+{
+    uint8_t buf[8 + 68];
+    std::memcpy(buf + 8, kWebP2x2, 68);
+
+    // Plain RIFF: unchanged RGBA8 path.
+    {
+        Mortar::TextureSourceData* d = Mortar::TextureFileFormat::ReadWebP(kWebP2x2, 68);
+        CHECK(d != 0);
+        Mortar::TextureFileFormat::Tex1Data* t = static_cast<Mortar::TextureFileFormat::Tex1Data*>(d);
+        CHECK(t->texFmt == 0x01);
+        CHECK(t->pixelsSize == 16);
+        const uint8_t* p = static_cast<const uint8_t*>(t->pixels);
+        CHECK(p[0] == 0x11 && p[7] == 0x88 && p[15] == 0xff);
+        delete d;
+    }
+    // FNW1 + fmt 0x10 (RGBA4444).
+    std::memcpy(buf, "FNW1", 4);
+    buf[4] = 0x10; buf[5] = buf[6] = buf[7] = 0;
+    {
+        Mortar::TextureSourceData* d = Mortar::TextureFileFormat::ReadWebP(buf, sizeof(buf));
+        CHECK(d != 0);
+        Mortar::TextureFileFormat::Tex1Data* t = static_cast<Mortar::TextureFileFormat::Tex1Data*>(d);
+        CHECK(t->texFmt == 0x10);
+        CHECK(t->pixelsSize == 8);
+        CHECK(t->info.apparentWidth == 2 && t->info.apparentHeight == 2);
+        const uint8_t* p = static_cast<const uint8_t*>(t->pixels);
+        const uint8_t want[8] = {0x34, 0x12, 0xa8, 0xf0, 0x00, 0x00, 0xff, 0xff};
+        CHECK(std::memcmp(p, want, 8) == 0);
+        delete d;
+    }
+    // FNW1 + fmt 0x01 -> RGBA8.
+    buf[4] = 0x01;
+    {
+        Mortar::TextureSourceData* d = Mortar::TextureFileFormat::ReadWebP(buf, sizeof(buf));
+        CHECK(d != 0);
+        Mortar::TextureFileFormat::Tex1Data* t = static_cast<Mortar::TextureFileFormat::Tex1Data*>(d);
+        CHECK(t->texFmt == 0x01 && t->pixelsSize == 16);
+        delete d;
+    }
+    // Bad prefix -> null.
+    buf[3] = '2';
+    CHECK(Mortar::TextureFileFormat::ReadWebP(buf, sizeof(buf)) == 0);
+}
+#endif
+
 int main()
 {
     std::printf("test_texture_format: running\n");
@@ -273,6 +361,14 @@ int main()
 
     test_tex1_rgb888_1x1();
     std::printf("  tex1_rgb888_1x1: PASS\n");
+
+#if !defined(__bada__) && !defined(FRUIT_PLATFORM_WII)
+    test_repack_exhaustive();
+    std::printf("  repack_exhaustive: PASS\n");
+
+    test_webp_fnw1();
+    std::printf("  webp_fnw1: PASS\n");
+#endif
 
     std::printf("test_texture_format: ALL PASS\n");
     return 0;

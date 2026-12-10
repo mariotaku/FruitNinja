@@ -820,7 +820,7 @@ endif()
 # target_sources(fruit-ninja-game PRIVATE ...).
 
 # Shared staging dir: fn_asset_staging (below) stages BOTH host and web
-# textures to WebP here (see tools/assets/stage-assets.py). Host reads it
+# textures to lossless FNW1-prefixed WebP here (see tools/assets/stage-assets.py). Host reads it
 # directly via FN_DATA_DIR_PATH; web additionally --preload-file's it into
 # MEMFS at /FruitNinjaBada/Data (below).
 set(FN_STAGING_DATA_DIR "${CMAKE_BINARY_DIR}/staging/Data")
@@ -895,7 +895,7 @@ if(NOT FN_ASM_VERIFY)
     # Port specific: unified build-time asset staging, feeds BOTH host and web
     # builds. Runs tools/assets/stage-assets.py, which mirrors
     # FruitNinjaBada/Data into FN_STAGING_DATA_DIR, transcoding every *.tex
-    # (Tex1) to WebP via Pillow (host + web alike -- see the libwebp reader in
+    # (Tex1) to lossless FNW1-prefixed WebP via Pillow (host + web alike -- see the libwebp reader in
     # TextureFileFormat.cpp, which dispatches by content magic not extension),
     # and merging in the pre-generated widget art from
     # assets/ui-widgets/generated/*.tex. That widget art is itself generated
