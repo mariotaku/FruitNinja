@@ -208,6 +208,9 @@ TextureSourceData* TextureFileFormat::ReadTex2Format(const void* data, unsigned 
 
     // ---- Scalar DataInfo fields ----
     d->info.numberFormat = 0;
+    // Port specific: DataInfo::_pad0d is binary padding (never read); tags a Tex2-produced
+    // plain Data so Texture::Load can reject it instead of treating it as Tex1Data.
+    d->info._pad0d       = kTex2ProducedTag;
     d->info.rawWidth     = (uint16_t)(1u << wLog2);
     d->info.rawHeight    = (uint16_t)(1u << hLog2);
     d->info.depth        = 1;

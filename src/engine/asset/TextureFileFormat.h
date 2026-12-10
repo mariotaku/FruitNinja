@@ -33,6 +33,12 @@ typedef TextureSourceData* (*TextureReadFn)(const void* data, unsigned long size
 
 namespace TextureFileFormat {
 
+// Port specific: value stored in DataInfo::_pad0d (binary padding, layout unchanged) by
+// ReadTex2Format. Tex1Data / WebPData / GXTX leave it 0. Project builds use -fno-rtti,
+// so this is how a consumer tells a plain Tex2 Data from a Tex1Data before static_cast.
+static const uint8_t kTex2ProducedTag = 0x02;
+inline bool IsTex2Produced(const TextureSourceData* d) { return d->info._pad0d == kTex2ProducedTag; }
+
 // ---------------------------------------------------------------------------
 // Reader [3]: Tex1 -- 12-byte header format (the port's live path).
 //
