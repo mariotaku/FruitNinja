@@ -528,6 +528,14 @@ target_include_directories(test_sound_mix PRIVATE
 )
 add_test(NAME sound_mix COMMAND test_sound_mix)
 
+# Glyph blur/outline filters bit-identical to the literal spec loops. Header-only.
+add_executable(test_glyph_filters test_glyph_filters.cpp)
+target_include_directories(test_glyph_filters PRIVATE
+    ${CMAKE_SOURCE_DIR}/src
+    ${CMAKE_SOURCE_DIR}/src/engine
+)
+add_test(NAME glyph_filters COMMAND test_glyph_filters)
+
 # Every preloaded sound must still play, whatever state its decode is in. The threaded
 # path needs -DFN_OGG_AUDIO=ON (webOS default); without it this covers the plain path.
 fn_add_game_test(test_sound_preload test_sound_preload.cpp NO_GL_CONTEXT)
