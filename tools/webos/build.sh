@@ -25,8 +25,13 @@
 #   BUILD_DIR      CMake build tree. Default: build/webos
 #   DIST_DIR       Where the assembled app root + .ipk land. Default: dist
 #   FN_APP_VERSION appinfo.json version, and hence the .ipk filename.
-#                  Unset: the CMake default (FN_APP_VERSION in the root
-#                  CMakeLists.txt). CI derives it from the release tag.
+#                  Unset: 1.6.1 (keep in sync with the root CMakeLists.txt
+#                  default). CI derives it from the release tag.
+#
+#   FN_WEBOS_BUILD_TYPE  CMAKE_BUILD_TYPE. Default: Release
+#
+# The installed binary is stripped (--strip); the unstripped ELF stays at
+# $BUILD_DIR/fruit-ninja for symbolication.
 #
 # -e: exit on any non-zero. -o pipefail: a pipeline fails if ANY stage fails.
 set -eo pipefail
@@ -60,20 +65,19 @@ if ! command -v ares-package >/dev/null 2>&1; then
     exit 1
 fi
 
-# Pass -DFN_APP_VERSION only when the caller set one. An unconditional
-# -DFN_APP_VERSION="$FN_APP_VERSION" would write an empty string into the cache
-# and ship a version-less appinfo.json, instead of leaving CMake's default.
-CMAKE_EXTRA_ARGS=()
-if [ -n "${FN_APP_VERSION:-}" ]; then
-    CMAKE_EXTRA_ARGS+=(-DFN_APP_VERSION="$FN_APP_VERSION")
-fi
+# Always pass the version (default mirrors FN_APP_VERSION in the root
+# CMakeLists.txt) so a stale cached value from an earlier configure can't leak
+# into a later build. An empty/unset env falls back to the default, never "".
+FN_APP_VERSION="${FN_APP_VERSION:-1.6.1}"
+FN_WEBOS_BUILD_TYPE="${FN_WEBOS_BUILD_TYPE:-Release}"
 
 cmake -B "$BUILD_DIR" \
     -DCMAKE_TOOLCHAIN_FILE="$TOOLCHAIN_FILE" \
+    -DCMAKE_BUILD_TYPE="$FN_WEBOS_BUILD_TYPE" \
     -DFRUIT_GL_API=ES2 \
     -DFRUIT_PLATFORM_WEBOS=ON \
     -DPython3_EXECUTABLE="$VENV_PYTHON" \
-    "${CMAKE_EXTRA_ARGS[@]}"
+    -DFN_APP_VERSION="$FN_APP_VERSION"
 
 cmake --build "$BUILD_DIR" --target fruit-ninja -j"$(nproc)"
 
@@ -83,7 +87,7 @@ rm -rf "$APP_DIR"
 # install() rules that FetchContent deps (tinyxml2, libwebp) register for
 # themselves -- libwebp's errors ("file INSTALL cannot find ...") because
 # we only build its decoder, not the full lib set its install() rule expects.
-cmake --install "$BUILD_DIR" --prefix "$APP_DIR" --component fruitninja
+cmake --install "$BUILD_DIR" --prefix "$APP_DIR" --component fruitninja --strip
 
 mkdir -p "$DIST_DIR"
 ares-package "$APP_DIR" -o "$DIST_DIR"
