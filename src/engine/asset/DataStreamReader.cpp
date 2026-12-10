@@ -38,8 +38,8 @@ DataStreamReader DataStreamReader::MakeSubReader(unsigned long count) const {
 // Reads a uint32 length prefix via ReadBasicType, then string::assign(cursor, len),
 // then advances cursor by len.
 void DataStreamReader::Read(std::string& out) {
-    unsigned long len = 0;
-    ReadBasicType<unsigned long>(len);
+    WireULong len = 0;
+    ReadBasicType<WireULong>(len);
     out.assign((const char*)m_pCursor, len);
     m_pCursor = (uint8_t*)m_pCursor + len;
 }
