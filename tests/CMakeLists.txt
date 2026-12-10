@@ -1617,6 +1617,11 @@ fn_add_game_test(test_superfruit_finale_tick test_superfruit_finale_tick.cpp)
 add_test(NAME superfruit_finale_tick COMMAND test_superfruit_finale_tick)
 set_tests_properties(superfruit_finale_tick PROPERTIES TIMEOUT 120)
 
+# Gameplay frame-time benchmark. Built only -- intentionally NO add_test, so it
+# never runs under ctest. Run from the repo root:
+#   <bindir>/tests/bench_gameplay --mode=arcade --frames=1800 --out=tmp/bench/run.json
+fn_add_game_test(bench_gameplay bench_gameplay.cpp)
+
 # ---------------------------------------------------------------------------
 # build_freshness input: the set of test executables that link fruit-ninja-game.
 #
