@@ -35,7 +35,10 @@ env:
 jobs:
   build-webos:
     name: Build (webOS)
-    runs-on: ubuntu-latest
+    # Pinned: the ubuntu-latest -> ubuntu-26.04 image (20261207) ships apt
+    # sources with only packages.microsoft.com, so cmake/ninja/ffmpeg are not
+    # installable there.
+    runs-on: ubuntu-24.04
 
     # Needed only by the release-gated publish steps at the end (creating the
     # release and uploading its assets). Every other run leaves it unused.
