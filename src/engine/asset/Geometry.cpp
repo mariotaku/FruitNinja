@@ -93,8 +93,15 @@ Geometry::~Geometry() {
 #ifndef __bada__
     --s_LiveGeometry;
 #endif
-    if (m_Vbo) { glDeleteBuffers(1, &m_Vbo); }
-    if (m_Ibo) { glDeleteBuffers(1, &m_Ibo); }
+    Renderer* renderer = Renderer::GetInstance();
+    if (m_Vbo) {
+        glDeleteBuffers(1, &m_Vbo);
+        if (renderer) renderer->NotifyBufferDeleted((uint32_t)m_Vbo);
+    }
+    if (m_Ibo) {
+        glDeleteBuffers(1, &m_Ibo);
+        if (renderer) renderer->NotifyBufferDeleted((uint32_t)m_Ibo);
+    }
 }
 
 // v1.6.1 Geometry::Render @0x00264468 -- non-virtual member; called directly by Mesh::Draw.
@@ -117,7 +124,8 @@ void Geometry::Render(Matrix44 const& mvp) {
     Renderer* renderer = Renderer::GetInstance();
     renderer->SetBlendEnabled(false);    // f00c one-shot: 3D mesh pass blend OFF
     renderer->SetCullFaceEnabled(true);  // f00d one-shot: 3D mesh pass cull ON
-    glCullFace(GL_BACK);        // GL default; binary relies on InitGL/default
+    // DIFFERS: original = glCullFace(GL_BACK) per mesh (v1.6.1 Geometry::Render @0x00264468), dropping it
+    //   because GL_BACK is the context default and nothing in the port ever calls glCullFace.
 
     const VertexLayout& L = m_Layout;
 

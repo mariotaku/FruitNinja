@@ -208,6 +208,22 @@ struct Renderer {
     // MeshManager churn is buffer-binding only, which Flush2D re-asserts).
     void InvalidateStateCache();
 
+    // Port specific: a GL buffer name is about to be (or was) deleted -- forget
+    // any vertex-input shadow that may reference it so a recycled name can't
+    // alias stale bindings/pointers. No-op on Wii.
+    void NotifyBufferDeleted(uint32_t bufId);
+
+    // Port specific: GL_EXT_discard_framebuffer. DiscardExtAvailable() is the
+    // extension-string check done once at init(); the SDL layer then resolves
+    // glDiscardFramebufferEXT and hands it over via SetDiscardProc (void*
+    // keeps SDL out of this header). EndFrameDiscard() discards the default
+    // framebuffer's depth right before the buffer swap (after readbacks);
+    // no-op when unsupported / desktop GL / Wii.
+    bool DiscardExtAvailable() const;
+    bool HasDiscardProc() const;
+    void SetDiscardProc(void* proc);
+    void EndFrameDiscard();
+
     // Port specific: per-frame render counters (FN_RENDER_STATS=1 builds).
     // Counts GL work issued since the previous RollFrameStats(): drawCalls
     // (2D flushes + 3D draws), vertices (submitted to glDraw*), uploadCalls /
@@ -224,6 +240,7 @@ struct Renderer {
         uint32_t textureBinds;
         uint32_t blendChanges;
         uint32_t cullChanges;
+        uint32_t redundantGLSkipped;  // buffer/attrib/viewport GL calls elided by the shadow
     };
     // Snapshot the running counters into LastFrameStats() and reset them.
     // Call once per frame, AFTER InvalidateStateCache() (which drains the
@@ -328,7 +345,11 @@ private:
     GLuint m_WhiteTex;       // == kWhiteTexSentinel, always (see above)
 #else
     ShaderProgram m_Quad2D;  // the Shaders.h Quad2D program
-    ShaderProgram m_Mesh3D;  // the Shaders.h Mesh3D program (3D mesh path)
+    // Port specific: the Mesh3D sources are identical to Quad2D, so this
+    // ALIASES m_Quad2D (set in init()) -- one linked program, no glUseProgram
+    // on 2D<->3D switches. Repoint at a real program if a lit path lands (the
+    // MVP shadow below is then per-program and must be split again).
+    ShaderProgram* m_Mesh3D;
     GLuint m_QuadVBO;        // persistent ring VBO for DrawShaded2D
     GLuint m_WhiteTex;       // 1x1 opaque white — lets DrawColorQuad reuse the textured shader
 
@@ -347,11 +368,27 @@ private:
         bool     cullOn;
         bool     cullValid;
         bool     ringReady;     // ring bound as GL_ARRAY_BUFFER + attribs 0/1/2 configured
-        float    mvp2D[16];     // last MVP uploaded to the Quad2D program
+        float    mvp2D[16];     // last MVP uploaded to the (shared 2D/3D) program
         bool     mvp2DValid;
-        float    mvp3D[16];     // last MVP uploaded to the Mesh3D program
-        bool     mvp3DValid;
+        // Vertex-input shadow (GL global state, no VAO in ES2). Cleared by
+        // InvalidateStateCache / NotifyBufferDeleted.
+        GLuint   arrayBuf;      bool arrayBufValid;   // GL_ARRAY_BUFFER binding
+        GLuint   elemBuf;       bool elemBufValid;    // GL_ELEMENT_ARRAY_BUFFER binding
+        uint8_t  attribMask;    bool attribMaskValid; // enabled attrib arrays (bit i = attrib i)
+        bool     constUV;       // attrib 1 disabled + constant (0,0,0,0) current
+        bool     constCol;      // attrib 2 disabled + constant white current
+        bool     layoutValid;   // mesh attrib pointers below are what GL holds
+        GLuint   layVbo;
+        int      layStride, layPos, layUV, layCol;
+        bool     layHasUV, layHasCol;
     };
+    // Shadow of glViewport as seen by SetClipRect (lazy glGetIntegerv, refreshed
+    // after every InvalidateStateCache -- glViewport precedes BeginFrame).
+    GLint m_Viewport[4];
+    bool  m_ViewportValid;
+    // glDiscardFramebufferEXT (GL_EXT_discard_framebuffer); null when unsupported.
+    void* m_DiscardProc;
+    bool  m_DiscardExt;
     GLStateShadow m_GLState;
     GLsizeiptr m_RingCursor;              // next free byte in the ring (24-aligned)
 

@@ -41,11 +41,15 @@ void Renderer::Flush2D() {}
 #else
 Renderer::Renderer()
     : m_Merge2DPreTransform(FN_2D_PRETRANSFORM_DEFAULT != 0),
-      m_QuadVBO(0), m_WhiteTex(0), m_RingCursor(0),
+      m_Mesh3D(nullptr), m_QuadVBO(0), m_WhiteTex(0), m_RingCursor(0),
       m_Batch2DUsed(0), m_BatchTex(0), m_BatchPreXf(false) {
     memset(&m_Stats, 0, sizeof(m_Stats));
     memset(&m_LastStats, 0, sizeof(m_LastStats));
     memset(&m_GLState, 0, sizeof(m_GLState));
+    memset(m_Viewport, 0, sizeof(m_Viewport));
+    m_ViewportValid = false;
+    m_DiscardProc = nullptr;
+    m_DiscardExt = false;
     memset(m_BatchMVP, 0, sizeof(m_BatchMVP));
 #if defined(FRUIT_PLATFORM_WEBOS)
     memset(m_PoolVBO, 0, sizeof(m_PoolVBO));
@@ -135,6 +139,17 @@ void Renderer::NotifyTextureDeleted(uint32_t texId) {
 #endif
 }
 
+void Renderer::NotifyBufferDeleted(uint32_t bufId) {
+#if !defined(FRUIT_PLATFORM_WII)
+    GLStateShadow& st = m_GLState;
+    if (st.arrayBufValid && st.arrayBuf == (GLuint)bufId) { st.arrayBuf = 0; }
+    if (st.elemBufValid && st.elemBuf == (GLuint)bufId) { st.elemBuf = 0; }
+    if (st.layoutValid && st.layVbo == (GLuint)bufId) { st.layoutValid = false; }
+#else
+    (void)bufId;
+#endif
+}
+
 void Renderer::RollFrameStats() {
     m_LastStats = m_Stats;
     memset(&m_Stats, 0, sizeof(m_Stats));
@@ -150,8 +165,14 @@ void Renderer::InvalidateStateCache() {
     m_GLState.blendValid    = false;
     m_GLState.cullValid     = false;
     m_GLState.mvp2DValid    = false;
-    m_GLState.mvp3DValid    = false;
     m_GLState.ringReady     = false;
+    m_GLState.arrayBufValid = false;
+    m_GLState.elemBufValid  = false;
+    m_GLState.attribMaskValid = false;
+    m_GLState.constUV       = false;
+    m_GLState.constCol      = false;
+    m_GLState.layoutValid   = false;
+    m_ViewportValid         = false;
     // The only texture unit the port ever samples from; re-assert in case
     // external GL code moved it.
     glActiveTexture(GL_TEXTURE0);

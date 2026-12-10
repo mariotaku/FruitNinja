@@ -733,6 +733,19 @@ void Game::renderFrame(float alpha, int steps) {
         r->Flush2D();
     }
     do_screenshot_if_requested(static_cast<SDL_Window*>(window));
+    // Port specific: GL_EXT_discard_framebuffer -- the depth buffer is re-cleared
+    // every BeginFrame, so hint the driver to drop it before the swap. Proc is
+    // resolved once, only if Renderer::init saw the extension string.
+    if (Renderer* r = Renderer::GetInstance()) {
+        static bool s_discardProcTried = false;
+        if (!s_discardProcTried) {
+            s_discardProcTried = true;
+            if (r->DiscardExtAvailable()) {
+                r->SetDiscardProc(reinterpret_cast<void*>(SDL_GL_GetProcAddress("glDiscardFramebufferEXT")));
+            }
+        }
+        r->EndFrameDiscard();
+    }
     SDL_GL_SwapWindow(static_cast<SDL_Window*>(window));
 }
 

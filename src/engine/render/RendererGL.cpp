@@ -44,19 +44,15 @@ bool Renderer::init() {
         return false;
     }
 
-    if (!m_Mesh3D.Compile(FnShaders::Mesh3D_VS, FnShaders::Mesh3D_FS)) {
-        LOG_ERROR("RENDERER/init", "3D mesh shader program failed to build");
-        m_Quad2D.Destroy();
-        return false;
-    }
+    // Port specific: Mesh3D_VS/FS == Quad2D_VS/FS (unlit, see Shaders.cpp), so
+    // the 3D path reuses the 2D program instead of linking a duplicate.
+    m_Mesh3D = &m_Quad2D;
 
     // Port specific: state-cache init. u_tex is 0 (GL_TEXTURE0) for the
     // lifetime of both programs, and the blend func is the one constant the
     // binary ever uses -- set once here, never per draw.
     m_Quad2D.Use();
     glUniform1i(m_Quad2D.TexLoc(), 0);
-    m_Mesh3D.Use();
-    glUniform1i(m_Mesh3D.TexLoc(), 0);
     glUseProgram(0);
     glActiveTexture(GL_TEXTURE0);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
@@ -93,13 +89,39 @@ bool Renderer::init() {
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, 1, 1, 0,
                  GL_RGBA, GL_UNSIGNED_BYTE, kWhiteTexel);
     glBindTexture(GL_TEXTURE_2D, 0);
+
+    // Port specific: one-time GL_EXT_discard_framebuffer probe (ES/WebGL only;
+    // desktop compat GL leaves it off). The proc itself is resolved SDL-side.
+    m_DiscardProc = nullptr;
+    m_DiscardExt = false;
+#if !defined(FRUIT_GL_API_GL_COMPAT) && !defined(__bada__) && !defined(FN_GL_STUB)
+    {
+        const char* ext = (const char*)glGetString(GL_EXTENSIONS);
+        m_DiscardExt = (ext && strstr(ext, "GL_EXT_discard_framebuffer") != NULL);
+    }
+#endif
     return true;
+}
+
+bool Renderer::DiscardExtAvailable() const { return m_DiscardExt; }
+bool Renderer::HasDiscardProc() const { return m_DiscardProc != nullptr; }
+void Renderer::SetDiscardProc(void* proc) { m_DiscardProc = m_DiscardExt ? proc : nullptr; }
+
+// Port specific: no binary counterpart (ES1 binary has no depth-discard hint).
+// The depth buffer is fully re-cleared in BeginFrame, so its contents after
+// the swap are dead; discarding spares tilers the depth write-back.
+void Renderer::EndFrameDiscard() {
+    if (!m_DiscardProc) return;
+    Flush2D();
+    typedef void (*DiscardFn)(GLenum, GLsizei, const GLenum*);
+    static const GLenum kDepth = 0x1801;   // GL_DEPTH_EXT
+    ((DiscardFn)m_DiscardProc)(0x8D40 /* GL_FRAMEBUFFER */, 1, &kDepth);
 }
 
 void Renderer::shutdown() {
     m_Batch2DUsed = 0;   // drop, don't draw -- the GL objects are going away
     m_Quad2D.Destroy();
-    m_Mesh3D.Destroy();
+    m_Mesh3D = nullptr;
     if (m_WhiteTex) {
         glDeleteTextures(1, &m_WhiteTex);
         NotifyTextureDeleted((uint32_t)m_WhiteTex);
@@ -107,12 +129,14 @@ void Renderer::shutdown() {
     }
     if (m_QuadVBO) {
         glDeleteBuffers(1, &m_QuadVBO);
+        NotifyBufferDeleted((uint32_t)m_QuadVBO);
         m_QuadVBO = 0;
     }
 #if defined(FRUIT_PLATFORM_WEBOS)
     for (int i = 0; i < kPoolVBOCount; ++i) {
         if (m_PoolVBO[i]) {
             glDeleteBuffers(1, &m_PoolVBO[i]);
+            NotifyBufferDeleted((uint32_t)m_PoolVBO[i]);
             m_PoolVBO[i] = 0;
         }
     }
@@ -292,12 +316,19 @@ void Renderer::Flush2D() {
         m_PoolVBONext = (m_PoolVBONext + 1) % kPoolVBOCount;
         if (!m_PoolVBO[i]) glGenBuffers(1, &m_PoolVBO[i]);
         glBindBuffer(GL_ARRAY_BUFFER, m_PoolVBO[i]);
+        st.arrayBuf = m_PoolVBO[i];
+        st.arrayBufValid = true;
         if (!st.ringReady) {
             glEnableVertexAttribArray(0);
             glEnableVertexAttribArray(1);
             glEnableVertexAttribArray(2);
+            st.attribMask = 7;
+            st.attribMaskValid = true;
+            st.constUV = false;
+            st.constCol = false;
             st.ringReady = true;
         }
+        st.layoutValid = false;
         // Orphan at roundup(size, 4096) for THIS flush (no monotonic per-slot
         // cap: a slot that once held a big batch no longer re-allocates the
         // big size on every later small flush).
@@ -315,11 +346,18 @@ void Renderer::Flush2D() {
     // the ring buffer OBJECT, so only the upload target needs re-asserting;
     // ringReady still gates the enable + pointer config.
     glBindBuffer(GL_ARRAY_BUFFER, m_QuadVBO);
+    st.arrayBuf = m_QuadVBO;
+    st.arrayBufValid = true;
     if (!st.ringReady) {
         glEnableVertexAttribArray(0);
         glEnableVertexAttribArray(1);
         glEnableVertexAttribArray(2);
         ConfigureRingAttribs();
+        st.attribMask = 7;
+        st.attribMaskValid = true;
+        st.constUV = false;
+        st.constCol = false;
+        st.layoutValid = false;
         st.ringReady = true;
     }
     if (size > kRingSize) {
@@ -341,6 +379,7 @@ void Renderer::Flush2D() {
         glBufferData(GL_ARRAY_BUFFER, kRingSize, 0, GL_DYNAMIC_DRAW);
         m_RingCursor = 0;
         ConfigureRingAttribs();
+        st.layoutValid = false;
     }
     glBufferSubData(GL_ARRAY_BUFFER, (GLintptr)m_RingCursor, size, packed);
     glDrawArrays(GL_TRIANGLES, (GLint)(m_RingCursor / (GLsizeiptr)sizeof(Shaded2DVertex)), vertCount);
@@ -359,17 +398,20 @@ void Renderer::DrawMesh3D(GLuint vbo, GLuint ibo, int vertCount, int indexCount,
     Flush2D();
     GLStateShadow& st = m_GLState;
 
-    if (!st.programValid || st.program != m_Mesh3D.Program()) {
-        m_Mesh3D.Use();
+    if (!st.programValid || st.program != m_Mesh3D->Program()) {
+        m_Mesh3D->Use();
         FN_RSTAT(m_Stats.programSwitches++);
-        st.program = m_Mesh3D.Program();
+        st.program = m_Mesh3D->Program();
         st.programValid = true;
     }
 
-    if (!st.mvp3DValid || memcmp(st.mvp3D, mvp.ptr(), sizeof(st.mvp3D)) != 0) {
-        glUniformMatrix4fv(m_Mesh3D.MVPLoc(), 1, GL_FALSE, mvp.ptr());
-        memcpy(st.mvp3D, mvp.ptr(), sizeof(st.mvp3D));
-        st.mvp3DValid = true;
+    // m_Mesh3D aliases m_Quad2D (one program), so the u_mvp shadow is shared
+    // with Flush2D: re-upload whenever the active MVP differs from the last
+    // one uploaded by EITHER path.
+    if (!st.mvp2DValid || memcmp(st.mvp2D, mvp.ptr(), sizeof(st.mvp2D)) != 0) {
+        glUniformMatrix4fv(m_Mesh3D->MVPLoc(), 1, GL_FALSE, mvp.ptr());
+        memcpy(st.mvp2D, mvp.ptr(), sizeof(st.mvp2D));
+        st.mvp2DValid = true;
     }
 
     const GLuint effectiveTex = tex ? tex : m_WhiteTex;
@@ -381,34 +423,80 @@ void Renderer::DrawMesh3D(GLuint vbo, GLuint ibo, int vertCount, int indexCount,
     }
     st.requestedTex = (uint32_t)effectiveTex;  // mirror the legacy eager binding
 
-    // Mesh layouts vary per draw -- bind + point per call; the next 2D draw
-    // restores the ring config.
+    // Mesh layouts vary per draw, so the next 2D draw restores the ring
+    // config; GL bindings / enables / pointers are shadowed and only reissued
+    // on change.
     st.ringReady = false;
-    glBindBuffer(GL_ARRAY_BUFFER, vbo);
+    if (!st.arrayBufValid || st.arrayBuf != vbo) {
+        glBindBuffer(GL_ARRAY_BUFFER, vbo);
+        st.arrayBuf = vbo;
+        st.arrayBufValid = true;
+    } else {
+        FN_RSTAT(m_Stats.redundantGLSkipped++);
+    }
     if (ibo) {
-        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibo);
+        if (!st.elemBufValid || st.elemBuf != ibo) {
+            glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibo);
+            st.elemBuf = ibo;
+            st.elemBufValid = true;
+        } else {
+            FN_RSTAT(m_Stats.redundantGLSkipped++);
+        }
     }
 
-    glEnableVertexAttribArray(0);
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, stride, (const void*)(size_t)posOff);
+    const bool hasUV = (uvSize > 0);
+    const bool hasCol = (colSize > 0);
+    const uint8_t wantMask = (uint8_t)(1u | (hasUV ? 2u : 0u) | (hasCol ? 4u : 0u));
+    for (int a = 0; a < 3; ++a) {
+        const uint8_t bit = (uint8_t)(1u << a);
+        const bool want = (wantMask & bit) != 0;
+        if (st.attribMaskValid && (((st.attribMask & bit) != 0) == want)) {
+            FN_RSTAT(m_Stats.redundantGLSkipped++);
+            continue;
+        }
+        if (want) {
+            glEnableVertexAttribArray((GLuint)a);
+            if (a == 1) st.constUV = false;
+            if (a == 2) st.constCol = false;
+        } else {
+            glDisableVertexAttribArray((GLuint)a);
+        }
+    }
+    st.attribMask = wantMask;
+    st.attribMaskValid = true;
 
-    if (uvSize > 0) {
-        glEnableVertexAttribArray(1);
-        glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, stride, (const void*)(size_t)uvOff);
+    if (st.layoutValid && st.layVbo == vbo && st.layStride == stride &&
+        st.layPos == posOff && st.layUV == uvOff && st.layCol == colOff &&
+        st.layHasUV == hasUV && st.layHasCol == hasCol) {
+        FN_RSTAT(m_Stats.redundantGLSkipped++);
     } else {
-        glDisableVertexAttribArray(1);
+        glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, stride, (const void*)(size_t)posOff);
+        if (hasUV) {
+            glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, stride, (const void*)(size_t)uvOff);
+        }
+        if (hasCol) {
+            glVertexAttribPointer(2, 4, GL_UNSIGNED_BYTE, GL_TRUE, stride, (const void*)(size_t)colOff);
+        }
+        st.layoutValid = true;
+        st.layVbo = vbo;
+        st.layStride = stride;
+        st.layPos = posOff;
+        st.layUV = uvOff;
+        st.layCol = colOff;
+        st.layHasUV = hasUV;
+        st.layHasCol = hasCol;
+    }
+
+    if (!hasUV && !st.constUV) {
         glVertexAttrib4f(1, 0.0f, 0.0f, 0.0f, 0.0f);
+        st.constUV = true;
     }
-
-    if (colSize > 0) {
-        glEnableVertexAttribArray(2);
-        glVertexAttribPointer(2, 4, GL_UNSIGNED_BYTE, GL_TRUE, stride, (const void*)(size_t)colOff);
-    } else {
-        glDisableVertexAttribArray(2);
+    if (!hasCol && !st.constCol) {
         // GLES2's generic-attrib default is (0,0,0,1) opaque black; the
         // fixed-function default colour this replaces (glColor4ub 255,255,
         // 255,255 in the old Geometry::Render) is white. Must set explicitly.
         glVertexAttrib4f(2, 1.0f, 1.0f, 1.0f, 1.0f);
+        st.constCol = true;
     }
 
     FN_RSTAT(m_Stats.drawCalls3D++);
@@ -435,6 +523,7 @@ void Renderer::DrawMesh3D(GLuint vbo, GLuint ibo, int vertCount, int indexCount,
 // GLES2 migration phase 4.
 void Renderer::InitGL(int width, int height) {
     glViewport(0, 0, width, height);
+    m_ViewportValid = false;   // re-read lazily (SetClipRect)
     glEnable(GL_CULL_FACE);
     // glCullFace(GL_BACK) — GL default, binary sets it explicitly but we
     // don't load glCullFace (binary never changes the face away from
@@ -456,10 +545,14 @@ void Renderer::SetClipRect(float left, float top, float right, float bottom) {
 #if !defined(__bada__) && !defined(FN_GL_STUB)
     const float orthoW = 480.0f;
     const float orthoH = 320.0f;
-    GLint vp[4];
-    glGetIntegerv(GL_VIEWPORT, vp);
-    const GLint vpX = vp[0], vpY = vp[1];
-    const GLsizei vpW = (GLsizei)vp[2], vpH = (GLsizei)vp[3];
+    if (!m_ViewportValid) {
+        glGetIntegerv(GL_VIEWPORT, m_Viewport);
+        m_ViewportValid = true;
+    } else {
+        FN_RSTAT(m_Stats.redundantGLSkipped++);
+    }
+    const GLint vpX = m_Viewport[0], vpY = m_Viewport[1];
+    const GLsizei vpW = (GLsizei)m_Viewport[2], vpH = (GLsizei)m_Viewport[3];
 
     GLint sx = (GLint)((left + orthoW * 0.5f) / orthoW * (float)vpW) + vpX;
     GLint sy = (GLint)((bottom + orthoH * 0.5f) / orthoH * (float)vpH) + vpY;
