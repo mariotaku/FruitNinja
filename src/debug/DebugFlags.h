@@ -58,7 +58,9 @@ namespace Mortar { class FontCacheObjectTTF; }
 //                   (cursor tracking) and src/entities/SlashEntity.cpp
 //                   (the speed gate). Toggle F5, or launch
 //                   with --motion / web ?motion=1.
-// g_MotionSpeedThreshold: px-per-sim-tick cut threshold for g_MotionMode.
+// g_MotionSpeedThreshold: cut threshold for g_MotionMode, 0 (any movement cuts)
+//                   to 20 (firm flick); SlashEntity.cpp MotionCutSpeed turns it
+//                   into a speed.
 //                   Tune live with F6 (down) / F8 (up), --motion-threshold=<f>
 //                   (desktop) or web ?motionthreshold=<f>.
 //
@@ -73,7 +75,7 @@ extern bool  g_FpsCap60;               // Port specific: cap render/present rate
 extern bool  g_SuppressTextOverlay;    // Port specific: suppresses DebugText_Overlay for debug-drawn text
 extern bool  g_bOsdSfx;                // Port specific: OSD toast per SFX played (toggle F4, --osd-sfx, ?osdsfx=1)
 extern bool  g_MotionMode;             // Port specific: velocity-gated pointer slash (toggle F5, --motion), default ON
-extern float g_MotionSpeedThreshold;   // Port specific: g_MotionMode cut speed threshold, px/sim-tick (tune F6/F8, --motion-threshold=<f>)
+extern float g_MotionSpeedThreshold;   // Port specific: g_MotionMode cut threshold (tune F6/F8, --motion-threshold=<f>)
 
 // Port specific: shared pointer/mouse finger channel constant -- single
 // source of truth for InputTranslatorSDL::MOUSE_CHANNEL (channel 15, the

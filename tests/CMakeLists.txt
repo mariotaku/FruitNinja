@@ -756,6 +756,7 @@ set_tests_properties(slash_reset PROPERTIES TIMEOUT 30)
 # Pure buffer-content check: no SDL init, no GL, no audio -- follows test_slash_reset.cpp
 # bootstrap pattern (fn_add_game_test, SlashEntity::Init only).
 fn_add_game_test(test_slash_collision test_slash_collision.cpp NO_GL_CONTEXT)
+target_compile_definitions(test_slash_collision PRIVATE FN_TEST)
 add_test(NAME slash_collision COMMAND test_slash_collision)
 set_tests_properties(slash_collision PROPERTIES TIMEOUT 30)
 

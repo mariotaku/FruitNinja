@@ -250,6 +250,31 @@ static void test_near_boundary() {
 }
 
 // ---------------------------------------------------------------------------
+// TEST 4 -- motion_speed
+//
+// The motion-mode cut gate needs the real pointer speed. |m_BladeDir| is the
+// length of the last laid segment (never below 5), so a slow pointer used to
+// read as 5 or more, and a stopped one kept its last speed.
+// ---------------------------------------------------------------------------
+static void test_motion_speed() {
+    std::printf("  test_motion_speed...\n");
+
+    SlashEntity se;
+    se.Init(static_cast<void*>(0), 0L, static_cast<_Vector3<float>*>(0));
+
+    float x = -100.0f;
+    for (int i = 0; i < 40; ++i) { Touch(se, x, 0.0f); se.Update(1.0f / 60.0f); x += 2.0f; }
+    std::printf("    2 units/tick reads %.2f\n", se.TestGetSmoothedSpeed());
+    CHECK(se.TestGetSmoothedSpeed() > 1.5f && se.TestGetSmoothedSpeed() < 2.5f);
+
+    for (int i = 0; i < 10; ++i) { Touch(se, x, 0.0f); se.Update(1.0f / 60.0f); x += 20.0f; }
+    std::printf("    20 units/tick reads %.2f\n", se.TestGetSmoothedSpeed());
+    CHECK(se.TestGetSmoothedSpeed() > 18.0f && se.TestGetSmoothedSpeed() < 22.0f);
+
+    std::printf("  PASS\n");
+}
+
+// ---------------------------------------------------------------------------
 // main
 // ---------------------------------------------------------------------------
 int main() {
@@ -307,6 +332,7 @@ int main() {
     test_crossing_hit();
     test_blank_miss();
     test_near_boundary();
+    test_motion_speed();
 
     std::printf("test_slash_collision: PASS\n");
     return 0;
