@@ -775,6 +775,7 @@ void Game::frameTick() {
 // pace render to the display refresh so we don't render unbounded.
 void Game::run() {
     fn::FixedStepDriver driver;
+    fn::FrameSmoother smoother;
     Uint64 last = SDL_GetPerformanceCounter();
     double freq = static_cast<double>(SDL_GetPerformanceFrequency());
 
@@ -893,7 +894,7 @@ void Game::run() {
         // Bada device being fully backgrounded. Gate on MainScreen's gameplay state.
         bool freeze = m_bBackgrounded &&
                       game_work.mMainScreen && game_work.mMainScreen->IsInGameplay();
-        int steps = freeze ? 0 : driver.advance(ms);
+        int steps = freeze ? 0 : driver.advance(vsyncOn ? smoother.smooth(ms) : ms);
         {
             // Port specific: time discarded by the spiral-of-death cap (stats only).
             double capMs = driver.frameMs * driver.maxSteps;

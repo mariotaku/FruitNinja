@@ -150,6 +150,28 @@ int main() {
               "(k) irregular: step count == floor(elapsed/16.67ms)");
     }
 
+    // (l) FrameSmoother: jitter is removed, time is kept, a hitch passes unchanged
+    {
+        fn::FrameSmoother s;
+        unsigned seed = 777u;
+        double in = 0.0, out = 0.0, worst = 0.0, prevLate = 0.0;
+        for (int i = 0; i < 3000; ++i) {
+            seed = seed * 1664525u + 1013904223u;
+            const double late = (double)((seed >> 8) % 4000) / 1000.0 - 2.0;   // wake-up error, +-2 ms
+            const double ms = 20.0 + late - prevLate;                          // 50 Hz display
+            prevLate = late;
+            const double r = s.smooth(ms);
+            in += ms;
+            out += r;
+            if (i > 300 && fabs(r - 20.0) > worst) worst = fabs(r - 20.0);
+        }
+        CHECK(worst < 0.5, "(l) +-2ms wake-up jitter at 50Hz -> under 0.5ms left");
+        CHECK(fabs(in - out) < 5.0, "(l) no time lost over 3000 frames");
+        CHECK(s.smooth(60.0) == 60.0, "(l) a 60ms hitch is passed through");
+        for (int i = 0; i < 100; ++i) s.smooth(1000.0 / 120.0);
+        CHECK(fabs(s.smooth(1000.0 / 120.0) - 1000.0 / 120.0) < 0.5, "(l) follows a change to 120Hz");
+    }
+
     if (failures == 0) {
         fprintf(stdout, "All fixedstep tests passed.\n");
         return 0;
