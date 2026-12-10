@@ -597,15 +597,18 @@ void Game::pollInput() {
             m_bBackgrounded = true;
         } else if (ev.type == SDL_WINDOWEVENT &&
                    (ev.window.event == SDL_WINDOWEVENT_FOCUS_GAINED ||
-                    ev.window.event == SDL_WINDOWEVENT_RESTORED)) {
+                    ev.window.event == SDL_WINDOWEVENT_RESTORED ||
+                    ev.window.event == SDL_WINDOWEVENT_SHOWN)) {
             // Port specific: window focus restored -> binary FruitNinja::OnForeground @0x001ef6cc
             // -> Game::UnPaused (vtable +0x4c). Ends audio interruption. Game stays paused
             // (user must dismiss PauseScreen) because UnPaused gates UnpauseGame on m_PauseAmount!=0,
             // and SkipToPause has set m_PauseAmount=0.
+            // Port specific: which of the three events a platform sends on resume varies,
+            // so each one alone must undo everything the background branch above did.
             // Port specific: v1.6.1 FruitNinja::OnForeground @0x001ef6dc -> StartAudioSubsystem.
             Mortar::SoundManager::GetInstance().StartAudioSubsystem();
             UnPaused();
-            if (ev.window.event == SDL_WINDOWEVENT_RESTORED) s_hiddenNoRender = false;
+            s_hiddenNoRender = false;
             LOG_INFO("GameSDL", "focus-gained unpause (SDL_WINDOWEVENT %d)", (int)ev.window.event);
             // Port specific: OS-timer-cancel gate (see Game.h m_bBackgrounded) -- restarts
             // stepUpdate() next iteration. No explicit dt-reference reset needed: run()'s
@@ -623,9 +626,6 @@ void Game::pollInput() {
             LOG_INFO("GameSDL", "app-foreground unpause (SDL_APP_DIDENTERFOREGROUND)");
             // Port specific: OS-timer-cancel gate (see Game.h m_bBackgrounded).
             m_bBackgrounded = false;
-        } else if (ev.type == SDL_WINDOWEVENT && ev.window.event == SDL_WINDOWEVENT_SHOWN) {
-            // Port specific: window shown again after HIDDEN -- resume rendering.
-            s_hiddenNoRender = false;
         } else {
             // Port specific: accumulate touch events into pending state; dispatch
             // happens in stepUpdate()->DispatchForSimTick() (#173 fix).
@@ -783,17 +783,22 @@ void Game::run() {
     const bool apiVsync = (SDL_GL_GetSwapInterval() != 0);
     bool vsyncOn = apiVsync;
     double targetMs = 1000.0 / 60.0;
+    // Port specific: a median swap interval below this means SwapWindow does not block.
+    // With an unknown refresh rate only an implausibly short interval (> 400 Hz) counts,
+    // so a working 120/144/240 Hz vsync is not mistaken for a missing one.
+    double nonBlockingMs = 2.5;
     {
         SDL_DisplayMode dm;
         int win = SDL_GetWindowDisplayIndex(static_cast<SDL_Window*>(window));
         // refresh_rate 0 (unknown) or < 24 (bogus/power-save) -> assume 60 Hz.
         if (SDL_GetCurrentDisplayMode(win < 0 ? 0 : win, &dm) == 0 && dm.refresh_rate >= 24) {
             targetMs = 1000.0 / dm.refresh_rate;
+            nonBlockingMs = 0.5 * targetMs;
         }
     }
 
     // Vsync probe: swap-to-swap intervals over the first kProbeFrames presented frames
-    // (re-run after returning from background). Median < 0.5 x refresh period means
+    // (re-run after returning from background). Median < nonBlockingMs means
     // SwapWindow is not blocking -> sleep fallback.
     const int kProbeFrames = 30;
     const int kProbeSkip = 2;
@@ -936,7 +941,7 @@ void Game::run() {
             if (probeCount >= kProbeFrames) {
                 std::nth_element(probeBuf, probeBuf + kProbeFrames / 2, probeBuf + kProbeFrames);
                 double med = probeBuf[kProbeFrames / 2];
-                vsyncOn = !(med < 0.5 * targetMs);
+                vsyncOn = !(med < nonBlockingMs);
                 probing = false;
                 if (!probeLogged) {
                     probeLogged = true;
