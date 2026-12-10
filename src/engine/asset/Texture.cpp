@@ -76,6 +76,38 @@ void SwapPixels16(const void* src, void* dstBuf, size_t pixelCount) {
 }
 #endif
 
+namespace {
+// RGBA4444 (texFmt 0x10): GL expands each nibble n -> n*17 == (n<<4)|n, the
+// same result the former CPU unpack produced. On-disk texels are little-endian
+// uint16 (R in the top nibble), matching GL_RGBA/GL_UNSIGNED_SHORT_4_4_4_4 on
+// LE hosts. Big-endian (Wii) keeps the CPU unpack path.
+void UploadRGBA4444(int width, int height, const void* src) {
+#if defined(FN_BIG_ENDIAN)
+    const size_t pixCount = (size_t)width * (size_t)height;
+    std::vector<unsigned char> rgba(pixCount * 4);
+    const unsigned short* src16 = reinterpret_cast<const unsigned short*>(src);
+    for (size_t i = 0; i < pixCount; ++i) {
+        // On-disk value is little-endian; the native load assembled it
+        // byte-swapped, so swap back before unpacking.
+        unsigned short p = Endian::fnByteSwap16(src16[i]);
+        unsigned char r = (unsigned char)((p >> 12) & 0xF);
+        unsigned char g = (unsigned char)((p >>  8) & 0xF);
+        unsigned char b = (unsigned char)((p >>  4) & 0xF);
+        unsigned char a = (unsigned char)((p >>  0) & 0xF);
+        rgba[i*4 + 0] = (r << 4) | r;
+        rgba[i*4 + 1] = (g << 4) | g;
+        rgba[i*4 + 2] = (b << 4) | b;
+        rgba[i*4 + 3] = (a << 4) | a;
+    }
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0,
+                 GL_RGBA, GL_UNSIGNED_BYTE, rgba.data());
+#else
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0,
+                 GL_RGBA, GL_UNSIGNED_SHORT_4_4_4_4, src);
+#endif
+}
+}
+
 namespace Mortar {
 
 Mortar::Texture* Texture::s_CurrentlySetTexture = 0;
@@ -347,31 +379,9 @@ void Texture2D_Bada::Cache() {
 #endif
                 break;
             }
-            case 0x10: { // RGBA4444 -> CPU-unpack to RGBA8888
-                const size_t pixCount = (size_t)width * (size_t)height;
-                std::vector<unsigned char> rgba(pixCount * 4);
-                const unsigned short* src16 = reinterpret_cast<const unsigned short*>(pixels);
-                size_t i;
-                for (i = 0; i < pixCount; ++i) {
-                    unsigned short p = src16[i];
-#if defined(FN_BIG_ENDIAN)
-                    // On-disk value is little-endian; the native load above
-                    // assembled it byte-swapped, so swap back before unpacking.
-                    p = Endian::fnByteSwap16(p);
-#endif
-                    unsigned char r = (unsigned char)((p >> 12) & 0xF);
-                    unsigned char g = (unsigned char)((p >>  8) & 0xF);
-                    unsigned char b = (unsigned char)((p >>  4) & 0xF);
-                    unsigned char a = (unsigned char)((p >>  0) & 0xF);
-                    rgba[i*4 + 0] = (r << 4) | r;
-                    rgba[i*4 + 1] = (g << 4) | g;
-                    rgba[i*4 + 2] = (b << 4) | b;
-                    rgba[i*4 + 3] = (a << 4) | a;
-                }
-                glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0,
-                             GL_RGBA, GL_UNSIGNED_BYTE, rgba.data());
+            case 0x10: // RGBA4444
+                UploadRGBA4444(width, height, pixels);
                 break;
-            }
             case 0x11: { // RGB565
 #if defined(FN_BIG_ENDIAN)
                 std::vector<unsigned char> swapped((size_t)width * (size_t)height * 2);
@@ -618,31 +628,9 @@ static Mortar::SmartPtr<Texture> UploadTex1ToGL(
 #endif
             break;
         }
-        case 0x10: { // RGBA4444 -> CPU-unpack to RGBA8888
-            const size_t pixCount = (size_t)width * (size_t)height;
-            std::vector<unsigned char> rgba(pixCount * 4);
-            const unsigned short* src16 = reinterpret_cast<const unsigned short*>(raw);
-            size_t i;
-            for (i = 0; i < pixCount; ++i) {
-                unsigned short p = src16[i];
-#if defined(FN_BIG_ENDIAN)
-                // On-disk value is little-endian; the native load above
-                // assembled it byte-swapped, so swap back before unpacking.
-                p = Endian::fnByteSwap16(p);
-#endif
-                unsigned char r = (unsigned char)((p >> 12) & 0xF);
-                unsigned char g = (unsigned char)((p >>  8) & 0xF);
-                unsigned char b = (unsigned char)((p >>  4) & 0xF);
-                unsigned char a = (unsigned char)((p >>  0) & 0xF);
-                rgba[i*4 + 0] = (r << 4) | r;
-                rgba[i*4 + 1] = (g << 4) | g;
-                rgba[i*4 + 2] = (b << 4) | b;
-                rgba[i*4 + 3] = (a << 4) | a;
-            }
-            glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0,
-                         GL_RGBA, GL_UNSIGNED_BYTE, rgba.data());
+        case 0x10: // RGBA4444
+            UploadRGBA4444(width, height, raw);
             break;
-        }
         case 0x11: { // RGB565
 #if defined(FN_BIG_ENDIAN)
             std::vector<unsigned char> swapped((size_t)width * (size_t)height * 2);
