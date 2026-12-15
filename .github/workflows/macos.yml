@@ -31,9 +31,18 @@ jobs:
           submodules: recursive
 
       # Same Homebrew set the README's macOS section lists. cmake ships on the
-      # runner image; Python 3 (asset staging, stdlib only) does too.
+      # runner image.
       - name: Install Dependencies
         run: brew install ninja sdl2-compat sdl2_image freetype tinyxml2
+
+      # Host asset staging runs tools/assets/svg-to-webp.py (Pillow + resvg-py).
+      # Homebrew's Python is externally-managed (PEP 668), so the script's own
+      # pip fallback is refused -- install into a venv and point CMake at it.
+      - name: Create Python venv (asset staging deps)
+        run: |
+          python3 -m venv "$RUNNER_TEMP/fn-venv"
+          "$RUNNER_TEMP/fn-venv/bin/pip" install Pillow resvg-py
+          echo "FN_PYTHON=$RUNNER_TEMP/fn-venv/bin/python" >> "$GITHUB_ENV"
 
       # The build stages FruitNinjaBada/Data into the build tree, and the
       # tests load from there -- same fetch the Pages/webOS/Wii jobs use.
@@ -41,7 +50,7 @@ jobs:
         uses: ./.github/actions/fetch-game-assets
 
       - name: Configure
-        run: cmake --preset host-mac
+        run: cmake --preset host-mac -DPython3_EXECUTABLE="$FN_PYTHON"
 
       - name: Build
         run: cmake --build --preset host-mac
