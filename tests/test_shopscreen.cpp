@@ -78,12 +78,12 @@ int main(int argc, char* argv[]) {
 
     // Construct ShopScreen with null parent -- m_pParent is only used in quit/back
     // states (2, 7, 8) and state 0 buy-button sound play, which this test never reaches.
-    // Binary: ShopScreen::ShopScreen(DojoScreen*) @ 0x0015cdac.
+    // Binary: v1.6.1 ShopScreen::ShopScreen(DojoScreen*) @0x001b4064.
     ShopScreen* screen = new ShopScreen(nullptr);
     // Binary order: AddControl then Init (v1.6.1 DojoScreen::Update @0x0016b6a4). Init() creates
     // the ScrollingMenu (m_pShopList) and adds it to the HUD; the screen must already be
     // owned by the HUD or HUD::Release frees the menu before the screen (double free).
-    // Binary: ShopScreen::Init @ 0x0015f7ac calls CreateShopList.
+    // Binary: v1.6.1 ShopScreen::Init @0x001b42ac calls CreateShopList.
     game_work.mHud->AddControl(screen);
     screen->Init();
 
@@ -102,7 +102,7 @@ int main(int argc, char* argv[]) {
     int failures = 0;
 
     // --- Assertion 1: ScrollingMenu created by Init ---
-    // ShopScreen::Init @ 0x0015f7ac calls CreateShopList() which allocates
+    // v1.6.1 ShopScreen::Init @0x001b42ac calls CreateShopList() which allocates
     // m_pShopList and adds it to the HUD.
     if (!screen->m_pShopList) {
         fprintf(stderr,
