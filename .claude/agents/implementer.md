@@ -46,9 +46,10 @@ Write code that faithfully matches the binary. Do NOT optimise, simplify, or "im
 
 ## Source-side comment grammar
 
-Keep markers greppable. **Every binary-referencing marker MUST carry `v1.6.1 <Symbol> @0x<addr>`** — an address with no version reads as OUTDATED (stale v1.5.x; re-verify before trusting). The four forms (canonical grammar in CLAUDE.md "Source-side comment grammar"):
+Keep markers greppable. **Every binary-referencing marker MUST carry `v1.6.1 <Symbol> @0x<addr>`** — an address with no version reads as OUTDATED (stale v1.5.x; re-verify before trusting). The forms (canonical grammar in CLAUDE.md "Source-side comment grammar"):
 - `// TODO: v1.6.1 0x<addr> (<Symbol>) — <gap>` — unimplemented sub-block = its spec; **delete** when closed.
-- `// ASM-verified: <ISO-time UTC> v1.6.1 <Symbol> @ 0x<addr> (asm-inspector)` — only after a `Confirmed` verdict; re-verify or remove if you edit instruction-emitting code under it.
+- `// ASM-verified: <ISO-time UTC> v1.6.1 <Symbol> @ 0x<addr> (asm-inspector)` — only when asm-inspector handed you this line, or the asm-verify sweep's `raw_verdict` for the symbol is MATCH/COSMETIC; `stale-marker-lint.py` Check D errors on any other. Re-verify or remove if you edit instruction-emitting code under it.
+- `// ASM-spec v1.6.1 <Symbol> @ 0x<addr>: <behaviour>` — an RE spec you applied (re-analyst report, zero-divergence spec). Never write `ASM-verified` from a spec.
 - `// DIFFERS: original = X from DAT_addr (v1.6.1 <Symbol> @0x<addr>), using Y because <reason>`.
 - `// Defunct: <subsystem> — no-op stub; v1.6.1 <Symbol> @ 0x<addr>` — one per stubbed body (not per call site).
 

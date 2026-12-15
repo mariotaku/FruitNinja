@@ -515,10 +515,22 @@ class _Annotator(object):
 
 
 class PortAnnotator(_Annotator):
-    """Port side: an unlinked .o. Relocations name everything directly."""
+    """Port side: an unlinked .o. Relocations name everything directly.
 
-    def __init__(self, text):
+    `pairing` maps a PORT mangled name to the BINARY mangled name the sweep
+    pairs it with (manifest `port_mangled` aliases -- the same pairing that
+    decides which port body is diffed against which binary body). A resolved
+    port call/data target found there is emitted under its binary name, so a
+    target the port moved into a namespace or re-signatured
+    (`Mortar::LinkedHeap::GetSizeOfUsedBlocks` <-> `LinkedHeap::...`) compares
+    equal through the pairing, not through name text. A target the pairing
+    does not cover keeps its own name: name text is the fallback, and a real
+    wrong-callee still differs. Names are never rewritten by pattern (no
+    namespace stripping)."""
+
+    def __init__(self, text, pairing=None):
         _Annotator.__init__(self)
+        pair = (pairing or {}).get
         relocs = {}
         words = {}
         refs = set()
@@ -564,7 +576,8 @@ class PortAnnotator(_Annotator):
             if rel and rel[0] in _RELOC_CALL:
                 name = rel[1]
                 kind = "local" if _LOCAL_SYM_RE.match(name) else "sym"
-                self.call_annot[addr] = "=LOCAL" if kind == "local" else "=" + name
+                self.call_annot[addr] = ("=LOCAL" if kind == "local"
+                                         else "=" + pair(name, name))
         # -- literal pool ----------------------------------------------------
         for slot in set(list(words.keys()) + list(relocs.keys())):
             rel = relocs.get(slot)
@@ -581,7 +594,7 @@ class PortAnnotator(_Annotator):
                         # link-time anchor, not a name. Identity is meaningless
                         # across builds, so keep the historical masking.
                         continue
-                    self.pool_annot[slot] = "{=%s}" % name
+                    self.pool_annot[slot] = "{=%s}" % pair(name, name)
                 # any other reloc type: leave unresolved (fall back)
             elif slot in words:
                 # No relocation at all -> non-relocated read-only bytes.

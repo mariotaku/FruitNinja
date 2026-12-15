@@ -39,9 +39,13 @@ You operate on the JSON. Your final output is an updated `triage.json`.
 
 Filter `report.json["symbols"]` for entries where verdict is one of
 `SUSPICIOUS`, `DIVERGE`, or `UNPAIRED`. (MATCH and COSMETIC don't need
-triage.) Also re-triage any rows marked `triage_stale: true` — these are
-symbols whose **normalized asm changed** since their previous triage (the
-entry's `asm_hash` no longer matches the current run).
+triage — they are defined, not scored: MATCH = identical normalized streams,
+COSMETIC = only register-list / PC-relative-offset differences at the same
+positions; see `tools/asm-verify/verdict_rule.py`.) Also re-triage any rows
+marked `triage_stale: true` — these are symbols whose **normalized asm
+changed** since their previous triage (the entry's `asm_hash` no longer
+matches the current run) — and rows marked `triage_unhashed: true`, whose
+entry has no `asm_hash` and is therefore ignored.
 
 Each escalated symbol now also carries pre-classified `cause` +
 `likelihood` (HIGH/MED/LOW) fields written by classify-divergences.py — use
@@ -135,9 +139,10 @@ For each symbol you classified, add or update an entry:
 Keep existing entries you didn't re-evaluate. Do NOT remove anything.
 
 `asm_hash` is copied verbatim from the symbol's `report.json` entry. Staleness
-keys on it: the entry stays sticky until the normalized asm changes. (Legacy
-entries with `score`/`max_score` and no `asm_hash` are stale — copy the new
-`asm_hash` when re-triaging.)
+keys on it: the entry stays sticky until the normalized asm changes. An entry
+with no `asm_hash` never suppresses a row (it is reported as untriaged), so
+always copy the current `asm_hash` when re-triaging; never write an entry
+without one.
 
 ### 4. Report
 

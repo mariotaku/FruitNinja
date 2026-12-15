@@ -182,6 +182,10 @@ Format:
 
 Do **NOT** emit the line for **Diverges** or **Inconclusive** verdicts. The comment is a guarantee, not a wish list. Speculative or pending verifications stay un-commented; the implementer adds the line only after the spec applies cleanly and the function (in the form they've now written) matches the binary that was diffed.
 
+`ASM-verified` means the **whole function's** normalized diff is MATCH or COSMETIC under `tools/asm-verify/verdict_rule.py` (only register-list / PC-relative-offset differences), and `stale-marker-lint.py` Check D reports it as an ERROR unless the sweep's `raw_verdict` for that symbol is MATCH or COSMETIC. So:
+- Whole function Confirmed **and** its sweep row (`tmp/asm-verify/report.json`, or `run.sh --symbol <name>`) is MATCH/COSMETIC → `// ASM-verified: ...` line.
+- Confirmed but only for a sub-block or a specific claim, or the sweep row is anything else (SUSPICIOUS, DIVERGE, ACCEPT-*) → hand off an `// ASM-spec v1.6.1 <Symbol> @ 0x<addr>: <what was confirmed>` line instead, and say in the report why it is not `ASM-verified`.
+
 ## Stay in lane
 
 - **Do NOT edit `src/`.** If the test reveals a port bug, document it as a source-side `// TODO: ...` (handed to the implementer in your report); the implementer applies the fix.
@@ -201,7 +205,7 @@ When the question involves a function with **two-or-more args of the same type**
 
 3. **Cross-check with another caller.** Find at least one other caller of the same function in the binary (`get_xrefs_to`). Decode its literal pool the same way, and verify the *role* assignment is consistent — e.g. if FruitCamera passes `top=160` and another caller passes `top=halfH`, the convention is consistent; if one passes `top` and the other passes `bottom` in the same slot, you've mis-identified the slot. Single-caller verification is intrinsically weaker; flag it as such in the verdict.
 
-4. **Compile-and-byte-diff the call site.** Emit a tiny TU that calls the port's function with your proposed args, compile with the container toolchain (`docker run --rm -v "$(cygpath -m "$(pwd)"):/work" fnverify -c "arm-none-eabi-g++ ...`), and byte-compare the call-site bytes against the binary at the original address. Hard-float ABI puts each float in `s0..s15` in order, so a swap in arg order produces a different `vldr / vmov` sequence — instantly visible. `SetupLookAt(eye, up, at)` vs `SetupLookAt(eye, at, up)` differ in which Vec3 lands in which register triple. This is the same compile+diff loop step §4 already runs for whole-function verifications; just narrow it to the call site of interest.
+4. **Compile-and-byte-diff the call site.** Emit a tiny TU that calls the port's function with your proposed args, compile with the container toolchain (`docker run --rm -v "$(cygpath -m "$(pwd)"):/work" fnverify-bada bash -c "arm-samsung-nucleuseabi-g++ ...`), and byte-compare the call-site bytes against the binary at the original address. Hard-float ABI puts each float in `s0..s15` in order, so a swap in arg order produces a different `vldr / vmov` sequence — instantly visible. `SetupLookAt(eye, up, at)` vs `SetupLookAt(eye, at, up)` differ in which Vec3 lands in which register triple. This is the same compile+diff loop step §4 already runs for whole-function verifications; just narrow it to the call site of interest.
 
 5. **Treat "non-standard convention" claims as red flags.** When your verdict says "binary uses non-std (eye, up, target)" or "binary's near/far is swapped from GL convention" or anything that contradicts a long-established API contract, *stop*. That is the moment to require checks 1+2+3+4 to all pass before accepting. A non-standard claim with only one supporting line of evidence is a swap bug ~50% of the time. Standard conventions exist for a reason — the prior is that the binary follows them.
 
@@ -229,7 +233,7 @@ In the report:
 
 ## Tooling reference
 
-- **`fnverify` Docker image**: Sourcery G++ Lite 2010q1 (GCC 4.4.1) at `/opt/sourcery-2010q1/` + cmake/python3/rsync/i386 multilib + in-image `arm-none-eabi-{g++,gcc,objdump,nm,readelf,as,ar}`. Build via `bash tools/asm-verify/setup.sh`.
+- **`fnverify-bada` Docker image**: `FROM ghcr.io/mariotaku/bada-sdk:1.1.0` — Samsung Sourcery G++ 4.4.1 at `/opt/codesourcery/` (`arm-samsung-nucleuseabi-{g++,gcc,objdump,nm,readelf,as,ar}`, on PATH) + cmake/python3/rsync. Build via `bash tools/asm-verify/setup.sh`.
 - **`compile-one.sh`** (§3): single-function verify. **`run.sh`**: bulk verifier — "did my last commit drift any verified symbols?"
 - **Original ARM ELF**: `FruitNinjaBada/Bin/FruitNinja.exe` (3 MB, ELF32 ARM, not stripped — C++-mangled symbols). Compile-unit workdir: `tmp/asm-compare/`.
 - One-off Ghidra scripts (e.g. a quick `FindOffset.java` to scan a struct): prefer `run_script_inline`; if too large, save to `tmp/ghidra_scripts/` (gitignored, disposable).

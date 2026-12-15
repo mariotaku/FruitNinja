@@ -158,8 +158,9 @@ Check for:
 
 ### 6. Triage
 
-Sync triage scores after each verify run. Update `tools/asm-verify/triage.json`
-with current scores for any DIVERGE/SUSPICIOUS entries.
+Re-triage after each verify run: for every DIVERGE/SUSPICIOUS row marked
+`triage_stale` or `triage_unhashed`, update its `tools/asm-verify/triage.json`
+entry with the row's current `asm_hash` (an entry without `asm_hash` is ignored).
 
 ### 7. Repeat
 

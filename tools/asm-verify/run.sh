@@ -37,11 +37,12 @@ export MSYS2_ARG_CONV_EXCL='*'
 # to limit verification to a subset (lets you iterate on one class without
 # re-running ~886 symbols).
 FILTER=""
-RESOLVE=""
+RESOLVE=1
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --filter)  FILTER="$2"; shift 2 ;;
-        --resolve-operands) RESOLVE=1; shift ;;
+        --resolve-operands) RESOLVE=1; shift ;;         # the default; kept for compatibility
+        --no-resolve-operands) RESOLVE=0; shift ;;
         --class)   FILTER="*${2}*"; shift 2 ;;          # loose substring on class
         --symbol)  FILTER="*${2}*"; shift 2 ;;          # loose substring on function
         --help|-h)
@@ -55,11 +56,12 @@ Options:
                      Example: --class WaveManager
   --symbol <name>    Same as --class but for one specific function name.
                      Example: --symbol GetNextWave
-  --resolve-operands Recover CALL-target and literal-pool DATA-symbol identity
-                     instead of masking them to CALL / <SYM>. Writes
-                     report.resolved.* so the baseline report.json -- and the
-                     sticky triage verdicts keyed on the un-annotated asm_hash
-                     -- stay valid. See operand_resolve.py for the rule.
+  --no-resolve-operands
+                     Use the historical CALL / <SYM> masking instead of the
+                     default operand resolution. FOR COMPARISON ONLY
+                     (resolve-eval.py): writes report.unresolved.*, whose
+                     asm_hash values do not match triage.json. The default
+                     report.json is always the resolved sweep.
 
 Without a filter, runs all symbols in tmp/asm-verify/manifest.generated.toml
 (currently ~886 symbols across 110 portable TUs).
@@ -90,16 +92,16 @@ docker run --rm \
 # the entire port -- which is exactly how the pipeline looked healthy for three
 # weeks while it was in fact failing to compile.
 #
-# --resolve-operands is segregated the same way and for the same reason: it
-# changes the normalized instruction stream, hence every asm_hash, hence the
-# validity of every sticky triage verdict.
+# --no-resolve-operands is segregated the same way and for the same reason: it
+# changes the normalized instruction stream, hence every asm_hash, so its
+# report must never be triaged or mistaken for the real sweep.
 #
 # The destination name is decided BEFORE the extraction and the copy targets it
 # directly -- a cp-to-report.json-then-mv would destroy the baseline sweep on
 # its way past.
 REPORT_BASE="report"
-if [ -n "$RESOLVE" ]; then
-    REPORT_BASE="report.resolved"
+if [ "$RESOLVE" = "0" ]; then
+    REPORT_BASE="report.unresolved"
 fi
 if [ -n "$FILTER" ]; then
     REPORT_BASE="report.scoped"

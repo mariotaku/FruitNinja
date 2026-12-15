@@ -47,7 +47,7 @@ max_forwarder_instrs = 4
 #   bl/blx        -> "CALL <SYM>"
 #   any <target>  -> "<SYM>"
 # so an unconditional tail call normalizes to exactly "b <SYM>" (or
-# "b <realname>" when --resolve-operands is on). Conditional branches keep
+# "b <realname>" with operand resolution on, the default). Conditional branches keep
 # their cc suffix (bne/bls/...) and must NOT match.
 tail_call_re   = "^b(?:\\.w|\\.n)?\\s+<"
 call_re        = "^(?:CALL|bl|blx)\\b"
@@ -77,15 +77,19 @@ report_path = "tmp/asm-verify/report.json"
 audited_marker_kinds = ["ASM-verified"]
 
 # report.json verdict vocabulary, partitioned by what it means for a marker
-# that claims "ASM-verified".
-#   confirming    -- the sweep agrees; the marker is corroborated.
-#   contradicting -- the sweep disagrees; ERROR (this is the fabricated-stamp
-#                    shape (a): a stamp on a symbol the sweep says DIVERGEs).
-#   weak          -- the sweep neither confirms nor refutes (a human deferred
-#                    or half-accepted it). Reported, but not an ERROR.
-confirming_verdicts    = ["MATCH", "COSMETIC", "ACCEPT-cosmetic", "ACCEPT-defunct"]
-contradicting_verdicts = ["DIVERGE", "FIX-NEEDED", "UNPAIRED", "SUSPICIOUS-FORWARDER"]
-weak_verdicts          = ["SUSPICIOUS", "ACCEPT-deferred"]
+# that claims "ASM-verified". A marker is CONFIRMED only when the row's machine
+# verdict (raw_verdict, before triage.json) is in confirming_verdicts AND its
+# post-triage verdict is not in contradicting_verdicts. Anything else is an
+# ERROR unless its post-triage verdict is listed in weak_verdicts.
+#   confirming    -- what the DIFF must say: MATCH / COSMETIC (verdict_rule.py).
+#                    A triage ACCEPT-* is a human judgement on a non-clean diff,
+#                    never a confirmation.
+#   contradicting -- post-triage verdicts that refute even a clean diff.
+#   weak          -- post-triage verdicts reported as a warning, not an ERROR.
+#                    Empty: "ASM-verified" requires MATCH/COSMETIC.
+confirming_verdicts    = ["MATCH", "COSMETIC"]
+contradicting_verdicts = ["FIX-NEEDED"]
+weak_verdicts          = []
 
 # The cross-build's source list. A marker in a TU that is not compiled by the
 # sweep can never be corroborated by it -- that is "cannot verify", not an
