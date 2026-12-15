@@ -80,7 +80,7 @@ int main(int argc, char* argv[]) {
     // states (2, 7, 8) and state 0 buy-button sound play, which this test never reaches.
     // Binary: ShopScreen::ShopScreen(DojoScreen*) @ 0x0015cdac.
     ShopScreen* screen = new ShopScreen(nullptr);
-    // Binary order: AddControl then Init (see DojoScreen.cpp @0x0016bad8). Init() creates
+    // Binary order: AddControl then Init (v1.6.1 DojoScreen::Update @0x0016b6a4). Init() creates
     // the ScrollingMenu (m_pShopList) and adds it to the HUD; the screen must already be
     // owned by the HUD or HUD::Release frees the menu before the screen (double free).
     // Binary: ShopScreen::Init @ 0x0015f7ac calls CreateShopList.
