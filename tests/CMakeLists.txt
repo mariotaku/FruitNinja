@@ -68,22 +68,28 @@ set_property(GLOBAL PROPERTY FN_GL_CONTEXT_TEST_EXES "")
 # find_package()). Every add_test(NAME <n> COMMAND <exe> ...) call in this
 # directory (and tests/scenes/, which inherits this macro via
 # add_subdirectory) is intercepted; if <exe> was registered as a GL-context
-# executable, the env above gets attached to the new ctest entry.
+# executable, the ctest entry gets the "gl" label (all platforms) and, on
+# WIN32, the env above.
+#
+# The "gl" label lets a runner without a GPU skip every rendering test:
+# `ctest -LE gl` (macOS CI does this -- GitHub's macOS runners have no
+# Metal/GL acceleration, so each GL test renders in software and takes minutes).
 macro(add_test)
     _add_test(${ARGN})
-    if (WIN32)
-        # ARGN can't be passed to list() directly inside a macro (it isn't a
-        # normal variable -- only ${ARGN} substitution works); copy it first.
-        set(_fn_gt_args ${ARGN})
-        list(FIND _fn_gt_args "COMMAND" _fn_gt_cmd_idx)
-        list(FIND _fn_gt_args "NAME" _fn_gt_name_idx)
-        if (_fn_gt_cmd_idx GREATER -1 AND _fn_gt_name_idx GREATER -1)
-            math(EXPR _fn_gt_exe_idx "${_fn_gt_cmd_idx} + 1")
-            math(EXPR _fn_gt_name_val_idx "${_fn_gt_name_idx} + 1")
-            list(GET _fn_gt_args ${_fn_gt_exe_idx} _fn_gt_exe)
-            list(GET _fn_gt_args ${_fn_gt_name_val_idx} _fn_gt_test_name)
-            get_property(_fn_gt_gl_exes GLOBAL PROPERTY FN_GL_CONTEXT_TEST_EXES)
-            if (_fn_gt_exe IN_LIST _fn_gt_gl_exes)
+    # ARGN can't be passed to list() directly inside a macro (it isn't a
+    # normal variable -- only ${ARGN} substitution works); copy it first.
+    set(_fn_gt_args ${ARGN})
+    list(FIND _fn_gt_args "COMMAND" _fn_gt_cmd_idx)
+    list(FIND _fn_gt_args "NAME" _fn_gt_name_idx)
+    if (_fn_gt_cmd_idx GREATER -1 AND _fn_gt_name_idx GREATER -1)
+        math(EXPR _fn_gt_exe_idx "${_fn_gt_cmd_idx} + 1")
+        math(EXPR _fn_gt_name_val_idx "${_fn_gt_name_idx} + 1")
+        list(GET _fn_gt_args ${_fn_gt_exe_idx} _fn_gt_exe)
+        list(GET _fn_gt_args ${_fn_gt_name_val_idx} _fn_gt_test_name)
+        get_property(_fn_gt_gl_exes GLOBAL PROPERTY FN_GL_CONTEXT_TEST_EXES)
+        if (_fn_gt_exe IN_LIST _fn_gt_gl_exes)
+            set_property(TEST ${_fn_gt_test_name} APPEND PROPERTY LABELS gl)
+            if (WIN32)
                 set_tests_properties(${_fn_gt_test_name} PROPERTIES ENVIRONMENT "${FN_GL_TEST_ENV}")
             endif()
         endif()
