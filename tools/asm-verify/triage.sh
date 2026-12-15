@@ -90,8 +90,11 @@ text = open(report_path, "r", encoding="utf-8", errors="ignore").read()
 # Verdict lines in the per-symbol table use `| <verdict> | \`<mangled>\` | ...`.
 # Filter both sections to rows where <mangled> matches the glob.
 
-verdict_re = re.compile(r"^\|\s*(MATCH|COSMETIC|ACCEPT-\w+|SUSPICIOUS|DIVERGE)\s*\|\s*`([^`]+)`")
+verdict_re = re.compile(r"^\|\s*(MATCH|COSMETIC|ACCEPT-\w+|SUSPICIOUS-FORWARDER|SUSPICIOUS|FIX-NEEDED|DIVERGE|UNPAIRED)\s*\|\s*`([^`]+)`")
 section_re = re.compile(r"^### `([^`]+)` @", re.MULTILINE)
+VERDICTS = ("MATCH", "COSMETIC", "ACCEPT-cosmetic", "ACCEPT-deferred",
+            "ACCEPT-defunct", "SUSPICIOUS", "FIX-NEEDED", "DIVERGE",
+            "SUSPICIOUS-FORWARDER", "UNPAIRED")
 
 # Collect verdict-table lines.
 matched_verdicts = []
@@ -121,8 +124,7 @@ with open(scoped_path, "w", encoding="utf-8") as f:
         f.write("**No matches.**\n")
     else:
         f.write(f"## Verdict tally ({len(matched_verdicts)} symbols)\n\n")
-        for v in ("MATCH", "COSMETIC", "ACCEPT-cosmetic", "ACCEPT-deferred",
-                  "ACCEPT-defunct", "SUSPICIOUS", "DIVERGE"):
+        for v in VERDICTS:
             n = counts.get(v, 0)
             if n:
                 f.write(f"- {v}: {n}\n")
@@ -141,11 +143,10 @@ with open(scoped_path, "w", encoding="utf-8") as f:
 print(f"\nScoped slice: {scoped_path}")
 print(f"Matched: {len(matched_verdicts)} symbols  ({len(matched_sections)} escalations)\n")
 print("Tally:")
-for v in ("MATCH", "COSMETIC", "ACCEPT-cosmetic", "ACCEPT-deferred",
-          "ACCEPT-defunct", "SUSPICIOUS", "DIVERGE"):
+for v in VERDICTS:
     n = counts.get(v, 0)
     if n:
-        print(f"  {v:18s} {n}")
+        print(f"  {v:20s} {n}")
 
 print("\n--- Ready-to-paste asm-triager prompt ---")
 print(f"""
@@ -155,7 +156,8 @@ verdicts on these symbols; refresh stale scores and add new entries.
 
 For each row, classify as ACCEPT-cosmetic / ACCEPT-deferred /
 ACCEPT-defunct / FIX-NEEDED. Update triage.json with verdict + reason +
-score + max_score + decided_at = today.
+asm_hash (copied verbatim from the row in tmp/asm-verify/report.json) +
+decided_at = today. An entry without asm_hash is ignored by asm-verify.
 
 Default to ACCEPT-deferred when the divergence is plausibly Tier-2,
 container-choice (std::list/map/vector vs binary intrusive), or

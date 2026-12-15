@@ -2,7 +2,8 @@
 # classify-divergences.py
 #
 # Raises the precision of the asm-verify "bug shortlist" by auto-classifying
-# each escalated divergence row (SUSPICIOUS / DIVERGE / UNPAIRED) by a likely
+# every escalated row -- anything that is not a diff-confirmed MATCH/COSMETIC or
+# a hash-matched triage decision (see CLEAN / TRIAGED below) -- by a likely
 # CAUSE tag plus a real-bug LIKELIHOOD (HIGH / MED / LOW).
 #
 # Self-contained: reads an asm-verify report JSON (default tmp/asm-verify/report.json),
@@ -43,9 +44,23 @@ import re
 import sys
 from collections import Counter, defaultdict
 
-# Verdicts that are "escalated" -- the rows asm-verify is unsure about and that a
-# human would otherwise have to read by hand. These are what we classify.
-ESCALATED = {"SUSPICIOUS", "DIVERGE", "UNPAIRED"}
+# Which rows are NOT classified, and why -- everything else IS classified,
+# including any verdict this script does not know (never a silent skip):
+#   CLEAN   -- MATCH / COSMETIC, but only after verdict_rule re-derives the same
+#              verdict from the row's diff. A row that claims clean but whose
+#              diff does not support it (e.g. a report from the old LCS-score
+#              rule, where >=85% read as COSMETIC) is classified and flagged
+#              `clean_verdict_unconfirmed`.
+#   TRIAGED -- a sticky triage.json decision asm-verify applied (hash-matched).
+# Rows skipped for either reason are COUNTED on stdout.
+CLEAN = {"MATCH", "COSMETIC"}
+TRIAGED = {"ACCEPT-cosmetic", "ACCEPT-deferred", "ACCEPT-defunct", "FIX-NEEDED"}
+# The forwarder guard's verdict: the PAIRING is wrong, so reading a cause off
+# the diff would be fiction. Always surfaced as HIGH, never benign.
+FORWARDER_VERDICT = "SUSPICIOUS-FORWARDER"
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import verdict_rule  # noqa: E402  (same MATCH/COSMETIC rule asm-verify.py uses)
 
 # ---------------------------------------------------------------------------
 # ISA mismatch (#111) -- Thumb-2 binary body vs ARM cross-build body.
@@ -630,6 +645,8 @@ def run(report_path):
 
     out_dir = os.path.dirname(os.path.abspath(report_path))
     rows = []  # (sym, cause, likelihood, lcs)
+    skipped = Counter()      # verdict -> rows not classified (clean / triaged)
+    unconfirmed = []         # claimed MATCH/COSMETIC, diff says otherwise
     for sym in symbols:
         # Factual row metadata, independent of verdict: an ALREADY-TRIAGED row
         # whose score is ISA noise must stay findable so it can be re-triaged.
@@ -637,14 +654,27 @@ def run(report_path):
         # byte-identical to the pre-#111 output.
         if sym.get("mangled") in ISA_MISMATCH:
             sym["isa_mismatch"] = True
-        if sym.get("verdict") not in ESCALATED:
-            # Non-escalated rows (MATCH / COSMETIC / ...) aren't classified.
+        verdict = sym.get("verdict")
+        skip = False
+        if verdict in CLEAN:
+            if verdict_rule.clean_verdict_from_diff(sym.get("diff", [])) == verdict:
+                skip = True
+            else:
+                sym["clean_verdict_unconfirmed"] = True
+                unconfirmed.append(sym["mangled"])
+        elif verdict in TRIAGED:
+            skip = True
+        if skip:
             # Set the two fields to null consistently so every symbol carries
             # them and downstream `.get('likelihood')` filters are well-defined.
+            skipped[verdict] += 1
             sym["cause"] = None
             sym["likelihood"] = None
             continue
-        cause, likelihood = classify(sym)
+        if verdict == FORWARDER_VERDICT:
+            cause, likelihood = ("inverted-pairing", "HIGH")
+        else:
+            cause, likelihood = classify(sym)
         # ---- enrich report.json in place: add cause + likelihood, preserve all
         #      existing fields (mangled/addr/verdict/reason/score/max_score/
         #      asm_hash/diff). report.json stays the structured source of truth.
@@ -749,6 +779,14 @@ def run(report_path):
     print()
     print("escalated rows : {}  (HIGH {} / MED {} / LOW {})".format(
         len(rows), len(high), len(med), len(low)))
+    print("not classified : {}  ({})".format(
+        sum(skipped.values()),
+        ", ".join("{} {}".format(v, n) for v, n in sorted(skipped.items())) or "none"))
+    if unconfirmed:
+        print("CLAIMED CLEAN, NOT CONFIRMED: {} MATCH/COSMETIC row(s) whose diff "
+              "is not a pure register-rename / pool-offset change -- classified "
+              "above, flagged clean_verdict_unconfirmed (stale-rule report?)".format(
+                  len(unconfirmed)))
     print("enriched: {}  (added cause + likelihood per symbol)".format(report_path))
     print("wrote:    {}".format(triage_path))
     return rows

@@ -14,16 +14,17 @@ codes against them). Stages 4-8 are **this dir** (cross-build, symbol discovery,
 diff, classify, triage). Stage 9 = whole-program BinDiff ([`bindiff/`](bindiff/README.md)),
 stage 10 = class-layout reference ([`layout/`](layout/README.md)), stage 11 =
 single-function claim checks ([`asm-inspector`](../../.claude/agents/asm-inspector.md)).
-Operand-level is real signal because the cross-build toolchain (Sourcery 2010q1,
-GCC 4.4.1) is the open upstream of the binary's Samsung Sourcery G++ — same
-operands = faithful, equivalent-but-different = cosmetic, missing-call / wrong-const = bug.
+Operand-level is real signal because the cross-build toolchain is the binary's
+own compiler family (Samsung Sourcery G++ 4.4.1, `arm-samsung-nucleuseabi`) —
+same operands = faithful, register-rename / pool-offset only = cosmetic,
+missing-call / wrong-const = bug.
 
 ```
 FruitNinja.exe (v1.6.1 ARM32)
   | [1] re-analyst(GhidraMCP)
   v
 source-side comments (spec) -- [2] --> [3] implementer -> src/
-                                              | [4] cross-compile (Docker, Sourcery 4.4.1)
+                                              | [4] cross-compile (Docker, Samsung Sourcery G++ 4.4.1)
                                               v
                                          fnverify.a
                           [5] discover-symbols.py + export-binary-symbols.py
@@ -64,6 +65,9 @@ bash tools/asm-verify/run.sh --class Foo        # -> report.scoped.json/.md
 # Full sweep (every symbol in manifest.generated.toml; several minutes):
 bash tools/asm-verify/run.sh                    # -> report.json/.md
 
+# Comparison only: historical CALL/<SYM> masking (do not triage this report):
+bash tools/asm-verify/run.sh --no-resolve-operands   # -> report.unresolved.json/.md
+
 # Read the verdicts:
 cat tmp/asm-verify/report.md
 ```
@@ -75,17 +79,18 @@ cross-build breakage makes `run.sh` fail *without* replacing the previous
 report, so a stale-but-green report can outlive the tree it describes.
 
 Pre-requisite: Docker (Desktop / Rancher / native). The toolchain is **not
-vendored** — the Dockerfile pulls Sourcery G++ Lite 2010q1 at image-build time
-and installs to `/opt/sourcery-2010q1/` (override via `FN_TOOLCHAIN_DIR`).
-Everything runs in the `fnverify` image; no home-dir toolchain, no WSL distro
-setup. The i386 toolchain can't `stat()` the bind-mount, so `verify.sh`
+vendored** — the Dockerfile builds `FROM ghcr.io/mariotaku/bada-sdk:1.1.0`,
+which carries Samsung Sourcery G++ 4.4.1 (`arm-samsung-nucleuseabi-*`) at
+`/opt/codesourcery/` (`verify.sh` exports it as `FN_TOOLCHAIN_DIR`), and layers
+cmake/python3/rsync on top. Everything runs in the `fnverify-bada` image; no
+home-dir toolchain, no WSL distro setup. The i386 toolchain can't `stat()` the bind-mount, so `verify.sh`
 `rsync`s the tree into an ext4 named volume first (persists for fast rebuilds).
 
 ## Files
 
 ```
 README.md                 -- this file
-Dockerfile / setup.sh     -- toolchain image (cmake/python3/i386 multilib)
+Dockerfile / setup.sh     -- toolchain image (bada-sdk base + cmake/python3/rsync)
 run.sh                    -- host entry: docker run with project bind-mount
 verify.sh                 -- in-container: rsync -> cmake -> discover -> verify
 toolchain.cmake           -- CMake toolchain (ARM Thumb-2, VFPv3, hard-float)
@@ -94,8 +99,9 @@ compile-one.sh / check-tu.sh -- single-TU helpers (asm-inspector / preflight)
 discover-symbols.py       -- nm intersection -> manifest.generated.toml
 export-binary-symbols.py  -- objdump per symbol -> bada-binary/symbols/<sym>.s
 asm-verify.py             -- operand-level diff + classify + report writer
-operand_resolve.py        -- --resolve-operands: CALL-target / data-symbol identity (see below)
-resolve-eval.py           -- quantify what --resolve-operands adds and costs (JSON -> tmp/asm-verify/resolve-eval/)
+verdict_rule.py           -- the MATCH / COSMETIC definition (see Verdicts); shared with classify-divergences.py
+operand_resolve.py        -- operand resolution (default ON): CALL-target / data-symbol identity (see below)
+resolve-eval.py           -- quantify what operand resolution adds and costs (JSON -> tmp/asm-verify/resolve-eval/)
 classify-divergences.py   -- rank divergences (HIGH/MED/LOW); enrich report.json cause/likelihood + suggested-triage.json (ranked shortlist -> stdout)
 audit-config.toml         -- target-specific knobs for the two "looks-verified-but-isn't" audits (thresholds, instruction idioms, marker/verdict vocabularies, exclusion globs)
 audit_config.py           -- loader for the above (missing file -> built-in defaults; malformed file -> hard error)
@@ -125,15 +131,38 @@ run-with-powerup-shim.sh  -- asm-verify wrapper that patches PowerUp.h cross-bui
 | Verdict | Meaning | Action |
 |---|---|---|
 | MATCH | normalized diff is empty | accept |
-| COSMETIC | only register-rename / literal-pool offsets differ | accept |
-| SUSPICIOUS | major opcode delta (added/removed `bl`, `cbz`, `vcmp`...) | escalate to triage |
-| DIVERGE | structural mismatch | block |
+| COSMETIC | only register-rename / literal-pool / PC-relative offsets differ (exact rule below) | accept |
+| SUSPICIOUS | any other difference, LCS similarity >= 60% | escalate to triage |
+| DIVERGE | any other difference, LCS similarity < 60% | escalate to triage |
 | UNPAIRED | port symbol not found, or binary symbol missing | manual fix |
 | SUSPICIOUS-FORWARDER | the port side is a tail-call forwarder, so this row diffs a forwarder against a real body -- the score is meaningless | fix the PAIRING (manifest alias), then re-triage |
 
-Each verdict is sticky per `asm_hash` in `triage.json`; SUSPICIOUS/DIVERGE rows
-go to the `asm-triager` agent (ACCEPT-cosmetic / ACCEPT-deferred / FIX-NEEDED).
-Incremental runs are ~1.5s with no LLM calls. Triage definitions:
+MATCH and COSMETIC are **definitions, not score bands** (`verdict_rule.py`).
+The normalizer already maps register names to `GREG`/`VREG`/`DREG` and
+literal-pool load offsets to `[pc, #POOL]`. A row is COSMETIC only when both
+normalized streams have the same length and every differing line becomes
+identical, at the same position, after masking exactly:
+
+1. register lists (`{...}` of push/pop/ldm/stm/vpush/vpop/vldm/vstm): a run of
+   same-class entries collapses to one token, so callee-saved count drift is
+   cosmetic. `sp`/`lr`/`pc` stay distinct;
+2. a zero-offset pool load `[pc]` = `[pc, #POOL]`;
+3. the immediate of `adr|add|addw|sub|subw GREG, pc, #N`.
+
+Nothing else is masked: an added, removed or reordered line, an immediate, a
+struct or stack offset, a condition code, a CALL target, a resolved-operand
+annotation or a `.word` value makes the row SUSPICIOUS or DIVERGE. The LCS
+similarity only splits those two; it is kept in `report.json` (`similarity`,
+`score`, `reason`) as information. The old score bands (MATCH >= 95%,
+COSMETIC >= 85%) let a single wrong struct offset in a short function read as
+COSMETIC. `report.json` records the pre-triage machine verdict as `raw_verdict`.
+
+Triage decisions are sticky per `asm_hash` in `triage.json`; SUSPICIOUS/DIVERGE
+rows go to the `asm-triager` agent (ACCEPT-cosmetic / ACCEPT-deferred /
+FIX-NEEDED). An entry **without `asm_hash` never suppresses a row**: the row
+keeps its machine verdict, is flagged `triage_unhashed`, and is counted as
+untriaged in the summary. Such entries stay in `triage.json` as history until
+re-triaged. Incremental runs are ~1.5s with no LLM calls. Triage definitions:
 `.claude/agents/asm-triager.md`.
 
 `MATCH-FIX-APPLIED` marks a row whose bug was fixed in a named commit. It is
@@ -189,16 +218,18 @@ signal the other audits compare against `git log -1 -- src`.
 
 A `// ASM-verified:` marker is written by the same agent that benefits from it
 and **nothing recomputes it**. Check D makes the sweep recompute it: every
-`ASM-verified` marker must be PAIRED in `report.json` and must not carry a
-contradicting verdict, otherwise it is an ERROR (not a note) and gates
-`--check`.
+`ASM-verified` marker must be PAIRED in `report.json` with a machine verdict
+(`raw_verdict`, before triage) of MATCH or COSMETIC, otherwise it is an ERROR
+(not a note) and gates `--check`. A triage ACCEPT-* is a human judgement about
+a non-clean diff and never confirms a stamp. An RE spec that has not been
+through the sweep is an `ASM-spec` marker, not `ASM-verified`.
 
 | Outcome | Meaning |
 |---|---|
-| `CONFIRMED` | paired, verdict in `confirming_verdicts` |
-| `SWEEP-CONTRADICTED` | **ERROR** -- the sweep says DIVERGE / FIX-NEEDED / UNPAIRED / SUSPICIOUS-FORWARDER |
+| `CONFIRMED` | paired, `raw_verdict` in `confirming_verdicts` (MATCH / COSMETIC), post-triage verdict not FIX-NEEDED |
+| `SWEEP-CONTRADICTED` | **ERROR** -- anything else: SUSPICIOUS / DIVERGE / UNPAIRED / SUSPICIOUS-FORWARDER / FIX-NEEDED / ACCEPT-* |
 | `NAME-NOT-IN-BINARY` | **ERROR** -- the cited symbol resolves to no binary address at all; the marker cites some other function's address |
-| `SWEEP-WEAK` | paired, but SUSPICIOUS / ACCEPT-deferred neither confirms nor refutes |
+| `SWEEP-WEAK` | post-triage verdict in `weak_verdicts` -- warned, not failed. Empty by default |
 | `SWEEP-CANNOT-VERIFY` | structurally outside the sweep (platform file, TU absent from `verify-sources.cmake`, symbol not in the manifest) -- **its own quiet category, never a silent skip**, because "cannot verify" is exactly the state that has been passing for verified |
 
 Every run prints the coverage line
@@ -213,7 +244,7 @@ prominently; a missing one prints "Check D DID NOT RUN -- 0 of the ASM-verified
 markers are corroborated". Skip with `--no-sweep-check`, point elsewhere with
 `--sweep-report`.
 
-## Operand resolution (`--resolve-operands`, default OFF)
+## Operand resolution (default ON; `--no-resolve-operands` for comparison only)
 
 The baseline normalizer keeps immediates, `movw`/`movt` constants, struct
 displacements, condition codes, literal-pool `.word` values and branch direction
@@ -224,9 +255,10 @@ vtable in a destructor, normalizes to a byte-identical stream.
 `operand_resolve.py` recovers that identity.
 
 ```sh
-bash tools/asm-verify/run.sh --resolve-operands      # -> report.resolved.json/.md
-python3 tools/asm-verify/resolve-eval.py tmp/asm-verify/report.json \
-                                         tmp/asm-verify/report.resolved.json
+bash tools/asm-verify/run.sh                         # resolved (default) -> report.json/.md
+bash tools/asm-verify/run.sh --no-resolve-operands   # masked, comparison only -> report.unresolved.json/.md
+python3 tools/asm-verify/resolve-eval.py tmp/asm-verify/report.unresolved.json \
+                                         tmp/asm-verify/report.json
 ```
 
 **The rule.** An operand that resolves to a RELOCATED slot, or to writable
@@ -243,6 +275,16 @@ relocations, the binary via `.got` slots + `.rel.dyn`/`.rel.plt` (PLT thunks and
 **demangled** -- the two sides pick different Itanium substitution encodings for
 the same entity, and mangled comparison reports that as a divergence.
 
+**Targets compare through the sweep's pairing.** A resolved port call or
+`{=symbol}` target that `manifest.toml` aliases (`port_mangled` -> `mangled`) is
+emitted under its paired BINARY name, so a callee the port moved into a
+namespace or re-signatured (`Mortar::LinkedHeap::GetSizeOfUsedBlocks` <->
+`LinkedHeap::GetSizeOfUsedBlocks`) compares equal because the sweep already
+asserts they are the same function -- not because of any name-text rewrite.
+Unaliased targets (including all data symbols, which the function manifest does
+not pair) fall back to demangled-name comparison, so add the alias rather than
+accepting such a row.
+
 **Resolve-then-compare, else fall back.** A name is emitted only when the
 resolver lands on a real named symbol. `.LANCHOR<n>`, section relocations
 (`.rodata.str1.1`) and the `_GLOBAL_OFFSET_TABLE_`-PC delta are NOT annotated --
@@ -252,11 +294,18 @@ by the named symbols its own body touches, since "the binary calls an outline
 that touches `Math::g_random` here" is a real checkable fact even though the
 outline's name is not comparable.
 
-**Cost of switching it on.** It rewrites the compared stream, so ~83% of
-`asm_hash` values change and the sticky triage verdicts keyed on them go stale.
-That is why it is opt-in and writes its own `report.resolved.*`; with the flag
-off the report is bit-identical to the baseline normalizer (verified: 0 of 2055
-rows differ).
+**Why it is the default.** With it off, a wrong callee or a wrong global
+normalizes to a byte-identical stream and reads as MATCH -- it has hidden real
+bugs (the wrong-RNG false accepts noted in `triage.json`). `--no-resolve-operands`
+is kept only to measure the difference with `resolve-eval.py`; its report goes
+to `report.unresolved.*`, is never the sweep of record, and must not be triaged.
+
+**One-time re-triage.** Resolution rewrites the compared stream, so ~83% of
+`asm_hash` values change, and the verdict-rule change above moves rows between
+COSMETIC and SUSPICIOUS. After the first default-on sweep most `triage.json`
+entries read as `triage_stale` and must be re-triaged against the new
+`asm_hash`; the existing hashes are deliberately NOT rewritten, because a
+decision made about the masked diff is not a decision about the resolved one.
 
 **What it still cannot see** -- add to the blind-spot list, do not assume otherwise:
 

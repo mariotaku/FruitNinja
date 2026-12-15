@@ -15,7 +15,8 @@ Two deterministic filters (no LLM):
      (asm-verify's sticky verdicts, keyed by mangled name). A match attaches the
      existing verdict/reason as a HINT (leaf names can collide, so it's advisory,
      not a hard subtract) -- if asm-verify already ACCEPTed it cosmetic, you can
-     skip it.
+     skip it. Entries with no asm_hash are ignored (asm-verify treats them as
+     untriaged too) and counted on stdout.
 
 Usage:
   triage-prefilter.py --csv tmp/bindiff-out/mode-matched-divergences.csv \
@@ -54,15 +55,19 @@ def leaf_of(mangled):
 
 
 def load_triage(path):
-    """leaf name -> list of (key, verdict, reason)."""
+    """(leaf name -> list of (key, verdict, reason), n_unhashed_ignored)."""
     if not path or not os.path.exists(path):
-        return {}
+        return {}, 0
     d = json.load(open(path))
     by_leaf = {}
+    unhashed = 0
     for k, v in d.items():
+        if not v.get("asm_hash"):
+            unhashed += 1
+            continue
         by_leaf.setdefault(leaf_of(k), []).append(
             (k, v.get("verdict", "?"), (v.get("reason", "") or "")[:80]))
-    return by_leaf
+    return by_leaf, unhashed
 
 
 def main():
@@ -76,7 +81,7 @@ def main():
     ap.add_argument("--out", default="tmp/bindiff-out/investigate-candidates.csv")
     a = ap.parse_args()
 
-    by_leaf = load_triage(a.triage)
+    by_leaf, n_unhashed = load_triage(a.triage)
     rows = list(csv.DictReader(open(a.csv)))
 
     novel, triaged, pic_floor = [], [], 0
@@ -98,6 +103,7 @@ def main():
     print("total CSV divergences  : %d" % len(rows))
     print("PIC-floor (low signal) : %d   (sim in [%.2f,0.75), ins<%d)" % (pic_floor, a.floor, a.big_ins))
     print("already-triaged ACCEPT : %d   (subtracted -- asm-verify sticky verdict)" % len(triaged))
+    print("triage entries ignored : %d   (no asm_hash -> untriaged)" % n_unhashed)
     print("NOVEL / open           : %d   <-- the asm-inspector backlog\n" % len(novel))
 
     def show(rows_):

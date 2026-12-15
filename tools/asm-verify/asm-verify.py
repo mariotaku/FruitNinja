@@ -19,6 +19,7 @@ operand normalizer.
 """
 import argparse
 import difflib
+import functools
 import hashlib
 import os
 import pathlib
@@ -37,6 +38,7 @@ PROJECT_ROOT   = ASM_VERIFY_DIR.parent.parent
 
 sys.path.insert(0, str(ASM_VERIFY_DIR))
 import forwarder_rule  # noqa: E402  (inverted-pairing guard; see task #133)
+import verdict_rule    # noqa: E402  (MATCH/COSMETIC definition; shared with classify-divergences.py)
 
 _FORWARDER_RULE = None
 
@@ -86,13 +88,16 @@ TRIAGE_PATH = pathlib.Path(os.environ.get(
     "ASM_VERIFY_TRIAGE_PATH",
     ASM_VERIFY_DIR / "triage.json"))
 
-# --- operand resolution (opt-in, --resolve-operands) ------------------------
-# OFF by default: turning it on changes the normalized instruction stream, which
-# changes every asm_hash, which invalidates every sticky triage verdict. See
-# operand_resolve.py for the resolution rule. Read from the environment so the
-# ProcessPoolExecutor workers inherit it on every platform (not just fork).
+# --- operand resolution (default ON; --no-resolve-operands opts out) ---------
+# ON by default: masking CALL targets and data-symbol identity let real bugs
+# (libc rand() vs Math::g_random) normalize to byte-identical streams. The
+# opt-out exists ONLY to compare against the historical masking (resolve-eval.py);
+# its asm_hash values differ from the default run's, so never triage against it.
+# See operand_resolve.py for the resolution rule. Read from the environment so
+# the ProcessPoolExecutor workers inherit it on every platform (not just fork):
+# "0" = off, anything else (including unset / empty) = on.
 def _resolve_enabled():
-    return os.environ.get("ASM_VERIFY_RESOLVE_OPERANDS", "") not in ("", "0")
+    return os.environ.get("ASM_VERIFY_RESOLVE_OPERANDS", "1") != "0"
 
 # Lines removed entirely before diffing.
 DROP_RE = re.compile(
@@ -366,7 +371,7 @@ def normalize(text, annotator=None):
         # Skip directives, labels, function headers
         if re.match(r'^\s*(\.(ident|size|thumb_func|align|section|global|type|file|cpu|fpu|eabi_attribute|thumb|syntax|text|bss|data)\s|Disassembly|file format|^\s*[0-9a-f]+\s*<.*>:\s*$)', stripped):
             continue
-        # `objdump -dr` (--resolve-operands only) interleaves relocation lines
+        # `objdump -dr` (operand resolution only) interleaves relocation lines
         # ("324: R_ARM_GOT32  _ZN4Math8g_RandomE"). They are resolver INPUT, not
         # instructions -- never let them into the compared stream.
         if re.match(r'^[0-9a-f]+:\s+R_ARM_\S+', stripped):
@@ -403,10 +408,10 @@ def disasm_port_symbol(obj_path: pathlib.Path, mangled: str) -> str:
     if not obj_path.exists():
         raise FileNotFoundError(obj_path)
     section = f".text.{mangled}"
-    # -r only under --resolve-operands: it interleaves the relocation records
-    # the port-side resolver needs (R_ARM_PLT32 call targets, R_ARM_GOT32 /
-    # R_ARM_GOTPC literal-pool slots). Off by default so the baseline text --
-    # and therefore every asm_hash -- is untouched.
+    # -r only with operand resolution on (the default): it interleaves the
+    # relocation records the port-side resolver needs (R_ARM_PLT32 call
+    # targets, R_ARM_GOT32 / R_ARM_GOTPC literal-pool slots). Under
+    # --no-resolve-operands the historical -d text is reproduced exactly.
     flags = ["-dr"] if _resolve_enabled() else ["-d"]
     res = subprocess.run(
         [str(OBJDUMP)] + flags + [f"--section={section}", str(obj_path)],
@@ -416,21 +421,17 @@ def disasm_port_symbol(obj_path: pathlib.Path, mangled: str) -> str:
 
 
 def classify_lcs(port_lines, bin_lines):
-    """Classify based on normalized LCS similarity.
-    Returns (verdict, reason, score, max_score, diff_lines).
+    """Classify a normalized port/binary pair.
+    Returns (verdict, reason, score, max_score, diff_lines, sim).
 
-    Thresholds (operand-level baseline, task #56): MATCH >=95, COSMETIC >=85,
-    SUSPICIOUS >=60, else DIVERGE. These were RE-VALIDATED after the move to
-    operand-level normalization (_norm_instr) -- a byte-identical function
-    (Bomb::Chuck, #55) lands MATCH 100%, and a single wrong-struct-offset line
-    in a short function (WaveManager::GetCriticalChance #116-vs-#112) lands
-    COSMETIC, so the cutoffs still separate faithful from divergent at the new
-    granularity. KNOWN residual noise: global-heavy functions diverge on the
-    linked-binary-vs-unlinked-.o GOT idiom (linked: `add GREG,pc,GREG` +
-    `ldr GREG,[GREG,GREG]`; unlinked -fpic: a longer GOT-address build). That's
-    a multi-instruction reloc-model mismatch rule 2 only partially absorbs, so
-    such functions over-weight toward DIVERGE -- but they were already escalated
-    (SUSPICIOUS) at mnemonic-level, never MATCH, so no real bug is hidden."""
+    The verdict is DEFINITIONAL (verdict_rule.py): MATCH = identical
+    normalized streams, COSMETIC = position-for-position equal under
+    verdict_rule.cosmetic_mask (register lists / PC-relative offsets only).
+    Only the SUSPICIOUS/DIVERGE split uses the LCS similarity (>= 60% ->
+    SUSPICIOUS). The score is kept in the report as information only;
+    it used to pick MATCH (>=95) and COSMETIC (>=85) too, which let a single
+    wrong struct offset in a short function (WaveManager::GetCriticalChance
+    #116-vs-#112, 87.5%) read as COSMETIC and drop out of triage."""
     p_count = len(port_lines)
     b_count = len(bin_lines)
 
@@ -451,14 +452,7 @@ def classify_lcs(port_lines, bin_lines):
     score = int(1000 * (1.0 - sim / 100.0) * max(b_count, 1))
     max_score = max(b_count, 1)
 
-    if sim >= 95:
-        verdict = "MATCH"
-    elif sim >= 85:
-        verdict = "COSMETIC"
-    elif sim >= 60:
-        verdict = "SUSPICIOUS"
-    else:
-        verdict = "DIVERGE"
+    verdict = verdict_rule.verdict(port_lines, bin_lines, sim)
     reason = f"{sim:.1f}% LCS ({p_count}p vs {b_count}b)"
 
     # Aligned diff for the report. A naive positional zip (port[i] vs bin[i])
@@ -479,10 +473,33 @@ def classify_lcs(port_lines, bin_lines):
             for line in port_lines[j1:j2]:
                 diff_lines.append(f"+ {line}")
 
-    return verdict, reason, score, max_score, diff_lines
+    return verdict, reason, score, max_score, diff_lines, sim
 
 
-def verify_one(s: dict) -> dict:
+def build_pairing(syms: list[dict]) -> dict:
+    """PORT mangled -> BINARY mangled, from the manifest's `port_mangled`
+    aliases: the sweep's own binary<->port pairing. Identity pairs need no
+    entry (the names already agree). Built from the FULL merged manifest, before
+    --filter, so a scoped run translates callees outside its scope too. A port
+    name aliased to two different binary symbols is ambiguous and left out --
+    it falls back to name comparison rather than guessing."""
+    pairing, ambiguous = {}, set()
+    for s in syms:
+        port, binary = s.get("port_mangled"), s.get("mangled")
+        if not port or not binary or port == binary:
+            continue
+        if pairing.get(port, binary) != binary:
+            ambiguous.add(port)
+        pairing[port] = binary
+    for port in ambiguous:
+        del pairing[port]
+    return pairing
+
+
+def verify_one(s: dict, pairing=None) -> dict:
+    """Verify one manifest symbol. `pairing` (build_pairing) is used only by
+    operand resolution, to compare resolved port targets under their paired
+    binary names."""
     name = s["mangled"]
     # Optional symbol alias: the port's real body for this binary symbol lives
     # under a different mangled name (see manifest.toml header, `port_mangled`).
@@ -525,7 +542,7 @@ def verify_one(s: dict) -> dict:
             import operand_resolve
             index = operand_resolve.get_binary_index()
             bin_annot = operand_resolve.BinaryAnnotator(bin_text, index)
-            port_annot = operand_resolve.PortAnnotator(port_text)
+            port_annot = operand_resolve.PortAnnotator(port_text, pairing)
         except Exception as e:
             print(f"  WARN: operand resolution disabled for {name}: {e}",
                   file=sys.stderr)
@@ -534,7 +551,7 @@ def verify_one(s: dict) -> dict:
     bin_lines = normalize(bin_text, bin_annot)
     port_lines = normalize(port_text, port_annot)
 
-    verdict, reason, score, max_score, diff = classify_lcs(port_lines, bin_lines)
+    verdict, reason, score, max_score, diff, sim = classify_lcs(port_lines, bin_lines)
 
     # INVERTED-PAIRING guard (task #133). A port side dramatically smaller than
     # the binary side can mean the binary's mangled name landed on a port
@@ -555,7 +572,11 @@ def verify_one(s: dict) -> dict:
     asm_hash = hashlib.sha256(
         ("\n".join(bin_lines) + "\x00" + "\n".join(port_lines)).encode("utf-8")
     ).hexdigest()[:16]
+    # raw_verdict = the machine verdict before triage.json is applied. Consumers
+    # that must know what the DIFF says (stale-marker-lint.py Check D) read
+    # this, not the post-triage `verdict`.
     return {**s, "addr": addr, "raw_addr": raw_addr, "verdict": verdict, "reason": reason,
+            "raw_verdict": verdict, "similarity": round(sim, 1),
             "diff": diff, "score": score, "max_score": max_score, "asm_hash": asm_hash,
             "pairing_suspect": pairing_suspect,
             "port_norm": port_lines, "bin_norm": bin_lines}
@@ -575,6 +596,11 @@ def load_triage() -> dict:
 def apply_triage(results: list[dict], triage: dict) -> list[dict]:
     """Replace SUSPICIOUS/DIVERGE verdicts with the agent's sticky decision
     when the normalized asm still hashes to the triaged value.
+
+    An entry with NO asm_hash never suppresses a row: the row keeps its machine
+    verdict and is flagged `triage_unhashed` (counted as untriaged in the
+    summary). Such entries are kept in triage.json as history, but a verdict
+    that cannot go stale cannot be trusted to still describe the current diff.
     """
     for r in results:
         name = r.get("mangled")
@@ -590,19 +616,42 @@ def apply_triage(results: list[dict], triage: dict) -> list[dict]:
         if susp and susp.get("shape") == forwarder_rule.FORWARDER:
             r["triage_suppressed_by_pairing"] = True
             continue
-        # Invalidate if the normalized-asm hash has drifted from the triage
-        # record. Entries written before asm_hash existed (only score/max_score)
-        # are treated as stale -- re-triage against the current baseline.
+        # No asm_hash (written before hashes existed, or hand-added): untriaged.
         entry_hash = entry.get("asm_hash")
-        if entry_hash is None or r.get("asm_hash") != entry_hash:
+        if not entry_hash:
+            r["triage_unhashed"] = True
+            continue
+        # Invalidate if the normalized-asm hash has drifted from the triage
+        # record -- re-triage against the current diff.
+        if r.get("asm_hash") != entry_hash:
             r["triage_stale"] = True
             continue
         # Sticky verdict from triage -- prefix verdict with "(t)" so it's clear.
         new_verdict = entry.get("verdict")
         if new_verdict in ("ACCEPT-cosmetic", "ACCEPT-deferred", "ACCEPT-defunct", "FIX-NEEDED"):
+            r["raw_reason"] = r.get("reason")
             r["verdict"] = new_verdict
             r["reason"] = "triaged: " + entry.get("reason", entry.get("verdict"))
     return results
+
+
+VERDICT_ORDER = ("MATCH", "COSMETIC", "ACCEPT-cosmetic", "ACCEPT-deferred",
+                 "ACCEPT-defunct", "SUSPICIOUS", "FIX-NEEDED", "DIVERGE",
+                 forwarder_rule.VERDICT, "UNPAIRED")
+
+
+def triage_counts(results: list[dict]) -> list:
+    """(label, count) pairs for rows that need triage (not MATCH/COSMETIC) and
+    whose triage.json entry was NOT applied."""
+    out = []
+    need = [r for r in results if r.get("verdict") not in ("MATCH", "COSMETIC")]
+    n = sum(1 for r in need if r.get("triage_unhashed"))
+    if n:
+        out.append(("untriaged (triage entry has no asm_hash)", n))
+    n = sum(1 for r in need if r.get("triage_stale"))
+    if n:
+        out.append(("untriaged (triage entry stale: asm_hash changed)", n))
+    return out
 
 
 def write_report(results: list[dict]) -> pathlib.Path:
@@ -613,11 +662,14 @@ def write_report(results: list[dict]) -> pathlib.Path:
     for r in results:
         counts[r["verdict"]] = counts.get(r["verdict"], 0) + 1
     lines.append("## Summary")
-    for v in ("MATCH", "COSMETIC", "ACCEPT-cosmetic", "ACCEPT-deferred",
-              "ACCEPT-defunct", "SUSPICIOUS", "FIX-NEEDED", "DIVERGE",
-              forwarder_rule.VERDICT, "UNPAIRED"):
+    lines.append("")
+    lines.append(f"Operand resolution: {'ON' if _resolve_enabled() else 'OFF (--no-resolve-operands; comparison only)'}")
+    lines.append("")
+    for v in VERDICT_ORDER:
         if v in counts:
             lines.append(f"- {v}: {counts[v]}")
+    for label, n in triage_counts(results):
+        lines.append(f"- {label}: {n}")
     lines.append("")
     lines.append("## Per-symbol verdicts")
     lines.append("")
@@ -639,6 +691,9 @@ def write_report(results: list[dict]) -> pathlib.Path:
             if stale:
                 lines.append("")
                 lines.append("WARNING: triage entry stale (normalized asm changed since last triage)")
+            if r.get("triage_unhashed"):
+                lines.append("")
+                lines.append("WARNING: triage entry has no asm_hash -- ignored, row is untriaged")
             lines.append("")
             lines.append("Notes: " + r.get("notes", ""))
             if r.get("score") is not None:
@@ -659,13 +714,17 @@ def write_report(results: list[dict]) -> pathlib.Path:
             "addr":    r.get("addr"),       # Ghidra convention (raw + 0x10000) -- matches src markers + Ghidra.
             "raw_addr": r.get("raw_addr"),  # raw nm/LIEF convention (objdump/ELF-native).
             "verdict": r.get("verdict"),
+            "raw_verdict": r.get("raw_verdict"),  # machine verdict before triage.json
             "reason":  r.get("reason"),
+            "raw_reason": r.get("raw_reason"),  # machine reason, set only when triage replaced it
             "port_mangled": r.get("port_mangled"),  # set only for aliased symbols
+            "similarity": r.get("similarity"),  # LCS %, information only
             "score":   r.get("score"),
             "max_score": r.get("max_score"),
             "asm_hash": r.get("asm_hash"),
             "diff":    r.get("diff", []),
             "triage_stale": r.get("triage_stale", False),
+            "triage_unhashed": r.get("triage_unhashed", False),
             "pairing_suspect": r.get("pairing_suspect"),  # task #133 inverted-pairing guard
         })
     json_out.write_text(json.dumps({
@@ -721,18 +780,25 @@ def main():
         "--report-only", action="store_true",
         help="Always exit 0; report unconditionally. Useful in CI fail-soft mode.",
     )
-    ap.add_argument(
-        "--resolve-operands", action="store_true",
+    res = ap.add_mutually_exclusive_group()
+    res.add_argument(
+        "--resolve-operands", dest="resolve_operands", action="store_true",
+        default=None,
         help="Recover CALL-target and literal-pool DATA-symbol identity instead "
-             "of masking them to CALL / <SYM>. Relocated slots and writable "
-             ".data/.bss compare by NAME; non-relocated read-only bytes compare "
-             "by VALUE. Unresolvable operands keep the historical masking. "
-             "OFF by default: it changes every asm_hash, invalidating sticky "
-             "triage verdicts, so it must be adopted deliberately.",
+             "of masking them to CALL / <SYM> (the DEFAULT; the flag is kept "
+             "for compatibility). Relocated slots and writable .data/.bss "
+             "compare by NAME; non-relocated read-only bytes compare by VALUE. "
+             "Unresolvable operands keep the historical masking.",
+    )
+    res.add_argument(
+        "--no-resolve-operands", dest="resolve_operands", action="store_false",
+        help="Use the historical masking (CALL / <SYM>). FOR COMPARISON ONLY "
+             "(resolve-eval.py): its asm_hash values do not match triage.json "
+             "and it hides wrong-callee / wrong-global bugs.",
     )
     args = ap.parse_args()
-    if args.resolve_operands:
-        os.environ["ASM_VERIFY_RESOLVE_OPERANDS"] = "1"
+    if args.resolve_operands is not None:
+        os.environ["ASM_VERIFY_RESOLVE_OPERANDS"] = "1" if args.resolve_operands else "0"
     if _resolve_enabled():
         # Build the binary index ONCE in the parent so the workers inherit it
         # from the JSON cache instead of each re-running objdump/nm.
@@ -743,7 +809,9 @@ def main():
                   f"{len(idx.relocs)} relocs, {len(idx.plt)} PLT entries, "
                   f"GOT @0x{idx.got_base:08x}")
         except Exception as e:
-            sys.exit(f"--resolve-operands: cannot build binary index: {e}")
+            sys.exit(f"operand resolution: cannot build binary index: {e} "
+                     f"(--no-resolve-operands to run the comparison-only "
+                     f"masked mode)")
 
     if args.manifest:
         manifests = [pathlib.Path(args.manifest)]
@@ -756,6 +824,10 @@ def main():
     syms = load_symbols(manifests)
     if not syms:
         sys.exit("No [[symbol]] entries in any manifest.")
+    pairing = build_pairing(syms) if _resolve_enabled() else {}
+    if pairing:
+        print(f"  operand resolution: {len(pairing)} aliased port<->binary pairs "
+              f"used to compare resolved targets")
 
     # A hand-written entry pairs with its generated counterpart per key; if
     # the generated manifest has no row for it (symbol dropped from the binary
@@ -780,11 +852,12 @@ def main():
     # Parallel batch verify.
     jobs = args.jobs or os.cpu_count() or 1
     if jobs == 1:
-        results = [verify_one(s) for s in syms]
+        results = [verify_one(s, pairing) for s in syms]
     else:
         from concurrent.futures import ProcessPoolExecutor
         with ProcessPoolExecutor(max_workers=jobs) as ex:
-            results = list(ex.map(verify_one, syms))
+            results = list(ex.map(functools.partial(verify_one, pairing=pairing),
+                                  syms))
 
     # Apply sticky triage decisions before rendering the report.
     results = apply_triage(results, triage)
@@ -798,11 +871,13 @@ def main():
     counts: dict[str, int] = {}
     for r in results:
         counts[r["verdict"]] = counts.get(r["verdict"], 0) + 1
-    for v in ("MATCH", "COSMETIC", "ACCEPT-cosmetic", "ACCEPT-deferred",
-              "ACCEPT-defunct", "SUSPICIOUS", "FIX-NEEDED", "DIVERGE",
-              forwarder_rule.VERDICT, "UNPAIRED"):
+    for v in VERDICT_ORDER:
         if v in counts:
             print(f"  {v:16} {counts[v]}")
+    for label, n in triage_counts(results):
+        print(f"  {label}: {n}")
+    if not _resolve_enabled():
+        print("  NOTE: --no-resolve-operands -- comparison-only run; do not triage it")
     # FIX-NEEDED is "user said this is genuinely broken"; treat as failure.
     # DIVERGE / UNPAIRED / SUSPICIOUS escalate by default; ACCEPT-* downgrade.
     bad = [r for r in results

@@ -219,19 +219,25 @@ Additional audit checks (informational; do not gate --check by default):
       A stamp is only corroborated when the cited symbol is PAIRED in the
       sweep AND the sweep's verdict is not a contradiction. Outcomes:
 
-        CONFIRMED           -- paired, verdict in [sweep_audit].confirming_verdicts.
-        CONTRADICTED        -- ERROR. Paired, but the sweep says DIVERGE /
-                               FIX-NEEDED / UNPAIRED / SUSPICIOUS-FORWARDER.
-                               This is shape (a), the fabricated-stamp case:
-                               a stamp on a symbol the sweep says diverges.
+        CONFIRMED           -- paired, machine verdict (raw_verdict, before
+                               triage.json) in [sweep_audit].confirming_verdicts
+                               (MATCH / COSMETIC) and the post-triage verdict
+                               not in contradicting_verdicts (FIX-NEEDED).
+        CONTRADICTED        -- ERROR. Paired, but not CONFIRMED: SUSPICIOUS /
+                               DIVERGE / UNPAIRED / SUSPICIOUS-FORWARDER, a
+                               triage ACCEPT-* (a human judgement on a non-clean
+                               diff, not a confirmation), FIX-NEEDED, or any
+                               verdict the config does not know. This is shape
+                               (a), the fabricated-stamp case.
         NAME-NOT-IN-BINARY  -- ERROR. The cited symbol resolves to ZERO binary
                                addresses; the tool cannot even pair it. This is
                                shape (b) -- e.g. FruitFactBigClassicFactPage::Init,
                                a port-only method with no binary counterpart,
                                whose marker cited the CTOR's address.
-        WEAK                -- paired but the verdict neither confirms nor
-                               refutes (SUSPICIOUS / ACCEPT-deferred). Warned,
-                               not failed.
+        WEAK                -- paired, verdict in [sweep_audit].weak_verdicts.
+                               Warned, not failed. EMPTY by default: an
+                               ASM-verified stamp is only valid on a
+                               MATCH/COSMETIC symbol.
         CANNOT-VERIFY       -- the symbol is legitimately outside the sweep:
                                a platform file (*SDL.cpp / *Posix.cpp /
                                *Win32.cpp / src/platform/), a TU absent from
@@ -2315,18 +2321,23 @@ def check_sweep_contradictions(markers: list,
                     out['name_not_in_binary'].append(rec)
                     continue
 
+        # Confirmation is judged on the MACHINE verdict (raw_verdict: what the
+        # diff says, before triage.json). A triage ACCEPT-* is a human judgement
+        # about a non-clean diff and never confirms an ASM-verified stamp. The
+        # post-triage verdict can still REFUTE (FIX-NEEDED on a clean diff).
+        # Reports older than raw_verdict fall back to `verdict`.
         v = row.get('verdict')
-        if v in contradicting:
-            rec['reason'] = 'sweep verdict %s contradicts the ASM-verified stamp' % v
-            out['contradicted'].append(rec)
-        elif v in confirming:
+        raw = row.get('raw_verdict') or v
+        rec['sweep_raw_verdict'] = raw
+        if raw in confirming and v not in contradicting:
             out['confirmed'].append(rec)
         elif v in weak:
             rec['reason'] = 'sweep verdict %s neither confirms nor refutes' % v
             out['weak'].append(rec)
         else:
-            rec['reason'] = 'sweep verdict %r is not in any configured set' % v
-            out['weak'].append(rec)
+            rec['reason'] = ('sweep verdict %s (machine: %s) is not MATCH/COSMETIC '
+                             '-- the ASM-verified stamp is unconfirmed' % (v, raw))
+            out['contradicted'].append(rec)
 
     for key in ('contradicted', 'name_not_in_binary', 'weak', 'cannot_verify'):
         out[key].sort(key=lambda r: (r['file'], r['line']))
@@ -2618,7 +2629,8 @@ def main():
             for r in sweep['contradicted']:
                 print(f"  {r['file']}:{r['line']}  {r['cited_sym'] or '(none)'} "
                       f"@ {r['addr_str']}")
-                print(f"    sweep: {r['sweep_verdict']}  "
+                print(f"    sweep: {r['sweep_verdict']} (machine: "
+                      f"{r.get('sweep_raw_verdict')})  "
                       f"{_ascii_safe(str(r.get('sweep_reason')))[:70]}  "
                       f"score={r.get('score')}/{r.get('max_score')}")
                 if r.get('pairing_suspect'):

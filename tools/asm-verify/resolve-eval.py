@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-"""resolve-eval: measure what --resolve-operands adds, and what it costs.
+"""resolve-eval: measure what operand resolution adds, and what it costs.
 
 Compares two asm-verify report.json snapshots of the SAME tree -- one produced
-with the flag off, one with it on -- and classifies every divergence line the
-flag introduced. Both runs must be made with the same triage setting (use
+with resolution off (`run.sh --no-resolve-operands` -> report.unresolved.json),
+one with it on (the default -> report.json) -- and classifies every divergence
+line resolution introduced. Verdicts are compared on `raw_verdict` (the machine
+verdict before triage.json) when the report carries it; older reports without
+that field must both be made with the same triage setting (use
 ASM_VERIFY_TRIAGE_PATH=/nonexistent to compare RAW verdicts).
 
 A line the flag introduced is one whose text, with the annotation stripped, is
@@ -24,7 +27,8 @@ Everything else in the diff was already diverging with the flag off.
 Machine-readable output: tmp/asm-verify/resolve-eval/eval.json (source of truth).
 Stdout: a short ranked summary.
 
-    python3 tools/asm-verify/resolve-eval.py <off.json> <on.json>
+    python3 tools/asm-verify/resolve-eval.py tmp/asm-verify/report.unresolved.json \
+                                             tmp/asm-verify/report.json
 """
 import argparse
 import collections
@@ -113,12 +117,14 @@ def main():
         findings = classify_symbol(n)
         kinds = collections.Counter(f["kind"] for f in findings)
         totals.update(kinds)
-        if o["verdict"] != n["verdict"]:
-            verdict_shift[(o["verdict"], n["verdict"])] += 1
+        v_off = o.get("raw_verdict") or o["verdict"]
+        v_on = n.get("raw_verdict") or n["verdict"]
+        if v_off != v_on:
+            verdict_shift[(v_off, v_on)] += 1
         if findings:
             rows.append({
                 "mangled": name, "addr": n.get("addr"),
-                "verdict_off": o["verdict"], "verdict_on": n["verdict"],
+                "verdict_off": v_off, "verdict_on": v_on,
                 "sim_off": sim_off, "sim_on": sim_on,
                 "max_score": n.get("max_score"),
                 "counts": dict(kinds), "findings": findings,

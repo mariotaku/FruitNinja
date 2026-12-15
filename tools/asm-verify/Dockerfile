@@ -23,9 +23,8 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/*
 
 # Toolchain comes from the base image at /opt/codesourcery (already on PATH).
-# Note: asm-verify.py runs its homegrown mnemonic-level LCS scorer; asm-differ is
-# intentionally NOT installed here (USE_ASM_DIFFER stays false). See the TODO in
-# tools/asm-verify/asm-verify.py for why operand-level diffing is blocked.
+# asm-verify.py runs its own operand-level normalizer + verdict rule
+# (verdict_rule.py); no external asm differ is installed.
 
 # Sanity-check at build time so a broken image fails fast.
 RUN arm-samsung-nucleuseabi-g++ --version | head -1
