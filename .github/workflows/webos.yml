@@ -9,7 +9,20 @@ on:
     # Branch pushes only. Without this, a v* tag push whose diff touches these
     # paths would fire this workflow again on top of the release run below.
     branches:
-      - '**'
+      - main
+    paths:
+      - 'src/**'
+      - 'deploy/webos/**'
+      - 'tools/webos/**'
+      - 'tools/assets/**'
+      - 'CMakeLists.txt'
+      - '.github/workflows/webos.yml'
+      # The job uses the local fetch-game-assets composite action, so changes
+      # to it must retrigger this build -- otherwise action fixes ship untested.
+      - '.github/actions/**'
+  # Every PR, including from forks, gets the same build/test as a push to
+  # main (first-time contributors' runs still need maintainer approval).
+  pull_request:
     paths:
       - 'src/**'
       - 'deploy/webos/**'

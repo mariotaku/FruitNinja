@@ -6,7 +6,20 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - '**'
+      - main
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - 'tools/assets/**'
+      - 'CMakeLists.txt'
+      - 'CMakePresets.json'
+      - '.github/workflows/macos.yml'
+      # The job uses the local fetch-game-assets composite action, so changes
+      # to it must retrigger this build -- otherwise action fixes ship untested.
+      - '.github/actions/**'
+  # Every PR, including from forks, gets the same build/test as a push to
+  # main (first-time contributors' runs still need maintainer approval).
+  pull_request:
     paths:
       - 'src/**'
       - 'tests/**'

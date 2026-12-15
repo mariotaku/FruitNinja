@@ -9,7 +9,21 @@ on:
     # Branch pushes only. Without this, a v* tag push whose diff touches these
     # paths would fire this workflow again on top of the release run below.
     branches:
-      - '**'
+      - main
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - 'tools/assets/**'
+      - 'CMakeLists.txt'
+      - 'deploy/linux/**'
+      - 'deploy/flatpak/**'
+      - '.github/workflows/linux.yml'
+      # Both jobs use the local fetch-game-assets composite action, so changes
+      # to it must retrigger this build -- otherwise action fixes ship untested.
+      - '.github/actions/**'
+  # Every PR, including from forks, gets the same build/test as a push to
+  # main (first-time contributors' runs still need maintainer approval).
+  pull_request:
     paths:
       - 'src/**'
       - 'tests/**'
