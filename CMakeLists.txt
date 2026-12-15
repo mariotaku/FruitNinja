@@ -379,6 +379,17 @@ if (MSVC)
     add_compile_definitions(_CRT_SECURE_NO_WARNINGS _CRT_NONSTDC_NO_WARNINGS)
 endif()
 
+# --- GCC / Clang: silence -Winvalid-offsetof ---
+# ~100 headers pin struct layouts to the v1.6.1 binary with
+# static_assert(offsetof(T, field) == 0x..). Most of those types are
+# polymorphic (vtable at +0), so offsetof is only "conditionally supported";
+# GCC and Clang both compute it correctly but warn at every assert, in every TU
+# that includes the header (hundreds of warnings per build). The asserts are
+# deliberate, so the warning carries no signal here. (The asm-verify
+# cross-build compiles via tools/asm-verify/*.sh, not these flags.)
+add_compile_options(
+    "$<$<AND:$<COMPILE_LANGUAGE:CXX>,$<CXX_COMPILER_ID:GNU,Clang,AppleClang>>:-Wno-invalid-offsetof>")
+
 # --- Sanitizers (opt-in) ---
 #
 # AddressSanitizer + UBSan. Caught a real bug already (HUD::RemoveControl
