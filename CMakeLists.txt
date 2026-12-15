@@ -141,6 +141,17 @@ option(FN_SIMULATE_SLOW_IO "Inject artificial delay into file reads (simulate sl
 set(FN_SLOW_IO_KBPS "2048" CACHE STRING "Simulated read throughput in KB/s")
 set(FN_SLOW_IO_LATENCY_US "0" CACHE STRING "Fixed per-read latency in microseconds")
 
+# Host test suite (tests/). Packaging builds turn it off: the test executables
+# need SDL2_image and a GL context, neither of which a Flatpak SDK build has.
+option(FN_BUILD_TESTS "Build the host ctest suite (tests/)" ON)
+
+# Linux desktop package layout (deploy/linux/, deploy/flatpak/). When ON, the
+# game reads its assets from <prefix>/share/fruit-ninja/Data instead of the
+# build tree, and `cmake --install <dir> --component fruitninja` installs the
+# executable, Data/, .desktop file, AppStream metainfo and icons under the
+# install prefix. Validated after project() and the webOS auto-detect below.
+option(FN_LINUX_PACKAGE "Install layout for a Linux desktop package (FHS / Flatpak)" OFF)
+
 project(FruitNinja LANGUAGES CXX)
 
 # Propagate FRUIT_PLATFORM_WII as a compile definition so the #ifdef
@@ -164,6 +175,11 @@ if (NOT FRUIT_PLATFORM_WEBOS AND
 endif()
 if (FRUIT_PLATFORM_WEBOS)
     add_compile_definitions(FRUIT_PLATFORM_WEBOS=1)
+endif()
+
+if (FN_LINUX_PACKAGE AND (NOT UNIX OR APPLE OR EMSCRIPTEN OR FRUIT_PLATFORM_WII OR
+                          FRUIT_PLATFORM_WEBOS OR FN_ASM_VERIFY))
+    message(FATAL_ERROR "FN_LINUX_PACKAGE is only valid for a native (non-Apple) UNIX host build")
 endif()
 
 # HD texture fallback gate (see the FN_ENABLE_HD_ASSETS option above). Consumed
@@ -843,6 +859,13 @@ elseif (FRUIT_PLATFORM_WII)
     # GameInitialise.cpp. mainWii.cpp mkdir()s this at boot (it doesn't ship
     # with the staged asset deploy).
     set(FN_SAVE_DIR_PATH "sd:/apps/fruitninja/save")
+elseif (FN_LINUX_PACKAGE)
+    # Port specific: packaged Linux build. Staging still writes
+    # FN_STAGING_DATA_DIR; the install() rules below copy it to this absolute
+    # path, which is what the installed binary reads (/app/share/... under
+    # Flatpak). Saves go to SDL_GetPrefPath (SaveDirSDL.cpp), not here.
+    include(GNUInstallDirs)
+    set(FN_DATA_DIR_PATH "${CMAKE_INSTALL_FULL_DATADIR}/fruit-ninja/Data")
 else()
     # Host now reads from the staged dir (WebP-transcoded textures), not
     # FruitNinjaBada/Data directly -- see fn_asset_staging below.
@@ -1474,6 +1497,36 @@ else()
             DESTINATION . COMPONENT fruitninja)
     endif()
 
+    # --- Linux desktop package (FN_LINUX_PACKAGE) ---
+    # Port specific: FHS layout under CMAKE_INSTALL_PREFIX, used by
+    # deploy/flatpak/ (prefix /app) and any distro-style install. COMPONENT
+    # fruitninja for the same reason as the webOS rules above: install with
+    # `cmake --install <dir> --component fruitninja` so the FetchContent deps'
+    # uncomponented install() rules (libwebp's errors) never run.
+    # Data/ lands at FN_DATA_DIR_PATH, the path baked into config.h.
+    if (FN_LINUX_PACKAGE)
+        install(TARGETS fruit-ninja
+            RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+            COMPONENT fruitninja)
+        install(DIRECTORY ${FN_STAGING_DATA_DIR}/
+            DESTINATION ${CMAKE_INSTALL_DATADIR}/fruit-ninja/Data
+            COMPONENT fruitninja
+            PATTERN "*.bak" EXCLUDE)
+        install(FILES ${CMAKE_SOURCE_DIR}/deploy/linux/com.halfbrick.fruitninja.desktop
+            DESTINATION ${CMAKE_INSTALL_DATADIR}/applications
+            COMPONENT fruitninja)
+        install(FILES ${CMAKE_SOURCE_DIR}/deploy/linux/com.halfbrick.fruitninja.metainfo.xml
+            DESTINATION ${CMAKE_INSTALL_DATADIR}/metainfo
+            COMPONENT fruitninja)
+        # Same artwork as the web PWA icons; only the sizes hicolor defines.
+        foreach (_fn_icon_size 16 32 192 512)
+            install(FILES ${CMAKE_SOURCE_DIR}/src/platform/emscripten/icons/icon-${_fn_icon_size}.png
+                DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/${_fn_icon_size}x${_fn_icon_size}/apps
+                RENAME com.halfbrick.fruitninja.png
+                COMPONENT fruitninja)
+        endforeach()
+    endif()
+
     # Copy SDL2.dll next to fruit-ninja.exe on Windows so the launcher finds
     # it without having to add an external dir to PATH. Covers both fetch
     # paths (prebuilt MSVC zip = IMPORTED SHARED; source build = built
@@ -1547,7 +1600,7 @@ if (FN_DEBUG_TOUCH)
     message(STATUS "FN_DEBUG_TOUCH = ON")
 endif()
 
-if (NOT EMSCRIPTEN AND NOT FRUIT_PLATFORM_WII AND NOT FRUIT_PLATFORM_WEBOS)
+if (FN_BUILD_TESTS AND NOT EMSCRIPTEN AND NOT FRUIT_PLATFORM_WII AND NOT FRUIT_PLATFORM_WEBOS)
     # --- ctest ---
     # Wii/webOS: cross-compiled ARM/PPC binaries can't run on the host anyway,
     # and the test executables link SDL2_image/desktop GL (find_package(OpenGL

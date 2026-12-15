@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.halfbrick.fruitninja</id>
+  <name>Fruit Ninja</name>
+  <summary>Slice fruit, avoid the bombs</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <developer id="io.github.mariotaku">
+    <name>Fruit Ninja port contributors</name>
+  </developer>
+  <description>
+    <p>
+      An unofficial, reverse-engineered port of Fruit Ninja v1.6.1 for Samsung
+      Bada, rewritten in C++ on SDL2 and OpenGL. Classic, Zen and Arcade modes
+      play as in the original.
+    </p>
+    <p>
+      Not affiliated with Halfbrick Studios. The MIT license covers only the
+      port's code. The package contains the original game data, which belongs
+      to Halfbrick Studios and has to be supplied from your own copy of the
+      game when building.
+    </p>
+  </description>
+  <launchable type="desktop-id">com.halfbrick.fruitninja.desktop</launchable>
+  <url type="homepage">https://github.com/mariotaku/FruitNinja</url>
+  <url type="bugtracker">https://github.com/mariotaku/FruitNinja/issues</url>
+  <provides>
+    <binary>fruit-ninja</binary>
+  </provides>
+  <supports>
+    <control>pointing</control>
+    <control>touch</control>
+  </supports>
+  <categories>
+    <category>Game</category>
+    <category>ActionGame</category>
+  </categories>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="1.6.1" date="2026-12-15"/>
+  </releases>
+</component>

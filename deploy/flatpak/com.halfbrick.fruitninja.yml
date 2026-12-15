@@ -1,0 +1,108 @@
+# Flatpak manifest for the Fruit Ninja port. See deploy/flatpak/README.md.
+#
+# The runtime's SDL2 is sdl2-compat over SDL3 (freedesktop-sdk 25.08
+# elements/components/sdl2-compat.bst), so Wayland works without forcing
+# SDL_VIDEODRIVER; X11 stays as the fallback. FreeType and OpenGL (libglvnd)
+# also come from the runtime. The build runs offline, so every dependency CMake
+# would otherwise fetch is a pinned source below.
+id: com.halfbrick.fruitninja
+runtime: org.freedesktop.Platform
+runtime-version: '25.08'
+sdk: org.freedesktop.Sdk
+command: fruit-ninja
+
+finish-args:
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --share=ipc
+  - --device=dri
+  - --socket=pulseaudio
+  # Game controllers (SDL joystick/gamecontroller).
+  - --device=input
+
+modules:
+  # Build-time only: tools/assets/svg-to-webp.py and stage-assets.py need
+  # Pillow + resvg-py. Prebuilt wheels for the SDK's Python 3.13 (25.08 ships
+  # CPython v3.13.x, elements/include/python3.yml); bump them together with the
+  # runtime. Installed under /app for the build and removed by cleanup, so none
+  # of it ships.
+  - name: python3-asset-deps
+    buildsystem: simple
+    build-commands:
+      - pip3 install --no-index --find-links="file://${PWD}" --prefix="${FLATPAK_DEST}" pillow resvg-py
+    cleanup:
+      - '*'
+    sources:
+      - type: file
+        only-arches: [x86_64]
+        url: https://files.pythonhosted.org/packages/ef/fe/f5cdaa2d1c4086e757430f368c271a58ee29cfe7378e7ae7b9d964015c25/pillow-13.0.0-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
+        sha256: 5f56499c1a74d2b862beb0c33b8016f99d095858455df9d21583bbbc1c15b582
+      - type: file
+        only-arches: [aarch64]
+        url: https://files.pythonhosted.org/packages/fb/3c/cd0770e96d20bfd990db024bcbd43897ff3e88da1f4782cf90ea231b1d4f/pillow-13.0.0-cp313-cp313-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl
+        sha256: 19b66ca0a4d25cc0200b381ce824c7ea090db61427315e73cfb05dbf1b35c369
+      - type: file
+        only-arches: [x86_64]
+        url: https://files.pythonhosted.org/packages/9e/08/217f2289ceb16a4eafd9c9c6f69aa3221ef047a6abe4ff1ce5c8d6be87d8/resvg_py-0.5.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl
+        sha256: 84f2378ecc7a8e38b03429efaefc816daec1b1970114909a6f973393b297c91b
+      - type: file
+        only-arches: [aarch64]
+        url: https://files.pythonhosted.org/packages/52/92/1dfd0d7b5f8dbb16f9c889bba0d7477ab514d1f2a81a5f904662215103bc/resvg_py-0.5.0-cp310-abi3-manylinux_2_17_aarch64.manylinux2014_aarch64.whl
+        sha256: 1e66216f78c84a27d34ce75f4535d8e26565771be4f1848ddc71e8a7ce78973a
+
+  - name: fruit-ninja
+    # Plain commands rather than buildsystem cmake-ninja: the install has to be
+    # `--component fruitninja` (an unfiltered install also runs the FetchContent
+    # deps' own install() rules, and libwebp's fails -- only its decoder is
+    # built).
+    buildsystem: simple
+    build-options:
+      env:
+        # Where python3-asset-deps put Pillow + resvg-py.
+        PYTHONPATH: /app/lib/python3.13/site-packages
+    build-commands:
+      # FETCHCONTENT_SOURCE_DIR_<NAME>: names match the FetchContent_Declare
+      # calls in CMakeLists.txt, upper-cased. The sources are the git entries
+      # below. SDL2 and FreeType come from the runtime, so their fallbacks are
+      # never reached.
+      - >-
+        cmake -G Ninja -S . -B _build
+        -DCMAKE_INSTALL_PREFIX="${FLATPAK_DEST}"
+        -DCMAKE_BUILD_TYPE=Release
+        -DFN_LINUX_PACKAGE=ON
+        -DFN_BUILD_TESTS=OFF
+        -DPython3_EXECUTABLE=/usr/bin/python3
+        -DFETCHCONTENT_FULLY_DISCONNECTED=ON
+        -DFETCHCONTENT_SOURCE_DIR_LIBWEBP="${PWD}/_deps-src/libwebp"
+        -DFETCHCONTENT_SOURCE_DIR_TINYXML2="${PWD}/_deps-src/tinyxml2"
+      - cmake --build _build -j "${FLATPAK_BUILDER_N_JOBS}"
+      - cmake --install _build --component fruitninja
+    sources:
+      # The repository checkout, which must already hold FruitNinjaBada/Data
+      # (the original game data; not in git). Build outputs and VCS metadata
+      # are skipped so they are not copied into the build.
+      - type: dir
+        path: ../..
+        skip:
+          - .git
+          - .flatpak-builder
+          - .claude
+          - build
+          - tmp
+          - dist
+          - pages
+          - flatpak_app
+          - repo
+          - node_modules
+          - bada_SDK
+          - bada-binary
+      - type: git
+        url: https://github.com/webmproject/libwebp.git
+        tag: v1.4.0
+        commit: 845d5476a866141ba35ac133f856fa62f0b7445f
+        dest: _deps-src/libwebp
+      - type: git
+        url: https://github.com/leethomason/tinyxml2.git
+        tag: 10.0.0
+        commit: 321ea883b7190d4e85cae5512a12e5eaa8f8731f
+        dest: _deps-src/tinyxml2

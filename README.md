@@ -44,13 +44,14 @@ Everything is CMake.
 |---|---|---|---|
 | Desktop (Windows/Linux) | SDL2 + GL, ES2 shader path | executable | `cmake --preset host` |
 | Desktop (macOS) | SDL2 + GL, ES2 shader path | executable | `cmake --preset host-mac` |
+| Linux Flatpak | SDL2 + GL, ES2 shader path | `.flatpak` | `flatpak-builder`, see `deploy/flatpak/` |
 | Web | Emscripten + WebGL | static site | `tools/web/build.sh` |
 | LG webOS TV | SDL2 + GLES2 | `.ipk` | `tools/webos/build.sh` |
 | Nintendo Wii | devkitPPC + libogc, native GX | homebrew `.zip` | `tools/wii/build.sh` |
 
 Each target has its own README with the setup details. CI builds the webOS
-`.ipk` and the Wii zip on every push, and attaches both to a GitHub release when
-one is published.
+`.ipk`, the Wii zip and the x86_64/aarch64 Flatpak bundles on every push, and
+attaches them to a GitHub release when one is published.
 
 Wii is playable but still rough; see `src/platform/wii/README.md`.
 
@@ -68,6 +69,23 @@ cmake --build --preset host-mac -j$(sysctl -n hw.ncpu)
 `sdl2_image` is only needed by the test executables. The game reads its staged
 assets from `build/mac/staging/Data`, so `FruitNinjaBada/Data` must be present
 before building.
+
+### Linux
+
+Debian/Ubuntu packages, then a plain CMake build:
+
+```
+sudo apt install cmake ninja-build g++ libsdl2-dev libsdl2-image-dev \
+    libfreetype-dev libtinyxml2-dev libgl-dev python3-venv
+python3 -m venv build/venv && build/venv/bin/pip install Pillow resvg-py
+cmake -G Ninja -B build/linux -DPython3_EXECUTABLE=$PWD/build/venv/bin/python
+cmake --build build/linux -j$(nproc)
+./build/linux/fruit-ninja
+```
+
+As on macOS, `FruitNinjaBada/Data` must be present and `libsdl2-image-dev` is
+test-only. For an installable layout (`-DFN_LINUX_PACKAGE=ON`) see
+`deploy/linux/README.md`; for the Flatpak, `deploy/flatpak/README.md`.
 
 ## How to develop
 
