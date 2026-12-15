@@ -23,7 +23,7 @@ Produce a binary-vs-port symbol coverage report by cross-compiling every `src/**
 
 ```bash
 mkdir -p tmp/symbol-diff
-docker run --rm -v "$(cygpath -m "$(pwd)"):/work" fnverify-bada -c '
+docker run --rm -v "$(cygpath -m "$(pwd)"):/work" fnverify-bada bash -c '
 arm-samsung-nucleuseabi-nm /work/FruitNinjaBada/Bin/FruitNinja.exe \
   | awk "\$2 ~ /^[Tt]\$/ {print \$3}" \
   | sort -u > /work/tmp/symbol-diff/binary_symbols_mangled.txt
@@ -41,7 +41,7 @@ Expected: ~5000-5500 mangled / ~4500-5000 demangled (Samsung Sourcery 4.4-157 re
 This is the load-bearing step. It stages source onto an ext4 path inside the container (drvfs's i386 inode-overflow blocks the toolchain from stating /work directly), applies known C++11→C++03 sed transforms, compiles with the same flags as the asm-verifier (`-fshort-enums -fshort-wchar` for ABI parity), and harvests text symbols.
 
 ```bash
-docker run --rm -v "$(cygpath -m "$(pwd)"):/work" fnverify-bada -c '
+docker run --rm -v "$(cygpath -m "$(pwd)"):/work" fnverify-bada bash -c '
 mkdir -p /tmp/portsrc/src /tmp/portsrc/cross-headers /tmp/portsrc/tinyxml2
 rsync -aq /work/src/ /tmp/portsrc/src/
 rsync -aq /work/tools/asm-verify/cross-headers/ /tmp/portsrc/cross-headers/

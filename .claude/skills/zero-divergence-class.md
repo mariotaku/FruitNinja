@@ -69,7 +69,8 @@ every field. Resolve any port-side ambiguities.
 Output format: tmp/symdiff/<classname>-spec.md with:
   - Field layout table with definitive offsets
   - Per-function: binary pseudocode + port-side spec (with
-    `// ASM-verified: <ISO-date> v1.6.1 <Symbol> @ 0xADDR (re-analyst)` markers)
+    `// ASM-spec v1.6.1 <Symbol> @ 0xADDR: <behaviour>` markers -- NEVER
+    `ASM-verified`; an RE spec is not an ASM diff)
     + notes
 
 Use GhidraMCP decompile_function and disassemble_function heavily. Cite
@@ -109,8 +110,9 @@ intermediate state. The implementer decides splits based on data flow.
 
 For EACH change:
   - Match spec's pseudo-C exactly — no liberties.
-  - Add `// ASM-verified: <ISO-date> v1.6.1 <Symbol> @ 0xADDR (re-analyst)`
-    markers per function.
+  - Add `// ASM-spec v1.6.1 <Symbol> @ 0xADDR: <behaviour>` markers per
+    function. Do NOT write `ASM-verified` -- that marker is added only in
+    Step 3, after the sweep confirms the symbol MATCH/COSMETIC.
   - Build must stay clean (`cmake --build build/host -j$(nproc) --target
     fruit-ninja`).
   - Where spec has unresolved item, leave precise `// TODO: v1.6.1 0x<addr> (<Symbol>) -- <gap>` marker rather than guessing.
@@ -128,12 +130,18 @@ Report under 500 words. List each commit's SHA + one-line summary
 
 ```bash
 cmake --build build/host -j$(nproc) --target fruit-ninja  # must be clean
-grep -rn "// ASM-verified.*re-analyst" src/<path>/<ClassName>.{cpp,h}
+grep -rn "// ASM-spec v1.6.1" src/<path>/<ClassName>.{cpp,h}
 grep -rn "TODO: v1.6.1" src/<path>/<ClassName>.{cpp,h}   # only intentional deferrals
+bash tools/asm-verify/run.sh --class <ClassName>          # -> tmp/asm-verify/report.scoped.json
 ```
 
-Then ideally re-run asm-verify to confirm the previously-DIVERGE rows
-flip to MATCH or are at least classified ACCEPT-cosmetic by the triager.
+Marker promotion: for each symbol whose `raw_verdict` in the scoped report is
+`MATCH` or `COSMETIC`, replace its `ASM-spec` marker with
+`// ASM-verified: <ISO-time UTC> v1.6.1 <Symbol> @ 0xADDR (asm-verify)`.
+Every other symbol keeps `ASM-spec` -- an `ACCEPT-cosmetic` / `ACCEPT-deferred`
+triage verdict is a human judgement, not a confirmation, and
+`stale-marker-lint.py` Check D reports an `ASM-verified` marker on a
+non-MATCH/COSMETIC symbol as an ERROR.
 
 ## Common pitfalls
 
@@ -162,6 +170,7 @@ flip to MATCH or are at least classified ACCEPT-cosmetic by the triager.
 
 - `tmp/symdiff/<classname>-spec.md` — the Phase 1 spec (kept; not
   committed; gitignored under `tmp/`).
-- N git commits applying the spec, each with ASM-verified markers.
+- N git commits applying the spec, each with `ASM-spec` markers; `ASM-verified`
+  only on symbols the sweep confirmed MATCH/COSMETIC (Step 3).
 - Updated `tools/asm-verify/triage.json` after re-running asm-verify
   (separate skill).
