@@ -1273,8 +1273,10 @@ set_tests_properties(save_roundtrip PROPERTIES TIMEOUT 30)
 # (does NOT drive the real Fruit::CollisionResponse -- too heavy for this
 # leaf test, see the CASE 4 gap comment). Pure in-process: constructs a Game
 # + FileSystem_Direct only (mirrors GameInitialise.cpp Step 3) so
-# BonusManager::Init() loads the real bonusAwards.xml; no SDL/GL/audio.
-fn_add_game_test(test_bonus_manager test_bonus_manager.cpp NO_GL_CONTEXT)
+# BonusManager::Init() loads the real bonusAwards.xml. Init() also uploads
+# textures, so the test creates a bare current GL context first
+# (test_gl_context.h) -- hence a GL-context test (gl label), no audio.
+fn_add_game_test(test_bonus_manager test_bonus_manager.cpp)
 add_test(NAME bonus_manager COMMAND test_bonus_manager)
 set_tests_properties(bonus_manager PROPERTIES TIMEOUT 30)
 
@@ -1283,8 +1285,10 @@ set_tests_properties(bonus_manager PROPERTIES TIMEOUT 30)
 # timed cost-0 powers (freeze/frenzy/score x2 -- single="true" but no
 # <purchase_info>) while leaving genuinely purchased (cost>0) powers alone.
 # Pure in-process: Game + FileSystem_Direct only, loads the real
-# xml/poweruplist.xml; no SDL/GL/audio.
-fn_add_game_test(test_powerup test_powerup.cpp NO_GL_CONTEXT)
+# xml/poweruplist.xml. Load() also uploads textures, so the test creates a
+# bare current GL context first (test_gl_context.h) -- hence a GL-context test
+# (gl label), no audio.
+fn_add_game_test(test_powerup test_powerup.cpp)
 add_test(NAME powerup COMMAND test_powerup)
 set_tests_properties(powerup PROPERTIES TIMEOUT 30)
 

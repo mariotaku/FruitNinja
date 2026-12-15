@@ -21,7 +21,10 @@
 // heavy for this leaf-level test); see CASE 4 comment for the mirrored
 // invariant check instead.
 //
-// Minimal stubbing: no SDL_Init, no GL context, no audio. A bare Game is
+// Minimal stubbing: no TestHarness / game.init, no audio. A bare current GL
+// context is created first (tests/test_gl_context.h) because
+// BonusManager::Init() loads textures (glGenTextures needs a current context;
+// macOS OpenGL.framework crashes without one). A bare Game is
 // constructed (like test_save_roundtrip.cpp) and its data_dir + a
 // FileSystem_Direct are wired manually (mirrors GameInitialise.cpp Step 3)
 // so BonusManager::Init() can load the REAL xml/bonusAwards.xml through
@@ -47,6 +50,7 @@
 #include "engine/asset/FileManager.h"
 #include "engine/asset/FileSystem_Direct.h"
 #include "config.h"
+#include "test_gl_context.h"
 
 static int g_fail = 0;
 
@@ -60,12 +64,15 @@ static int g_fail = 0;
         __LINE__, #a, #b, _va, _vb); ++g_fail; } \
 } while (0)
 
-int main() {
+int main(int argc, char* argv[]) {
+    (void)argc; (void)argv;
     std::setvbuf(stdout, NULL, _IONBF, 0);
+
+    if (!FnTestCreateGlContext("test_bonus_manager")) return 1;
 
     // --- Minimal environment: Game + FileSystem_Direct so BonusManager::Init
     // can load the real xml/bonusAwards.xml via FileManager (mirrors
-    // GameInitialise.cpp Step 3; no SDL/GL/audio needed for that step). ---
+    // GameInitialise.cpp Step 3). ---
     Game* game = new Game();  // intentionally leaked (test_save_roundtrip.cpp pattern)
     game->data_dir = FN_DATA_DIR;
     {

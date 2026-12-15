@@ -19,7 +19,10 @@
 //
 // Minimal stubbing, mirrors test_bonus_manager.cpp: a bare Game +
 // FileSystem_Direct so PowerUpManager::Load() reads the real
-// xml/poweruplist.xml. No SDL/GL/audio. Deterministic.
+// xml/poweruplist.xml. PowerUpManager::Load() loads textures, so a bare
+// current GL context is created first (tests/test_gl_context.h; macOS
+// OpenGL.framework crashes on glGenTextures without one). No TestHarness /
+// game.init, no audio. Deterministic.
 //
 // Run:
 //   build/host/tests/test_powerup
@@ -44,6 +47,7 @@
 #include "engine/asset/FileSystem_Direct.h"
 #include "engine/util/StringHash.h"
 #include "config.h"
+#include "test_gl_context.h"
 
 static int g_fail = 0;
 
@@ -51,8 +55,11 @@ static int g_fail = 0;
     if (!(cond)) { std::printf("FAIL (line %d): %s\n", __LINE__, #cond); ++g_fail; } \
 } while (0)
 
-int main() {
+int main(int argc, char* argv[]) {
+    (void)argc; (void)argv;
     std::setvbuf(stdout, NULL, _IONBF, 0);
+
+    if (!FnTestCreateGlContext("test_powerup")) return 1;
 
     // --- Minimal environment: Game + FileSystem_Direct so PowerUpManager::Load
     // can read the real xml/poweruplist.xml via FileManager. ---
