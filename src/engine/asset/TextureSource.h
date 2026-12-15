@@ -93,7 +93,7 @@ struct NumberFormat {
 // TextureInfo::TextureType -- 1-byte texture type.
 // Binary v1.6.1 Mortar::TextureInfo::TextureType (1 byte).
 // ASM-spec v1.6.1 Read(DataStreamReader&, TextureType&) @0x0026bba4:
-//   ReadBasicType<unsigned long>(v); m_Value = (uint8_t)v.
+//   ReadBasicType<unsigned long>(v); m_Value = (uint8_t)v.  (port reads Mortar::StreamU32.)
 struct TextureType {
     uint8_t m_Value; // +0x00
 };

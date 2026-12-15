@@ -62,7 +62,7 @@ struct EffectPropertyDefinition_GLES1 {
 // brings VertexElementBase to the binary-matching 8 bytes.
 struct VertexElementBase {
     Immutable m_Name;   // +0x00 (4 bytes in port; 8-byte Immutable variant in binary)
-    uint32_t  m_Index;  // +0x04 -- read from stream via ReadBasicType<unsigned long>
+    uint32_t  m_Index;  // +0x04 -- read from stream via ReadBasicType<unsigned long> (port: StreamU32)
                         // TODO: v1.6.1 VertexElementBase @0x0025f4b4 -- confirm semantic
                         //   (attribute binding index? semantic index?); debug-only field.
 

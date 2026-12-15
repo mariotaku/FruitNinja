@@ -56,7 +56,13 @@ jobs:
         run: cmake --build --preset host-mac
 
       - name: Test
-        run: ctest --test-dir build/mac --output-on-failure
+        # GitHub's macOS runners have no Metal/GL acceleration, so every
+        # rendering test runs in software and takes minutes. Skip them: "gl"
+        # is stamped on every GL-context test by tests/CMakeLists.txt's
+        # add_test() override; a few entries later replace their LABELS with
+        # a category_rendering set, so exclude that too. Anchored: an
+        # unanchored "gl" would also match lang_english_us.
+        run: ctest --test-dir build/mac --output-on-failure -LE '^(gl|category_rendering)$'
 
       # Screenshots written by the GL tests -- the only way to see what a
       # failing render test drew on the runner.
