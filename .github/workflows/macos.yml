@@ -1,0 +1,60 @@
+name: Build macOS
+
+# Manual trigger, plus automatic on pushes that touch host-build-relevant paths
+# (same dispatch + path-filter shape as webos.yml / wii.yml).
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - '**'
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - 'tools/assets/**'
+      - 'CMakeLists.txt'
+      - 'CMakePresets.json'
+      - '.github/workflows/macos.yml'
+      # The job uses the local fetch-game-assets composite action, so changes
+      # to it must retrigger this build -- otherwise action fixes ship untested.
+      - '.github/actions/**'
+
+jobs:
+  build-macos:
+    name: Build + Test (macOS)
+    # Apple Silicon runner; the host-mac preset is what the README documents.
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout Source
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      # Same Homebrew set the README's macOS section lists. cmake ships on the
+      # runner image; Python 3 (asset staging, stdlib only) does too.
+      - name: Install Dependencies
+        run: brew install ninja sdl2-compat sdl2_image freetype tinyxml2
+
+      # The build stages FruitNinjaBada/Data into the build tree, and the
+      # tests load from there -- same fetch the Pages/webOS/Wii jobs use.
+      - name: Fetch game assets
+        uses: ./.github/actions/fetch-game-assets
+
+      - name: Configure
+        run: cmake --preset host-mac
+
+      - name: Build
+        run: cmake --build --preset host-mac
+
+      - name: Test
+        run: ctest --test-dir build/mac --output-on-failure
+
+      # Screenshots written by the GL tests -- the only way to see what a
+      # failing render test drew on the runner.
+      - name: Upload test screenshots
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-test-screenshots
+          path: build/mac/tests/**/screenshots/
+          if-no-files-found: ignore
