@@ -128,6 +128,9 @@ public:
     // screen must forward its own per-present tick here explicitly while the
     // panel is open (see SettingsScreen::UpdateRealtime).
     void UpdateRealtime(float dtSeconds) override;
+
+    // Port specific: mouse/remote wheel over the open list; notches > 0 = wheel up.
+    void ScrollByWheel(float notches);
 #endif
     // Composed convenience: DrawBar() then DrawPanel(). Callers that need
     // the bar to clip with scrolling content (see SettingsScreen.cpp) call

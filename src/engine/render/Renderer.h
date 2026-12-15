@@ -16,6 +16,13 @@
 // Port specific (stage 2): compile-time default for m_Merge2DPreTransform
 // (MVP pre-transform merging; see the stage-2 class comment). Define to 0 to
 // build with same-MVP-only merging by default.
+// Port specific: compile-time render statistics (draw calls, vertices, buffer
+// uploads, program/texture/blend/cull state changes). Default off = zero cost
+// (no counters, no code). Enable with -DFN_RENDER_STATS=1. See RenderStats.
+#ifndef FN_RENDER_STATS
+#define FN_RENDER_STATS 0
+#endif
+
 #ifndef FN_2D_PRETRANSFORM_DEFAULT
 #define FN_2D_PRETRANSFORM_DEFAULT 1
 #endif
@@ -201,6 +208,47 @@ struct Renderer {
     // MeshManager churn is buffer-binding only, which Flush2D re-asserts).
     void InvalidateStateCache();
 
+    // Port specific: a GL buffer name is about to be (or was) deleted -- forget
+    // any vertex-input shadow that may reference it so a recycled name can't
+    // alias stale bindings/pointers. No-op on Wii.
+    void NotifyBufferDeleted(uint32_t bufId);
+
+    // Port specific: GL_EXT_discard_framebuffer. DiscardExtAvailable() is the
+    // extension-string check done once at init(); the SDL layer then resolves
+    // glDiscardFramebufferEXT and hands it over via SetDiscardProc (void*
+    // keeps SDL out of this header). EndFrameDiscard() discards the default
+    // framebuffer's depth right before the buffer swap (after readbacks);
+    // no-op when unsupported / desktop GL / Wii.
+    bool DiscardExtAvailable() const;
+    bool HasDiscardProc() const;
+    void SetDiscardProc(void* proc);
+    void EndFrameDiscard();
+
+    // Port specific: per-frame render counters (FN_RENDER_STATS=1 builds).
+    // Counts GL work issued since the previous RollFrameStats(): drawCalls
+    // (2D flushes + 3D draws), vertices (submitted to glDraw*), uploadCalls /
+    // uploadBytes (glBufferData/SubData of the 2D batch), programSwitches
+    // (glUseProgram), textureBinds (glBindTexture), blendChanges / cullChanges
+    // (glEnable/glDisable of GL_BLEND / GL_CULL_FACE). With FN_RENDER_STATS=0
+    // every counter reads 0 and the instrumentation compiles away.
+    struct RenderStats {
+        uint32_t drawCalls2D, drawCalls3D;
+        uint32_t vertices;
+        uint32_t uploadCalls;
+        uint32_t uploadBytes;
+        uint32_t programSwitches;
+        uint32_t textureBinds;
+        uint32_t blendChanges;
+        uint32_t cullChanges;
+        uint32_t redundantGLSkipped;  // buffer/attrib/viewport GL calls elided by the shadow
+    };
+    // Snapshot the running counters into LastFrameStats() and reset them.
+    // Call once per frame, AFTER InvalidateStateCache() (which drains the
+    // pending batch) so the trailing flush is attributed to the frame that
+    // submitted it. DisplayManager::BeginFrame does this.
+    void RollFrameStats();
+    const RenderStats& LastFrameStats() const { return m_LastStats; }
+
     // Port specific (stage 2): draw the pending 2D batch now -- one ring
     // upload + one glDrawArrays(GL_TRIANGLES) -- and clear it. No-op when
     // nothing is pending (cheap to call defensively). MUST be called before
@@ -251,6 +299,9 @@ struct Renderer {
                     GLuint tex, const Matrix44& mvp);
 
 private:
+    RenderStats m_Stats;      // running counters (FN_RENDER_STATS only)
+    RenderStats m_LastStats;  // previous frame's snapshot
+
     // Shared GLES2 submit for the 2D paths. Stage 2: does NOT draw -- it
     // repacks `verts` (vertCount * stride bytes; pos 3xfloat @posOff, uv
     // 2xfloat @uvOff, colour 4x normalized ubyte @colOff) into the canonical
@@ -294,7 +345,11 @@ private:
     GLuint m_WhiteTex;       // == kWhiteTexSentinel, always (see above)
 #else
     ShaderProgram m_Quad2D;  // the Shaders.h Quad2D program
-    ShaderProgram m_Mesh3D;  // the Shaders.h Mesh3D program (3D mesh path)
+    // Port specific: the Mesh3D sources are identical to Quad2D, so this
+    // ALIASES m_Quad2D (set in init()) -- one linked program, no glUseProgram
+    // on 2D<->3D switches. Repoint at a real program if a lit path lands (the
+    // MVP shadow below is then per-program and must be split again).
+    ShaderProgram* m_Mesh3D;
     GLuint m_QuadVBO;        // persistent ring VBO for DrawShaded2D
     GLuint m_WhiteTex;       // 1x1 opaque white — lets DrawColorQuad reuse the textured shader
 
@@ -313,27 +368,46 @@ private:
         bool     cullOn;
         bool     cullValid;
         bool     ringReady;     // ring bound as GL_ARRAY_BUFFER + attribs 0/1/2 configured
-        float    mvp2D[16];     // last MVP uploaded to the Quad2D program
+        float    mvp2D[16];     // last MVP uploaded to the (shared 2D/3D) program
         bool     mvp2DValid;
-        float    mvp3D[16];     // last MVP uploaded to the Mesh3D program
-        bool     mvp3DValid;
+        // Vertex-input shadow (GL global state, no VAO in ES2). Cleared by
+        // InvalidateStateCache / NotifyBufferDeleted.
+        GLuint   arrayBuf;      bool arrayBufValid;   // GL_ARRAY_BUFFER binding
+        GLuint   elemBuf;       bool elemBufValid;    // GL_ELEMENT_ARRAY_BUFFER binding
+        uint8_t  attribMask;    bool attribMaskValid; // enabled attrib arrays (bit i = attrib i)
+        bool     constUV;       // attrib 1 disabled + constant (0,0,0,0) current
+        bool     constCol;      // attrib 2 disabled + constant white current
+        bool     layoutValid;   // mesh attrib pointers below are what GL holds
+        GLuint   layVbo;
+        int      layStride, layPos, layUV, layCol;
+        bool     layHasUV, layHasCol;
     };
+    // Shadow of glViewport as seen by SetClipRect (lazy glGetIntegerv, refreshed
+    // after every InvalidateStateCache -- glViewport precedes BeginFrame).
+    GLint m_Viewport[4];
+    bool  m_ViewportValid;
+    // glDiscardFramebufferEXT (GL_EXT_discard_framebuffer); null when unsupported.
+    void* m_DiscardProc;
+    bool  m_DiscardExt;
     GLStateShadow m_GLState;
     GLsizeiptr m_RingCursor;              // next free byte in the ring (24-aligned)
 
 #if defined(FRUIT_PLATFORM_WEBOS)
     // Port specific: webOS 2D upload pool (see Flush2D). One VBO per flush,
-    // handed out round-robin; storage capacity per slot only grows.
+    // handed out round-robin; each flush orphans its slot at roundup(size, 4096).
     enum { kPoolVBOCount = 192 };
     GLuint     m_PoolVBO[kPoolVBOCount];  // lazily glGenBuffers'd; 0 = not yet created
-    GLsizeiptr m_PoolVBOCap[kPoolVBOCount]; // allocated bytes per slot (4096-rounded)
     int        m_PoolVBONext;             // next slot to use
 #endif
 
     // Port specific (stage 2): pending 2D batch. m_Batch2D holds packed
     // Shaded2DVertex bytes (always GL_TRIANGLES after strip expansion);
-    // empty() == no batch open. Key fields below are valid while non-empty.
+    // m_Batch2DUsed == 0 means no batch open. Key fields below are valid while non-empty.
+    // Port specific: storage is sized ONCE in init() (kRingSize bytes) and
+    // never resized; m_Batch2DUsed is the used-bytes cursor (0 == no batch
+    // open), so a flush is a cursor reset -- no per-frame zero-fill/realloc.
     std::vector<unsigned char> m_Batch2D;
+    size_t m_Batch2DUsed;
     GLuint m_BatchTex;      // effective sampling texture of the open batch
     bool   m_BatchPreXf;    // verts pre-transformed (flush draws u_mvp = identity)
     float  m_BatchMVP[16];  // batch MVP when !m_BatchPreXf

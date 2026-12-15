@@ -50,6 +50,24 @@ struct BtnDeletedFn {
     MenuButton*     m_btn;
     void operator()() const { m_screen->DeletedMenuButton(m_btn); }
 };
+
+#if !defined(__bada__)
+// Port specific: a mode button shrinks out on its own and can outlive this screen.
+// Cut its links to the screen, or slicing the leftover fruit calls into freed memory
+// (and flips game_work.gameMode in the middle of the new round).
+void DetachButton(MenuButton*& btn, bool isBomb = false) {
+    if (!btn) return;
+    btn->m_RemoveCallback  = nullptr;
+    btn->m_DeletedCallback = nullptr;
+    btn->m_ClickCallback   = nullptr;
+    // The bomb has its own copy of the click callback. Bomb::Release nulls m_pTrackedFruit
+    // (but not m_pEntity), so this pointer is never stale.
+    if (isBomb && btn->m_pTrackedFruit) {
+        reinterpret_cast<Bomb*>(btn->m_pTrackedFruit)->m_HitCallback = nullptr;
+    }
+    btn = nullptr;
+}
+#endif
 } // namespace
 
 // --- Binary constants (resolved from read_memory) ---
@@ -365,6 +383,12 @@ bool GameModeScreen::IsTransitionInFinished() { return false; }
 void GameModeScreen::Release() {
     m_Texture.SetNull();       // +0x74: binary nulls this SmartPtr<Texture>
     m_TransitionAlpha = 0.0f;  // +0x8c: binary writes 0
+#if !defined(__bada__)
+    DetachButton(m_pBackButton, true);
+    DetachButton(m_pClassicButton);
+    DetachButton(m_pZenButton);
+    DetachButton(m_pArcadeButton);
+#endif
     BaseScreen::Release();
 }
 
@@ -527,15 +551,25 @@ void GameModeScreen::CreateControls() {
     game_work.mHud->AddControl(arcadeBtn);
 #if !defined(__bada__)
     m_pArcadeButton = arcadeBtn;
+    // Port specific: null our pointer when the HUD reaps a button (see DetachButton).
+    MenuButton* btns[4] = { m_pBackButton, m_pClassicButton, m_pZenButton, m_pArcadeButton };
+    for (int i = 0; i < 4; ++i) {
+        btns[i]->m_RemoveCallback =
+            Mortar::Delegate1<void, HUDControl*>::Make(this, &GameModeScreen::DeletedMenuButton);
+    }
 #endif
 }
 
 void GameModeScreen::RemoveButtons() {
+#if defined(__bada__)
     if (m_pBackButton)    { m_pBackButton->SetPendingRemoval();    m_pBackButton    = nullptr; }
     if (m_pClassicButton) { m_pClassicButton->SetPendingRemoval(); m_pClassicButton = nullptr; }
     if (m_pZenButton)     { m_pZenButton->SetPendingRemoval();     m_pZenButton     = nullptr; }
-#if !defined(__bada__)
-    if (m_pArcadeButton)  { m_pArcadeButton->SetPendingRemoval();  m_pArcadeButton  = nullptr; }
+#else
+    if (m_pBackButton)    { m_pBackButton->SetPendingRemoval();    DetachButton(m_pBackButton, true); }
+    if (m_pClassicButton) { m_pClassicButton->SetPendingRemoval(); DetachButton(m_pClassicButton); }
+    if (m_pZenButton)     { m_pZenButton->SetPendingRemoval();     DetachButton(m_pZenButton); }
+    if (m_pArcadeButton)  { m_pArcadeButton->SetPendingRemoval();  DetachButton(m_pArcadeButton); }
 #endif
 }
 

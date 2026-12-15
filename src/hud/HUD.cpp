@@ -6,7 +6,16 @@
 #include "game/GameWork.h"
 #include "render/MatrixManager.h"
 #include "render/MatrixStack.h"
+#include <algorithm>
 #include <list>
+
+#ifndef __bada__
+bool HudOwns(const HUDControl* ctrl) {
+    if (!ctrl || !game_work.mHud) return false;
+    const std::list<HUDControl*>& c = game_work.mHud->controls;
+    return std::find(c.begin(), c.end(), ctrl) != c.end();
+}
+#endif
 
 // ASM-spec v1.6.1 HUD::HUD @0x0018c1a0 (C2; C1 @0x0018c1d4 instruction-identical):
 //   bl std::list ctor @0x00113bcc, then SEVEN vstr of 1.0f, in binary order:
@@ -41,6 +50,16 @@ void HUD::Init() {
 void HUD::Release() {
     // Binary v1.6.1 HUD::Release@0x18c2b8: game_work.m_bHudDestructing = 1 (HUD-teardown guard).
     game_work.m_bHudDestructing = 1;
+#ifndef __bada__
+    // DIFFERS: original = callback + delete per control in one pass (v1.6.1 HUD::Release
+    // @0x0018c29c), using a separate callback pass first because a callback is usually
+    // bound to a sibling screen: in one pass it can run on a screen deleted just before.
+    for (std::list<HUDControl*>::iterator it = controls.begin(); it != controls.end(); ++it) {
+        if ((*it)->m_bNoDestructor) continue;
+        (*it)->m_RemoveCallback(*it);
+        (*it)->m_RemoveCallback = nullptr;
+    }
+#endif
     for (std::list<HUDControl*>::iterator it = controls.begin(); it != controls.end(); ++it) {
         HUDControl* ctrl = *it;
         if (!ctrl->m_bNoDestructor) {

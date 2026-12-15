@@ -1,3 +1,4 @@
+#include <map>
 #include "asset/TextureManager.h"
 #include "asset/File.h"
 #include "debug/Logger.h"
@@ -15,6 +16,7 @@
 namespace Mortar {
 
 namespace {
+    struct HdResolution { uint32_t resolvedHash; bool isHd; };
     const char* kHdLogTag = "TextureManager";
     // Port specific: HD art is authored at 2x pixel dimensions of the
     // normal .tex. See the SetDimensions() call below.
@@ -75,19 +77,41 @@ Mortar::SmartPtr<Texture> TextureManager::Load(const char* path,
     char hdPath[512];
     const char* resolvedPath = path;
     bool isHd = false;
+    uint32_t hash;
+    // Port specific: resolution (hd_ existence stat) is memoized per original-path
+    // hash so a cache hit costs no filesystem calls. Bounded by the number of
+    // distinct logical texture paths (capped; overflow just re-resolves).
+    static std::map<uint32_t, HdResolution> s_HdResolved;
+    const uint32_t origHash = StringHash(path);
+    std::map<uint32_t, HdResolution>::iterator memo = s_HdResolved.find(origHash);
+    if (memo != s_HdResolved.end()) {
+        hash = memo->second.resolvedHash;
+        isHd = memo->second.isHd;
+        if (isHd) {
 #ifdef FN_ENABLE_HD_ASSETS
-    if (BuildHdPath(path, hdPath, sizeof(hdPath)) && Mortar::File::Exists(hdPath, 0)) {
-        LOG_DEBUG(kHdLogTag, "Using HD texture: %s", hdPath);
-        resolvedPath = hdPath;
-        isHd = true;
-    }
-#else
-    // HD fallback compiled out (FN_ENABLE_HD_ASSETS=OFF; default on Wii, whose
-    // MEM1 ~24MB can't afford 2x textures) -- always load original-res.
-    (void)hdPath;
+            if (BuildHdPath(path, hdPath, sizeof(hdPath))) {
+                resolvedPath = hdPath;
+            }
 #endif
-
-    uint32_t hash = StringHash(resolvedPath);
+        }
+    } else {
+#ifdef FN_ENABLE_HD_ASSETS
+        if (BuildHdPath(path, hdPath, sizeof(hdPath)) && Mortar::File::Exists(hdPath, 0)) {
+            LOG_DEBUG(kHdLogTag, "Using HD texture: %s", hdPath);
+            resolvedPath = hdPath;
+            isHd = true;
+        }
+#else
+        // HD fallback compiled out (FN_ENABLE_HD_ASSETS=OFF; default on Wii, whose
+        // MEM1 ~24MB can't afford 2x textures) -- always load original-res.
+        (void)hdPath;
+#endif
+        hash = StringHash(resolvedPath);
+        if (s_HdResolved.size() < 4096) {
+            HdResolution r; r.resolvedHash = hash; r.isHd = isHd;
+            s_HdResolved[origHash] = r;
+        }
+    }
 
     // Check cache first
     Mortar::SmartPtr<Texture> existing = Find(hash);

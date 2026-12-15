@@ -85,6 +85,16 @@ private:
 #endif
 };
 
+// Port specific: true while the live HUD still holds `ctrl`. The HUD deletes its
+// controls on its own, so a screen's raw pointer to a child can be stale; ask this
+// before touching the child. Only compares pointers, never reads through `ctrl`.
+// The binary has no such check (it writes to the freed child).
+#ifdef __bada__
+inline bool HudOwns(const HUDControl*) { return true; }
+#else
+bool HudOwns(const HUDControl* ctrl);
+#endif
+
 #ifdef __bada__
 #include <cstddef>
 static_assert(sizeof(HUD) == 0x28, "HUD size mismatch (v1.6.1 @0x001ce208)");

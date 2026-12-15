@@ -447,7 +447,7 @@ void BaseScreen::SetExtraControlsDefaultPos() {
 void BaseScreen::Release() {
     // 1. Mark all registered HUDControls for pending removal
     for (std::list<GenericHUDControl*>::iterator it = m_HUDControls.begin(); it != m_HUDControls.end(); ++it) {
-        if (*it) {
+        if (*it && HudOwns(*it)) {
             (*it)->m_bPendingRemoval = 1;
         }
     }
@@ -459,7 +459,7 @@ void BaseScreen::Release() {
     if (game_work.m_bHudDestructing != 0) {
         for (std::list<ScreenButton>::iterator it = m_ScreenButtons.begin(); it != m_ScreenButtons.end(); ++it) {
             ScreenButton& sb = *it;
-            if (sb.m_pButton) {
+            if (sb.m_pButton && HudOwns(sb.m_pButton)) {
                 // Binary @ 0x00130e5e: *(byte*)(btn + 0x32) = 0 -- clears
                 // HUDControl::m_bNoDestructor (NOT m_bEnabled, which is +0x123).
                 sb.m_pButton->m_bNoDestructor = 0;
@@ -478,7 +478,7 @@ void BaseScreen::Release() {
 void BaseScreen::RemoveButtons() {
     for (std::list<ScreenButton>::iterator it = m_ScreenButtons.begin(); it != m_ScreenButtons.end(); ++it) {
         ScreenButton& sb = *it;
-        if (sb.m_pButton) {
+        if (sb.m_pButton && HudOwns(sb.m_pButton)) {
             sb.m_pButton->m_bPendingRemoval = 1;
             sb.m_pButton->m_RemoveCallback = nullptr;
             sb.m_deletedCb = nullptr;

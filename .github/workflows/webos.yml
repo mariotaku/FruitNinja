@@ -35,7 +35,10 @@ env:
 jobs:
   build-webos:
     name: Build (webOS)
-    runs-on: ubuntu-latest
+    # Pinned: the ubuntu-latest -> ubuntu-26.04 image (20261207) ships apt
+    # sources with only packages.microsoft.com, so cmake/ninja/ffmpeg are not
+    # installable there.
+    runs-on: ubuntu-24.04
 
     # Needed only by the release-gated publish steps at the end (creating the
     # release and uploading its assets). Every other run leaves it unused.
@@ -130,8 +133,8 @@ jobs:
       # ares-package accepts arbitrarily wide parts, so there's no digit budget
       # to protect here.
       #
-      # Plain pushes skip this step entirely: FN_APP_VERSION stays unset,
-      # build.sh passes no -D, and CMake's own default applies as before.
+      # Plain pushes skip this step entirely: FN_APP_VERSION stays unset and
+      # build.sh falls back to its default (1.6.1, kept in sync with CMake).
       - name: Derive App Version From Tag
         if: github.event_name == 'release'
         shell: bash
@@ -172,6 +175,26 @@ jobs:
       - name: Build + Package
         shell: bash
         run: bash tools/webos/build.sh
+
+      # Diagnostics for CI logs: effective build flags, CPU/float ABI and
+      # runtime deps of the unstripped ELF. Recommendation: pin the NDK release
+      # (currently "latest") once a known-good tag is chosen.
+      - name: Binary Diagnostics
+        shell: bash
+        run: |
+          grep -E '^CMAKE_(BUILD_TYPE|CXX_FLAGS[A-Z_]*|C_FLAGS[A-Z_]*):' build/webos/CMakeCache.txt || true
+          RE="$(ls "$WEBOS_SDK"/bin/*-readelf 2>/dev/null | head -n1)"
+          RE="${RE:-readelf}"
+          echo "readelf: $RE"
+          "$RE" -A build/webos/fruit-ninja || true
+          "$RE" -d build/webos/fruit-ninja | grep NEEDED || true
+
+      - name: Upload unstripped ELF
+        uses: actions/upload-artifact@v4
+        with:
+          name: webos-elf-unstripped
+          path: build/webos/fruit-ninja
+          if-no-files-found: warn
 
       # Prove the derived version actually reached the package before anything
       # is published, so a stale CMake cache or a dropped -D cannot ship a

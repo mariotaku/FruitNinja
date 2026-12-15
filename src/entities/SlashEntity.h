@@ -330,12 +330,17 @@ private:
     // Port specific: caches SDL event coordinates; the binary reads from the Bada InputEvent pipeline.
     _Vector3<float> m_RawTouchPos;
 
-    // Port specific: EMA-smoothed |m_BladeDir| (px/sim-tick), updated in
-    // Update() alongside the swipe-loop-volume bladeMag calc. Used only by
+    // Port specific: touch position at the previous Update(), for m_SmoothedSpeed.
+    _Vector3<float> m_SpeedPrevPos;
+
+    // Port specific: EMA-smoothed pointer travel per sim tick (game units),
+    // updated in Update(). Not |m_BladeDir|: a blade point is only laid after
+    // MOVE_THRESH_ACTIVE (5) units of travel, however many ticks that takes, so
+    // |m_BladeDir| never reads below 5. Used only by
     // the FN::g_MotionMode speed gate (see Update()'s cut-decision block) --
     // while motion mode is ON, a fruit/bomb cut is skipped for any blade whose
     // slot is in FN::MOTION_GATE_CHANNEL_MIN..MAX while this stays below
-    // FN::g_MotionSpeedThreshold (slow = aim, fast flick = cut). The cursor
+    // MotionCutSpeed(FN::g_MotionSpeedThreshold) (slow = aim, fast flick = cut). The cursor
     // blade rides FN::MOTION_BLADE_CHANNEL, but m_FingerId is the Mortar::Touch
     // SLOT it landed in, not the channel -- hence the whole slot range is
     // gated. Zero effect when motion mode is OFF.
@@ -378,6 +383,9 @@ public:
     const _Vector3<float>& GetHeadPos() const { return m_HeadPos; }
 
 #ifdef FN_TEST
+#if !defined(__bada__)
+    float TestGetSmoothedSpeed() const { return m_SmoothedSpeed; }
+#endif
     // Test-seam: bomb-hit latch (m_BombHitEdge, +0x4c) access. Lets
     // test_slash_input latch a blade the way a bomb slice does, then prove
     // UpdateBombHit -> ResetGameEntities -> Reset clears it again. Test targets only.

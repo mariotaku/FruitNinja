@@ -31,20 +31,13 @@ namespace Mortar {
 static int s_LiveFontInterface = 0;
 #endif
 
-// Atlas texel layout. Host/web: RGBA8 (white RGB + alpha=coverage). Wii:
-// LUMINANCE_ALPHA (2 B/texel: L=intensity, A=coverage), uploaded by the GX
-// shim as GX_TF_IA8 (see gl_funcsWii.cpp's TileIA8 + glTexImage2D LA8 path).
-// GL_MODULATE output is provably identical either way -- the sampled texel is
-// (1,1,1,coverage) in both layouts -- so no shader/TEV change; the Wii layout
-// just halves atlas memory. All alloc/write/upload sites below key on these
-// two constants so the platform fork stays minimal.
-#ifdef FRUIT_PLATFORM_WII
+// Atlas texel layout: LUMINANCE_ALPHA, 2 B/texel (L=255 intensity, A=coverage)
+// on all GL backends (Wii uploads it as GX_TF_IA8 via gl_funcsWii.cpp). The
+// sampled texel is (1,1,1,coverage), identical to the former RGBA8 layout, so
+// GL_MODULATE / shader output is unchanged while atlas memory (GPU + the
+// permanent CPU copy) is halved.
 static const int    kAtlasBytesPerTexel = 2;
 static const GLenum kAtlasGLFormat      = GL_LUMINANCE_ALPHA;
-#else
-static const int    kAtlasBytesPerTexel = 4;
-static const GLenum kAtlasGLFormat      = GL_RGBA;
-#endif
 
 // ASM-verified: 2026-06-14T00:00Z v1.6.1 binary @ 0x0024f568,0x002502e0,0x00250470 (asm-inspector)
 // ASM-spec v1.6.1 Mortar::FontInterface::FontInterface @0x002502e0: signature fixed to
@@ -125,7 +118,7 @@ void FontInterface::EnsurePageTexture(FontAtlasPage* page) {
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-    // Port specific: atlas upload in kAtlasGLFormat (RGBA8 host/web, LA8 Wii);
+    // Port specific: atlas upload in kAtlasGLFormat (LA8);
     // GL_UNPACK_ALIGNMENT=1 is harmless and ensures correctness when row byte
     // widths are not multiples of 4.
     glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
@@ -247,9 +240,8 @@ FontAtlasPage* FontInterface::PackGlyphCell(int width, int height,
     }
 
     // Copy glyph bitmap into the page's CPU buffer.
-    // Port specific: expand 1-byte FreeType coverage to the atlas texel layout
-    // (kAtlasBytesPerTexel) -- host/web RGBA (R=G=B=255, A=coverage), Wii LA8
-    // (L=255, A=coverage) -- so GL_MODULATE passes the vertex colour through
+    // Port specific: expand 1-byte FreeType coverage to the LA8 atlas texel
+    // layout (L=255, A=coverage) so GL_MODULATE passes the vertex colour through
     // unchanged either way.
     if (bitmap && width > 0 && height > 0) {
         for (int row = 0; row < height; row++) {
@@ -258,15 +250,8 @@ FontAtlasPage* FontInterface::PackGlyphCell(int width, int height,
                              * kAtlasBytesPerTexel;
             const uint8_t* src = bitmap + row * width;
             for (int col = 0; col < width; col++) {
-#ifdef FRUIT_PLATFORM_WII
                 dst[col * 2 + 0] = 255;       // L (intensity)
                 dst[col * 2 + 1] = src[col];  // A (coverage)
-#else
-                dst[col * 4 + 0] = 255;
-                dst[col * 4 + 1] = 255;
-                dst[col * 4 + 2] = 255;
-                dst[col * 4 + 3] = src[col];
-#endif
             }
         }
     }

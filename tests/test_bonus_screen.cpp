@@ -118,6 +118,8 @@ int main(int argc, char* argv[]) {
     }
 
     // Headless: advance m_Timer manually per frame and capture metrics.
+    // The HUD deletes a dismissed control in the same frame; keep it alive to inspect it.
+    bs->m_bNoDestructor = 1;
     int firstScoreFrame = -1, dismissFrame = -1, maxScore = 0;
     for (int frame = 0; frame < TIMEOUT_FRAMES; ++frame) {
         bs->m_Timer += kDtFixed;
@@ -139,6 +141,8 @@ int main(int argc, char* argv[]) {
 
     // Pin m_Timer past all 3 award reveals for the screenshot.
     bs->m_bPendingRemoval = 0;
+    bs->m_bNoDestructor = 0;
+    game_work.mHud->AddControl(bs);   // the dismissal took it off the HUD
     bs->m_Timer = 2.5f;
     h.RunHeadless(5);
 

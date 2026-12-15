@@ -188,6 +188,10 @@ public:
     // without walking game_work.mHud's control list. Returns NULL when closed
     // (mirrors IsOpen()'s s_pSettings != NULL check).
     static SettingsScreen* GetInstance();
+
+    // Port specific: mouse/remote wheel; scrolls the page, or the language list
+    // while that is open. notches > 0 = wheel up.
+    void ScrollByWheel(float notches);
 #endif
 
     // Port specific: no binary counterpart. Toggle()'s close branch used to call

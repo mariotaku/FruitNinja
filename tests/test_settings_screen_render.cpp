@@ -189,6 +189,22 @@ int main(int argc, char* argv[]) {
 
     screen->SetScrollForTest(0.0f);
 
+    // ---- Wheel: one notch down moves the rows up, two notches up spring back to the top ----
+    if (drop) {
+        screen->Update(kTestDt);
+        const float topY = drop->pos.y;
+        screen->ScrollByWheel(-1.0f);
+        for (int i = 0; i < 60; ++i) screen->UpdateRealtime(kTestDt);
+        const float downY = drop->pos.y;
+        screen->ScrollByWheel(2.0f);
+        for (int i = 0; i < 120; ++i) screen->UpdateRealtime(kTestDt);
+        const float backY = drop->pos.y;
+        if (downY - topY < 20.0f || backY - topY > 1.0f || topY - backY > 1.0f) {
+            std::fprintf(stderr, "FAIL: wheel scroll moved %.1f, then back to %.1f\n", downY - topY, backY - topY);
+            ++failures;
+        }
+    }
+
     if (h.IsInteractive()) {
         h.RunComponentInteractive(NULL, NULL, -1, kLayerMask);
     }

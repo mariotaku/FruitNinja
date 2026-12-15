@@ -27,12 +27,11 @@
 //   a Wii-specific behavior change, NOT part of the binary-faithful baseline
 //   -- host/web/asm-verify keep the original last-page-only logic above.
 //
-// Port specific: glyph atlas is RGBA (white + coverage-alpha) so GL_MODULATE
-//   yields vertex-coloured text. Binary used Bada IFont with an RGBA atlas.
-//   On Wii (FRUIT_PLATFORM_WII) the atlas is instead LUMINANCE_ALPHA (2 B/texel:
-//   L=255, A=coverage), uploaded as GX_TF_IA8 -- GL_MODULATE output is identical
-//   ((1,1,1,coverage) either way) at half the memory. See FontInterface.cpp's
-//   kAtlasBytesPerTexel / kAtlasGLFormat.
+// Port specific: glyph atlas is LUMINANCE_ALPHA (2 B/texel: L=255,
+//   A=coverage) on every backend (GX_TF_IA8 on Wii) so GL_MODULATE yields
+//   vertex-coloured text. Binary used Bada IFont with an RGBA atlas; the
+//   modulated output is identical ((1,1,1,coverage) either way) at half the
+//   memory. See FontInterface.cpp's kAtlasBytesPerTexel / kAtlasGLFormat.
 //
 // Scaling constants mirror binary FontInterface ctor @ 0x002502e0 and
 // Initialize @ 0x00250470:
@@ -57,7 +56,7 @@ namespace Mortar {
 // for Mesh::DrawTriList/DrawTriStrip/DrawTris). FontAtlasPage is a back-compat alias.
 struct TextureAtlasPage {
     uint8_t* m_Pixels;       // texel buffer [pageSize*pageSize*bytesPerTexel], calloc'd
-                             // (RGBA8 host/web; LA8 on Wii -- see FontInterface.cpp)
+                             // (LA8 on all backends -- see FontInterface.cpp)
     GLuint   m_TextureID;    // GL texture object (0 until EnsureTexture is called)
     int      m_CursorX;
     int      m_CursorY;

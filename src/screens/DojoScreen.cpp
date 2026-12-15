@@ -282,11 +282,11 @@ void DojoScreen::Release() {
 
     // Binary cleans up BSButton0/1 (+0xa0, +0xa4): mark pending removal from HUD.
     if (m_pBSButton0) {
-        m_pBSButton0->m_bPendingRemoval = 1;
+        if (HudOwns(m_pBSButton0)) m_pBSButton0->m_bPendingRemoval = 1;
         m_pBSButton0 = nullptr;
     }
     if (m_pBSButton1) {
-        m_pBSButton1->m_bPendingRemoval = 1;
+        if (HudOwns(m_pBSButton1)) m_pBSButton1->m_bPendingRemoval = 1;
         m_pBSButton1 = nullptr;
     }
 
@@ -298,7 +298,7 @@ void DojoScreen::Release() {
 
     // Port-only: clean up AboutScreen child pointer.
     if (m_pAboutScreen) {
-        m_pAboutScreen->SetPendingRemoval();
+        if (HudOwns(m_pAboutScreen)) m_pAboutScreen->SetPendingRemoval();
         m_pAboutScreen = nullptr;
     }
 }

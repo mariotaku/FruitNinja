@@ -49,6 +49,7 @@
 #include <string>
 
 #if defined(FN_OGG_AUDIO)
+#include <deque>
 #include "audio/SfxLoopTable.h"
 // third_party/stb/stb_vorbis.c is compiled as its own C translation unit
 // (src/engine/CMakeLists.txt, FN_OGG_AUDIO block); forward-declare the one
@@ -101,7 +102,74 @@ SoundManager::SoundManager()
     m_MusicVoice.playing = false;
 }
 
+#if defined(FN_OGG_AUDIO)
+// Port specific: background decoding for PreLoadSound. Decoding an .ogg takes tens of
+// milliseconds on a TV, and the game preloads them in groups inside one tick (arcade
+// start, bonus screen), which froze the picture for about 190 ms. One worker decodes
+// the queue; only the game thread touches m_SoundCache, so the mixer is unaffected.
+// LoadSound uses no member state, and stb_vorbis only shares a constant CRC table. Everything below is guarded by s_PreLock.
+static SDL_mutex*                        s_PreLock   = nullptr;
+static SDL_cond*                         s_PreCond   = nullptr;  // queue, busy or ready changed
+static SDL_Thread*                       s_PreThread = nullptr;
+static std::deque<std::string>           s_PreQueue;
+static uint32_t                          s_PreBusy   = 0;        // hash being decoded, 0 = idle
+static std::map<uint32_t, SoundBuffer*>  s_PreReady;             // decoded, not collected yet
+static bool                              s_PreQuit   = false;
+
+int SoundManager::PreloadThread(void* self) {
+    SDL_LockMutex(s_PreLock);
+    while (!s_PreQuit) {
+        if (s_PreQueue.empty()) {
+            SDL_CondWait(s_PreCond, s_PreLock);
+            continue;
+        }
+        const std::string name = s_PreQueue.front();
+        s_PreQueue.pop_front();
+        const uint32_t hash = StringHash(name.c_str());
+        s_PreBusy = hash;
+        SDL_UnlockMutex(s_PreLock);
+        SoundBuffer* buf = static_cast<SoundManager*>(self)->LoadSound(name.c_str());
+        SDL_LockMutex(s_PreLock);
+        if (buf) s_PreReady[hash] = buf;
+        s_PreBusy = 0;
+        SDL_CondBroadcast(s_PreCond);
+    }
+    SDL_UnlockMutex(s_PreLock);
+    return 0;
+}
+
+// Game thread: move finished buffers into the cache. `hash` is about to be used, so
+// wait if it is being decoded, and drop it from the queue if it has not started (the
+// caller then decodes it at once instead of waiting for the sounds ahead of it).
+// 0 = only collect.
+void SoundManager::CollectPreloaded(uint32_t hash) {
+    if (!s_PreThread) return;
+    SDL_LockMutex(s_PreLock);
+    for (size_t i = 0; i < s_PreQueue.size(); ++i) {
+        if (StringHash(s_PreQueue[i].c_str()) == hash) {
+            s_PreQueue.erase(s_PreQueue.begin() + i);
+            break;
+        }
+    }
+    while (hash != 0 && s_PreBusy == hash) SDL_CondWait(s_PreCond, s_PreLock);
+    m_SoundCache.insert(s_PreReady.begin(), s_PreReady.end());
+    s_PreReady.clear();
+    SDL_UnlockMutex(s_PreLock);
+}
+#endif
+
 SoundManager::~SoundManager() {
+#if defined(FN_OGG_AUDIO)
+    if (s_PreThread) {
+        SDL_LockMutex(s_PreLock);
+        s_PreQuit = true;
+        SDL_CondBroadcast(s_PreCond);
+        SDL_UnlockMutex(s_PreLock);
+        SDL_WaitThread(s_PreThread, nullptr);
+        CollectPreloaded(0);   // so the cache loop below frees them
+        s_PreThread = nullptr;
+    }
+#endif
     if (m_AudioDevice) {
         SDL_CloseAudioDevice(m_AudioDevice);
         m_AudioDevice = 0;
@@ -160,7 +228,14 @@ void SoundManager::Init() {
     want.samples = 4096;
 #else
     want.freq     = 16000;
+#if defined(FRUIT_PLATFORM_WEBOS)
+    // Port specific: 256 samples @16kHz = 16ms with allowed_changes=0 makes
+    // SDL resample on its own thread, and that tight deadline risks underruns
+    // on webOS TV. Use 1024 (64ms) like the web build. To be validated on device.
+    want.samples  = 1024;
+#else
     want.samples  = 256;
+#endif
 #endif
     want.callback = SoundManager::AudioCallback;
     want.userdata = this;
@@ -178,6 +253,13 @@ void SoundManager::Init() {
 
     // Start playback
     SDL_PauseAudioDevice(m_AudioDevice, 0);
+
+#if defined(FN_OGG_AUDIO)
+    // Port specific: the two songs are by far the longest files (185 ms on a TV for the
+    // in-game one, right after the first match starts). Decode them while the rest loads.
+    PreLoadSound("music-menu");
+    PreLoadSound("background");
+#endif
 }
 
 #if defined(FN_OGG_AUDIO)
@@ -452,29 +534,10 @@ void SoundManager::AudioCallback(void* userdata, uint8_t* stream, int len) {
         Voice& v = self->m_Voices[vi];
         if (v.id == 0 || !v.playing || !v.buf) continue;
 
-        int16_t* src = v.buf->samples;
-        int total    = v.buf->sampleCount;
         // Linear gain from the raw volume byte; the SFX category mute forces 0.
         const float voiceVol = s_SFXMuted ? 0.0f : (float)v.volume * (1.0f / 255.0f);
 
-        for (int s = 0; s < nSamples; ) {
-            if (v.cursor >= total) {
-                if (v.buf->loop) {
-                    // Rewind to loopStart, not 0. Matches binary's
-                    // MAMAudioThread::FillBuffer @ 0x0022f7f0.
-                    v.cursor = v.buf->loopStart;
-                } else {
-                    v.id      = 0;
-                    v.playing = false;
-                    break;
-                }
-            }
-            if (voiceVol > 0.0f && s < mixSamples) {
-                s_MixAccum[s] += (int32_t)((float)src[v.cursor] * voiceVol);
-            }
-            v.cursor++;
-            s++;
-        }
+        MixVoiceChunked(v, nSamples, mixSamples, voiceVol, s_MixAccum);
     }
 
     // Mix music voice.
@@ -488,28 +551,8 @@ void SoundManager::AudioCallback(void* userdata, uint8_t* stream, int len) {
     {
         Voice& mv = self->m_MusicVoice;
         if (mv.id != 0 && mv.playing && mv.buf) {
-            int16_t* src = mv.buf->samples;
-            int total    = mv.buf->sampleCount;
-            bool muted   = s_MusicMuted;
-            const float musicVol = s_MusicVolume;   // 0.0..1.0; 1.0 = passthrough.
-
-            for (int s = 0; s < nSamples; ) {
-                if (mv.cursor >= total) {
-                    if (mv.buf->loop) {
-                        mv.cursor = mv.buf->loopStart;
-                    } else {
-                        mv.id      = 0;
-                        mv.playing = false;
-                        break;
-                    }
-                }
-                if (!muted && musicVol > 0.0f && s < mixSamples) {
-                    int32_t scaled = (int32_t)((float)src[mv.cursor] * musicVol);
-                    s_MixAccum[s] += scaled;
-                }
-                mv.cursor++;
-                s++;
-            }
+            const float musicVol = s_MusicMuted ? 0.0f : s_MusicVolume;   // 0.0..1.0; 1.0 = passthrough.
+            MixVoiceChunked(mv, nSamples, mixSamples, musicVol, s_MixAccum);
         }
     }
 
@@ -560,6 +603,26 @@ void SoundManager::PreLoadSound(const char* name) {
     if (!name || !*name) return;
     uint32_t hash = StringHash(name);
     if (m_SoundCache.count(hash)) return;  // already loaded
+#if defined(FN_OGG_AUDIO)
+    if (!s_PreThread) {
+        if (!s_PreLock) s_PreLock = SDL_CreateMutex();
+        if (!s_PreCond) s_PreCond = SDL_CreateCond();
+        if (s_PreLock && s_PreCond) s_PreThread = SDL_CreateThread(PreloadThread, "fn-preload", this);
+    }
+    if (s_PreThread) {
+        SDL_LockMutex(s_PreLock);
+        bool known = s_PreBusy == hash || s_PreReady.count(hash) != 0;
+        for (size_t i = 0; i < s_PreQueue.size() && !known; ++i) {
+            known = StringHash(s_PreQueue[i].c_str()) == hash;
+        }
+        if (!known) {
+            s_PreQueue.push_back(name);
+            SDL_CondBroadcast(s_PreCond);
+        }
+        SDL_UnlockMutex(s_PreLock);
+        return;
+    }
+#endif
     SoundBuffer* buf = LoadSound(name);
     if (buf) m_SoundCache[hash] = buf;
 }
@@ -587,9 +650,13 @@ uint32_t SoundManager::SFXPlay(const char* name, MortarSound* sound) {
     uint32_t hash = StringHash(name);
     SoundBuffer* buf = nullptr;
     {
+#if defined(FN_OGG_AUDIO)
+        if (!m_SoundCache.count(hash)) CollectPreloaded(hash);
+#endif
         std::map<uint32_t, SoundBuffer*>::iterator it = m_SoundCache.find(hash);
         if (it != m_SoundCache.end()) {
             buf = it->second;
+            if (!buf) return 0;  // null entry: a prior SongPlay load failed
         } else {
             buf = LoadSound(name);
             if (!buf) return 0;
@@ -724,31 +791,29 @@ void SoundManager::SFXSetVolume(uint32_t handle, uint8_t vol) {
         OSD_AppendToLast(suffix);
     }
 
-    SDL_LockAudioDevice(m_AudioDevice);
+    // Port specific: lock-free single atomic byte store (fade ramps call this
+    // every frame). Only the game thread allocates voices, so a voice freed by
+    // the callback between lookup and store just gets a dead write that
+    // SFXPlay resets to 255.
     Voice* v = FindVoice(handle);
     if (v) {
         v->volume = vol;
     }
-    SDL_UnlockAudioDevice(m_AudioDevice);
 }
 
 // Query active/paused state of a voice by handle (no voice table mutation)
 bool SoundManager::SFXIsActive(uint32_t handle) {
     if (!m_AudioDevice || handle == 0) return false;
-    SDL_LockAudioDevice(m_AudioDevice);
+    // Port specific: lock-free (id/playing are atomic; see Voice). Called per
+    // GameSound slot per frame, so avoid SDL_LockAudioDevice churn.
     Voice* v = FindVoice(handle);
-    bool active = (v != nullptr && v->id != 0 && v->playing);
-    SDL_UnlockAudioDevice(m_AudioDevice);
-    return active;
+    return (v != nullptr && v->id != 0 && v->playing);
 }
 
 bool SoundManager::SFXIsPaused(uint32_t handle) {
     if (!m_AudioDevice || handle == 0) return false;
-    SDL_LockAudioDevice(m_AudioDevice);
-    Voice* v = FindVoice(handle);
-    bool paused = (v != nullptr && v->id != 0 && !v->playing);
-    SDL_UnlockAudioDevice(m_AudioDevice);
-    return paused;
+    Voice* v = FindVoice(handle);   // lock-free, see SFXIsActive
+    return (v != nullptr && v->id != 0 && !v->playing);
 }
 
 // Pause all SFX voices -- vtable +0x08
@@ -772,14 +837,29 @@ void SoundManager::SFXUnpauseAll() {
 }
 
 // Interruption (phone call / OS focus loss) -- vtable +0x10/+0x14/+0x18
+// v1.6.1 SoundManager::BeginInterruption @0x00230ed0 / EndInterruption
+// @0x00230ed4: empty bodies (bx lr).
 void SoundManager::BeginInterruption() {
-    m_Interrupted = true;
-    SFXPauseAll();
 }
 
 void SoundManager::EndInterruption() {
-    m_Interrupted = false;
-    SFXUnpauseAll();
+}
+
+// Port specific: analogue of v1.6.1 MAMAudioController::StopAudioSubsystem /
+// StartAudioSubsystem (FruitNinja::OnBackground @0x001ef660 / OnForeground
+// @0x001ef6dc). Pausing the device freezes the mixer; voice cursors and
+// playing flags are untouched so resume restores exactly what was playing.
+void SoundManager::StopAudioSubsystem() {
+    if (!m_AudioDevice) return;
+    SDL_PauseAudioDevice(m_AudioDevice, 1);
+}
+
+// DIFFERS: original = start only if a SettingInfo bool is false (v1.6.1
+// FruitNinja::OnForeground @0x001ef6dc); the bool is not RE'd, so start
+// unconditionally so the device is never left paused.
+void SoundManager::StartAudioSubsystem() {
+    if (!m_AudioDevice) return;
+    SDL_PauseAudioDevice(m_AudioDevice, 0);
 }
 
 bool SoundManager::IsInterrupted() { return m_Interrupted; }
@@ -810,7 +890,27 @@ void SoundManager::SongPlay(const char* name) {
         if (lower[i] >= 'A' && lower[i] <= 'Z') lower[i] = (char)(lower[i] + ('a' - 'A'));
     }
 
-    SoundBuffer* buf = LoadSound(lower.c_str());
+    // v1.6.1 SongPlay @0x002307a0: a live song (+0x34 != 0) is stopped first
+    // (SongStop @0x00230598); the old buffer stays cached, never freed.
+    if (m_MusicVoice.id != 0) SongStop();
+
+    // v1.6.1 Mortar::GetSound @0x00230654: StringHash(name) lookup in the
+    // sound cache; miss -> LoadSound + insert. Songs are never reloaded.
+    // Port specific: a failed load is cached as a null entry so a missing
+    // asset (e.g. "background") does not re-hit the filesystem every call;
+    // the binary's GetSound retries. SFXPlay treats a null entry as a miss-drop.
+    uint32_t hash = StringHash(lower.c_str());
+    SoundBuffer* buf = nullptr;
+#if defined(FN_OGG_AUDIO)
+    if (!m_SoundCache.count(hash)) CollectPreloaded(hash);
+#endif
+    std::map<uint32_t, SoundBuffer*>::iterator cit = m_SoundCache.find(hash);
+    if (cit != m_SoundCache.end()) {
+        buf = cit->second;
+    } else {
+        buf = LoadSound(lower.c_str());
+        m_SoundCache[hash] = buf;
+    }
     if (!buf) {
         // background.caf isn't shipped -- silent fallthrough so caller-side
         // music attempts don't crash.

@@ -33,13 +33,21 @@ static const char* PriorityName(SDL_LogPriority priority) {
 }
 
 void Log(LogLevel level, const char* tag, const char* fmt, ...) {
+    SDL_LogPriority priority = ToSDLPriority(level);
+
+    // Port specific: skip the vsnprintf when SDL would drop the message
+    // anyway. Only queried after SDL_Init (SDL_WasInit != 0) -- the pre-init
+    // path below must not touch SDL's logger (see the workaround note).
+    if (SDL_WasInit(0) != 0 &&
+        priority < SDL_LogGetPriority(SDL_LOG_CATEGORY_APPLICATION)) {
+        return;
+    }
+
     char msgbuf[512];
     va_list ap;
     va_start(ap, fmt);
     std::vsnprintf(msgbuf, sizeof(msgbuf), fmt, ap);
     va_end(ap);
-
-    SDL_LogPriority priority = ToSDLPriority(level);
 
     // Port specific: never call into SDL's logger before SDL_Init().
     // LG's webOS SDL2 (/usr/lib/libSDL2-2.0.so.0.2.1) routes SDL_LogMessageV

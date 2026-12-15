@@ -123,18 +123,18 @@ void Effect::LoadPlatformData(unsigned long tag, DataStreamReader& reader) {
 // ASM-spec v1.6.1 Mortar::Read(DataStreamReader&, EffectPropertyDefinition&) @0x0025f4d4
 void Read(DataStreamReader& reader, EffectPropertyDefinition& def) {
     reader >> def.m_Name;
-    unsigned long v = 0;
-    reader.ReadBasicType<unsigned long>(v);
+    WireULong v = 0;
+    reader.ReadBasicType<WireULong>(v);
     def.m_Type = (uint32_t)v;
-    reader.ReadBasicType<unsigned long>(v);
+    reader.ReadBasicType<WireULong>(v);
     def.m_Count = (uint32_t)v;
 }
 
 // ASM-spec v1.6.1 Mortar::Read(DataStreamReader&, VertexElementBase&) @0x0025f4b4
 void Read(DataStreamReader& reader, VertexElementBase& ve) {
     reader >> ve.m_Name;
-    unsigned long v = 0;
-    reader.ReadBasicType<unsigned long>(v);
+    WireULong v = 0;
+    reader.ReadBasicType<WireULong>(v);
     ve.m_Index = (uint32_t)v;
 }
 
@@ -144,8 +144,8 @@ void Read(DataStreamReader& reader,
           std::vector<EffectPropertyDefinition,
                       std::allocator<EffectPropertyDefinition> >& vec) {
     vec.clear();
-    unsigned long count = 0;
-    reader.ReadBasicType<unsigned long>(count);
+    WireULong count = 0;
+    reader.ReadBasicType<WireULong>(count);
     vec.resize(count);
     for (unsigned long i = 0; i < count; ++i) {
         Read(reader, vec[i]);
@@ -162,8 +162,8 @@ void Read(DataStreamReader& reader,
           std::vector<VertexElementBase,
                       std::allocator<VertexElementBase> >& vec) {
     vec.clear();
-    unsigned long count = 0;
-    reader.ReadBasicType<unsigned long>(count);
+    WireULong count = 0;
+    reader.ReadBasicType<WireULong>(count);
     vec.resize(count);
     for (unsigned long i = 0; i < count; ++i) {
         Read(reader, vec[i]);
@@ -189,8 +189,8 @@ void Read(DataStreamReader& reader,
           std::vector<Effect::DebugInfo,
                       std::allocator<Effect::DebugInfo> >& vec) {
     vec.clear();
-    unsigned long count = 0;
-    reader.ReadBasicType<unsigned long>(count);
+    WireULong count = 0;
+    reader.ReadBasicType<WireULong>(count);
     vec.resize(count);
     for (unsigned long i = 0; i < count; ++i) {
         reader >> vec[i];
@@ -212,14 +212,14 @@ void Read(DataStreamReader& reader, SmartPtr<Effect>& sp) {
 
     reader.Read(effect->m_Name);
 
-    unsigned long passCount = 0;
-    reader.ReadBasicType<unsigned long>(passCount);
+    WireULong passCount = 0;
+    reader.ReadBasicType<WireULong>(passCount);
     while (passCount > 0) {
         --passCount;
-        unsigned long platformID = 0;
-        reader.ReadRaw<unsigned long>(platformID);
-        unsigned long dataSize = 0;
-        reader.ReadBasicType<unsigned long>(dataSize);
+        WireULong platformID = 0;
+        reader.ReadRaw<WireULong>(platformID);
+        WireULong dataSize = 0;
+        reader.ReadBasicType<WireULong>(dataSize);
         DataStreamReader subReader = reader.MakeSubReader(dataSize);
         effect->LoadPlatformData(platformID, subReader);
         reader.m_pCursor = (uint8_t*)reader.m_pCursor + dataSize;
@@ -234,8 +234,8 @@ void Read(DataStreamReader& reader,
           std::vector<SmartPtr<Effect>,
                       std::allocator<SmartPtr<Effect> > >& vec) {
     vec.clear();
-    unsigned long count = 0;
-    reader.ReadBasicType<unsigned long>(count);
+    WireULong count = 0;
+    reader.ReadBasicType<WireULong>(count);
     vec.resize(count);
     for (unsigned long i = 0; i < count; ++i) {
         Read(reader, vec[i]);

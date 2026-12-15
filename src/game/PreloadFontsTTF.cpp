@@ -15,6 +15,7 @@
 #include "util/StringTable.h"
 #include <cstdint>
 #include <cstddef>
+#include <string>
 
 // Owning Font handle for the shared localized TTF face (game_work.m_pTTFFontMain).
 // Reassigned on each PreloadFontsTTF call (handles language-switch or re-init) and
@@ -91,6 +92,30 @@ static const WarmLabel s_WarmLabels[] = {
 };
 static const int s_WarmLabelCount = sizeof(s_WarmLabels) / sizeof(s_WarmLabels[0]);
 
+// Outlined and shadowed glyphs cost 10-50x a plain one, so a screen that draws its first
+// such text freezes for a few frames. These are the ones shown during or right after a
+// match; `extra` adds characters that are not in the localized string.
+struct WarmEffectLabel {
+    LocalizedString id;
+    const char*     extra;
+    float           fontSize;
+    Mortar::FontCacheObjectTTF::FONT_EFFECT_ENUM effect;
+    int             radius;
+};
+
+static const WarmEffectLabel s_WarmEffectLabels[] = {
+    { (LocalizedString)0x2db,    "",  56.0f, Mortar::FontCacheObjectTTF::FONT_EFFECT_BLUR,   2 }, // GameOverScreen title, Classic
+    { (LocalizedString)0x2f9,    "",  56.0f, Mortar::FontCacheObjectTTF::FONT_EFFECT_BLUR,   2 }, // GameOverScreen title, Arcade & Zen
+    { (LocalizedString)0x31e,    "_", 30.0f, Mortar::FontCacheObjectTTF::FONT_EFFECT_BLUR,   5 }, // BonusScreen "_ BONUS _"
+    { (LocalizedString)0x31e,    "_", 30.0f, Mortar::FontCacheObjectTTF::FONT_EFFECT_STROKE, 2 },
+    { (LocalizedString)0x31f,    "",  20.0f, Mortar::FontCacheObjectTTF::FONT_EFFECT_STROKE, 2 }, // BonusScreen "TOTAL"
+    { LSTR_FRUIT_FACT_TITLE,     "",  12.0f, Mortar::FontCacheObjectTTF::FONT_EFFECT_BLUR,   5 }, // FruitFactPage title
+    { LSTR_GAME_TEXTURE_02,      "",  20.0f, Mortar::FontCacheObjectTTF::FONT_EFFECT_BLUR,   5 }, // IngamePopup "NEW BEST!"
+    { LSTR_GAME_TEXTURE_02,      "",  20.0f, Mortar::FontCacheObjectTTF::FONT_EFFECT_STROKE, 1 },
+    { (LocalizedString)-1, "SLICE! HITS+0123456789", 50.0f, Mortar::FontCacheObjectTTF::FONT_EFFECT_STROKE, 3 }, // SuperFruitControl (not localized)
+};
+static const int s_WarmEffectLabelCount = sizeof(s_WarmEffectLabels) / sizeof(s_WarmEffectLabels[0]);
+
 void WarmTTFGlyphCache() {
     Mortar::FontCacheObjectTTF* font = game_work.m_pTTFFontMain;
     if (!font) return;
@@ -111,6 +136,19 @@ void WarmTTFGlyphCache() {
         Mortar::Utf8StringIterator it(str);
         while (!it.IsEmpty()) {
             font->GetGlyph(it.m_CurrentCodepoint, s_WarmLabels[i].fontSize);
+            it++;
+        }
+    }
+
+    // Part 3: outlined and shadowed text.
+    for (int i = 0; i < s_WarmEffectLabelCount; i++) {
+        const WarmEffectLabel& l = s_WarmEffectLabels[i];
+        std::string str(l.extra);
+        const char* text = (int)l.id < 0 ? NULL : GETSTRING_CAST_0(l.id);
+        if (text) str += text;
+        Mortar::Utf8StringIterator it(str.c_str());
+        while (!it.IsEmpty()) {
+            font->GetGlyph(it.m_CurrentCodepoint, l.fontSize, l.effect, l.radius);
             it++;
         }
     }

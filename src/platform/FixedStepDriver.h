@@ -47,6 +47,36 @@ struct FixedStepDriver {
     double alpha() const { return accumulator / frameMs; }
 };
 
+// Evens out measured frame times while vsync paces the loop. The display shows frames
+// at exact intervals, but the loop wakes up to a few ms early or late; fed straight to
+// the accumulator, that jitter makes moving objects shake. Returns the average interval
+// and pays the difference back in small parts, so no time is lost or added in the long
+// run. A hitch (over 25% off) passes through as it is.
+struct FrameSmoother {
+    double avg;    // current frame interval, 0 = unknown
+    double debt;   // measured minus returned so far
+    int    off;    // consecutive frames outside the 25% window
+
+    FrameSmoother() : avg(0.0), debt(0.0), off(0) {}
+
+    double smooth(double ms) {
+        const double diff = ms - avg;
+        if (avg <= 0.0 || diff > 0.25 * avg || diff < -0.25 * avg) {
+            if (avg <= 0.0 || ++off >= 8) {   // start, or the frame rate really changed
+                avg = ms;
+                off = 0;
+            }
+            return ms;
+        }
+        off = 0;
+        avg += diff * 0.02;
+        debt += ms - avg;
+        const double pay = debt * 0.05;
+        debt -= pay;
+        return avg + pay;
+    }
+};
+
 } // namespace fn
 
 #endif // FN_PLATFORM_FIXEDSTEPDRIVER_H

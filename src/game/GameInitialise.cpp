@@ -519,6 +519,10 @@ void GameInitialise(void* window, const char* config) {
 #else
     SuperFruitControl::LoadContent();   // fidelity: host/web/binary load at boot
 #endif
+    // ASM-spec v1.6.1 GameInitialise @0x0011d22c (call @0x0011daac): sequence is
+    // SuperFruitControl::LoadContent; PreloadSounds; PreloadFontsTTF; PreloadRings.
+    // PreloadSounds @0x0011bb94 has this single call site.
+    PreloadSounds();   // preload WAVs (implemented + ASM-verified, see PreloadSounds.cpp)
     GameModeScreen::LoadContent();  // mode select screen textures (7 textures)
     // Port specific: task #28 first-screen-open frame-spike mitigation -- decode+upload
     // Dojo (6 .tex) and Shop (10 .tex) textures at boot instead of on first open.
@@ -532,9 +536,6 @@ void GameInitialise(void* window, const char* config) {
     DojoScreen::LoadContent();
     ShopScreen::LoadContent();
 #endif
-    // Binary call #48: PreloadSounds (0x00101cac) — 25 named WAVs + per-fruit + arcade variants
-    PreloadSounds();   // 0x0010b204 — preload WAVs (implemented + ASM-verified, see PreloadSounds.cpp)
-
     // Binary @ 0x11d22c: PreloadRings — loads ring textures + colour table into game_work.
     PreloadRings();
 

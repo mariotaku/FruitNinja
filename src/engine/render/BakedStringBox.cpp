@@ -892,28 +892,12 @@ void BakedStringBox::Draw(_Vector2<float> scale, float rotation, bool center) {
     // cross-build's GL shim (or the unit-test GL stub), and this whole block is
     // the DIFFERS substitute (binary clips on the CPU via ClipAgainstPlanes, never glScissor).
     if (m_HasClip) {
-        GLint vp[4];
-        glGetIntegerv(GL_VIEWPORT, vp);
-        const GLint vpX = vp[0], vpY = vp[1];
-        const GLsizei vpW = (GLsizei)vp[2], vpH = (GLsizei)vp[3];
-        // Worldspace ortho: right-left=480, top-bottom=320 (fixed game constants).
-        const float orthoW = 480.0f;
-        const float orthoH = 320.0f;
-        const float clipL = m_ClipX0;
-        const float clipR = m_ClipX0 + m_ClipW;
-        const float clipTop_ws  = m_ClipY0;
-        const float clipBot_ws  = m_ClipY0 - m_ClipH;
-        GLint sx = (GLint)((clipL + orthoW * 0.5f) / orthoW * (float)vpW) + vpX;
-        GLint sy = (GLint)((clipBot_ws + orthoH * 0.5f) / orthoH * (float)vpH) + vpY;
-        GLint sw = (GLint)((clipR - clipL) / orthoW * (float)vpW);
-        GLint sh = (GLint)((clipTop_ws - clipBot_ws) / orthoH * (float)vpH);
-        if (sw < 0) sw = 0;
-        if (sh < 0) sh = 0;
-        // Stage-2 2D batching: raw scissor change bypasses Renderer::
-        // SetClipRect, so drain pending 2D verts before it takes effect.
-        if (Renderer* r = Renderer::GetInstance()) r->Flush2D();
-        glEnable(GL_SCISSOR_TEST);
-        glScissor(sx, sy, sw, sh);
+        // Same viewport->scissor math as Renderer::SetClipRect (ortho 480x320,
+        // GL bottom-left origin; it also drains pending 2D verts first), using
+        // the Renderer's cached viewport instead of a per-clip glGetIntegerv.
+        if (Renderer* r = Renderer::GetInstance()) {
+            r->SetClipRect(m_ClipX0, m_ClipY0, m_ClipX0 + m_ClipW, m_ClipY0 - m_ClipH);
+        }
     }
 #endif
 

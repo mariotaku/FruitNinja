@@ -1125,7 +1125,10 @@ void Font::DrawString(float scale, float yLineFactor, float rotZ,
     const float wrapLimit = maxWH.x;
 
     // Per-page glyph vertex counts.
-    int* perPageCount = new int[m_PageCount]();
+    // Port specific: stack scratch for the common case (m_PageCount is small);
+    // heap fallback only for unusually many pages. Zeroed by the loop below.
+    int perPageStack[16];
+    int* perPageCount = (m_PageCount <= 16) ? perPageStack : new int[m_PageCount]();
 
     // m_PageVerts is a vector<vector<QUADCUSTOMVERTEX>> populated by Font::Load.
     // Lazy-resize for unit-test paths that never called Load.
@@ -1576,7 +1579,7 @@ void Font::DrawString(float scale, float yLineFactor, float rotZ,
     }
 #endif
 
-    delete[] perPageCount;
+    if (perPageCount != perPageStack) delete[] perPageCount;
 
     // Exit transform: restore the caller's clipRect (binary mutates it by
     // pointer, in/out) -- Scale(scale) then translate(+pos), the inverse of
