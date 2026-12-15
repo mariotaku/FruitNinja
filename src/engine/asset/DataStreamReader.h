@@ -44,6 +44,21 @@ class Immutable;
 
 namespace Mortar {
 
+// StreamU32 -- the C++ type used for every 32-bit wire field read through
+// ReadRaw/ReadBasicType (both copy sizeof(T) bytes, so T must be exactly 4 bytes).
+// DIFFERS: original = unsigned long (4 bytes on ARM32) -- v1.6.1
+//   DataStreamReader::ReadRaw<unsigned long> @0x0022bfc4 /
+//   DataStreamReader::ReadBasicType<unsigned long> @0x0022c058 -- using uint32_t
+//   off-Bada because unsigned long is 8 bytes on LP64 (Linux/macOS x86_64/arm64),
+//   which over-reads every length/count field. Under __bada__ it stays
+//   unsigned long so the cross-build keeps the binary's mangled template names.
+#if defined(__bada__)
+typedef unsigned long StreamU32;
+#else
+typedef uint32_t StreamU32;
+#endif
+static_assert(sizeof(StreamU32) == 4, "StreamU32 must be a 4-byte wire type");
+
 class DataStreamReader {
 public:
     // ASM-spec v1.6.1 DataStreamReader::SetSource @0x00250bdc:

@@ -484,10 +484,10 @@ void Read(DataStreamReader& reader, TextureInfo::NumberFormat& nf) {
 }
 
 // ASM-spec v1.6.1 Read(DataStreamReader&, TextureInfo::TextureType&) @0x0026bba4
-// ReadBasicType<unsigned long>(v); truncate to byte.
+// ReadBasicType<unsigned long>(v) (port: StreamU32); truncate to byte.
 void Read(DataStreamReader& reader, TextureInfo::TextureType& tt) {
-    unsigned long v = 0UL;
-    reader.ReadBasicType<unsigned long>(v);
+    StreamU32 v = 0;
+    reader.ReadBasicType<StreamU32>(v);
     tt.m_Value = (uint8_t)((unsigned int)v & 0xFFu);
 }
 
@@ -529,8 +529,7 @@ void Read(DataStreamReader& reader, PixelFormat& pf) {
 //   + [_pad16 NOT read -- struct alignment gap only]
 //   + apparentWidth/Height (u32 each, 8B).
 // Total stream bytes consumed: 12+4+2+2+2+2+4+4 = 32 = 0x20.
-// Note: unsigned long and uint32_t are distinct types on MSVC (uint32_t=unsigned int);
-// intermediate unsigned long variables are used so ReadBasicType template T matches.
+// Wire u32s go through Mortar::StreamU32 (4 bytes on every host; see DataStreamReader.h).
 void Read(DataStreamReader& reader, TextureInfo::DataInfo& di) {
     Read(reader, di.pixelFormat);
     TextureInfo::TextureType tt;
@@ -546,9 +545,9 @@ void Read(DataStreamReader& reader, TextureInfo::DataInfo& di) {
     di.depth     = (uint16_t)dep;
     di.levels    = (uint16_t)lev;
     // _pad16 at +0x16 is NOT read -- alignment gap in struct, not present on disk.
-    unsigned long aw = 0UL, ah = 0UL;
-    reader.ReadBasicType<unsigned long>(aw);
-    reader.ReadBasicType<unsigned long>(ah);
+    StreamU32 aw = 0, ah = 0;
+    reader.ReadBasicType<StreamU32>(aw);
+    reader.ReadBasicType<StreamU32>(ah);
     di.apparentWidth  = (uint32_t)aw;
     di.apparentHeight = (uint32_t)ah;
 }
