@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Fruit Ninja
+Comment=Slice fruit, avoid the bombs
+Exec=fruit-ninja
+Icon=com.halfbrick.fruitninja
+Terminal=false
+Categories=Game;ActionGame;
+Keywords=fruit;ninja;slice;arcade;

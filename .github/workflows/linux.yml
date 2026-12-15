@@ -1,0 +1,146 @@
+name: Build Linux
+
+# Manual trigger, plus automatic on pushes that touch Linux-relevant paths
+# (same dispatch + path-filter shape as webos.yml / macos.yml), plus the
+# release path that attaches the Flatpak bundles.
+on:
+  workflow_dispatch:
+  push:
+    # Branch pushes only. Without this, a v* tag push whose diff touches these
+    # paths would fire this workflow again on top of the release run below.
+    branches:
+      - '**'
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - 'tools/assets/**'
+      - 'CMakeLists.txt'
+      - 'deploy/linux/**'
+      - 'deploy/flatpak/**'
+      - '.github/workflows/linux.yml'
+      # Both jobs use the local fetch-game-assets composite action, so changes
+      # to it must retrigger this build -- otherwise action fixes ship untested.
+      - '.github/actions/**'
+  # `published` rather than `created`: see webos.yml.
+  release:
+    types: [published]
+
+jobs:
+  build-test:
+    name: Build + Test (Linux)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout Source
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      # libsdl2-image-dev is only needed by the test executables. xvfb + Mesa
+      # give the GL tests a software-rendered X display. desktop-file-utils and
+      # appstream validate the files deploy/linux/ installs.
+      - name: Install Dependencies
+        run: |
+          sudo apt-get -yq update
+          sudo apt-get -y -qq install cmake ninja-build g++ python3-venv \
+            libsdl2-dev libsdl2-image-dev libfreetype-dev libtinyxml2-dev \
+            libgl-dev libgl1-mesa-dri xvfb xauth mesa-utils \
+            desktop-file-utils appstream
+
+      - name: Validate desktop file + metainfo
+        run: |
+          desktop-file-validate deploy/linux/com.halfbrick.fruitninja.desktop
+          appstreamcli validate --no-net deploy/linux/com.halfbrick.fruitninja.metainfo.xml
+
+      # Host asset staging runs tools/assets/svg-to-webp.py (Pillow + resvg-py).
+      # Ubuntu's Python is externally-managed (PEP 668), so install into a venv
+      # and point CMake at it.
+      - name: Create Python venv (asset staging deps)
+        run: |
+          python3 -m venv "$RUNNER_TEMP/fn-venv"
+          "$RUNNER_TEMP/fn-venv/bin/pip" install Pillow resvg-py
+          echo "FN_PYTHON=$RUNNER_TEMP/fn-venv/bin/python" >> "$GITHUB_ENV"
+
+      # The build stages FruitNinjaBada/Data into the build tree, and the
+      # tests load from there -- same fetch the Pages/webOS/Wii jobs use.
+      - name: Fetch game assets
+        uses: ./.github/actions/fetch-game-assets
+
+      - name: Configure
+        run: cmake -G Ninja -B build/linux -DCMAKE_BUILD_TYPE=Debug -DPython3_EXECUTABLE="$FN_PYTHON"
+
+      - name: Build
+        run: cmake --build build/linux -j"$(nproc)"
+
+      # No GPU on the runner: Xvfb for the display, llvmpipe for GL.
+      - name: Test
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+        run: xvfb-run -a ctest --test-dir build/linux --output-on-failure -j"$(nproc)"
+
+      # Screenshots written by the GL tests -- the only way to see what a
+      # failing render test drew on the runner.
+      - name: Upload test screenshots
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-test-screenshots
+          path: build/linux/tests/**/screenshots/
+          if-no-files-found: ignore
+
+  flatpak:
+    name: Flatpak (${{ matrix.arch }})
+    # Native runner per arch; no QEMU.
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-24.04
+          - arch: aarch64
+            runner: ubuntu-24.04-arm
+    # flatpak-builder needs --privileged for its bubblewrap sandbox. The image
+    # is the freedesktop SDK, which already carries curl, unzip and md5sum for
+    # fetch-game-assets; the runtime/SDK the manifest names are installed by
+    # the action from Flathub.
+    container:
+      image: ghcr.io/flathub-infra/flatpak-github-actions:freedesktop-25.08
+      options: --privileged
+
+    # Needed only by the release-gated publish step at the end.
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout Source
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      # The manifest builds from this checkout, which must hold
+      # FruitNinjaBada/Data (see deploy/flatpak/README.md).
+      - name: Fetch game assets
+        uses: ./.github/actions/fetch-game-assets
+
+      - name: Build Flatpak bundle
+        uses: flatpak/flatpak-github-actions/flatpak-builder@v6
+        with:
+          manifest-path: deploy/flatpak/com.halfbrick.fruitninja.yml
+          bundle: fruit-ninja-${{ matrix.arch }}.flatpak
+          arch: ${{ matrix.arch }}
+          # Keyed on the manifest so a dependency pin change rebuilds the
+          # cached modules.
+          cache-key: flatpak-builder-${{ matrix.arch }}-${{ hashFiles('deploy/flatpak/**') }}
+
+      # ---- Release path (release event only) ----
+      - name: Publish Release
+        if: github.event_name == 'release'
+        uses: softprops/action-gh-release@v2
+        with:
+          # Adds assets to the release that triggered this run. webos.yml and
+          # wii.yml publish into the same release, so nothing here may replace
+          # the whole asset set (clear_attachments) or set body / body_path.
+          tag_name: ${{ github.event.release.tag_name }}
+          files: fruit-ninja-${{ matrix.arch }}.flatpak
