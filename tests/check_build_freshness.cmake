@@ -34,11 +34,14 @@ if(NOT DEFINED BUILD_DIR OR NOT DEFINED EXE_DIR)
 endif()
 
 # Project libraries only -- never third-party (_deps/vcpkg), whose timestamps
-# move for unrelated reasons.
+# move for unrelated reasons. The scenario tests' FN_TRACE_ENABLED library
+# clones (*_trace, tests/scenarios/CMakeLists.txt) are skipped too: only the
+# scenario exe links them, so in a parallel full build they can finish after
+# every other test exe and would flag the whole suite stale.
 file(GLOB_RECURSE _libs "${BUILD_DIR}/*.lib" "${BUILD_DIR}/*.a")
 set(_proj_libs "")
 foreach(_l IN LISTS _libs)
-    if(NOT "${_l}" MATCHES "(_deps|vcpkg|CMakeFiles)/")
+    if(NOT "${_l}" MATCHES "(_deps|vcpkg|CMakeFiles)/" AND NOT "${_l}" MATCHES "_trace\\.(a|lib)$")
         list(APPEND _proj_libs "${_l}")
     endif()
 endforeach()

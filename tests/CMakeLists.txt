@@ -104,7 +104,12 @@ endmacro()
 # This replaces the ~20 lines of boilerplate each test used to carry verbatim.
 #
 # Usage:
-#   fn_add_game_test(<target> <source> [NO_GL_CONTEXT])
+#   fn_add_game_test(<target> <source> [NO_GL_CONTEXT] [TRACE_LIBS])
+#
+# TRACE_LIBS links the FN_TRACE_ENABLED clones of the game/engine libraries
+# (fruit-ninja-game_trace / mortar_engine_trace, created by
+# tests/scenarios/CMakeLists.txt) instead of the normal ones, when those
+# clones exist; otherwise the flag is ignored and the normal libraries link.
 #
 # NO_GL_CONTEXT opts the target out of the automatic Mesa-llvmpipe ENVIRONMENT
 # wiring above -- only for targets that never call TestHarness::Init() /
@@ -145,11 +150,21 @@ macro(fn_add_game_test _target _source)
     target_compile_definitions(${_target} PRIVATE
         FN_TEST_SAVE_DIR="${CMAKE_CURRENT_BINARY_DIR}/save")
 
+    # ARGN can't be used with IN_LIST directly inside a macro (only ${ARGN}
+    # substitution works); copy it to a normal variable first.
+    set(_fn_agt_extra_args ${ARGN})
+
     # fn_link_game_engine_group (defined in the root CMakeLists.txt) wraps
     # fruit-ninja-game + mortar_engine in a GNU-ld --start-group/--end-group
     # on non-MSVC linkers -- see its definition for why the two static libs
-    # are mutually dependent.
-    fn_link_game_engine_group(${_target} PRIVATE)
+    # are mutually dependent. The trace clones only exist on GNU-ld hosts
+    # (Linux), so their group is spelled out directly.
+    if ("TRACE_LIBS" IN_LIST _fn_agt_extra_args AND TARGET fruit-ninja-game_trace)
+        target_link_libraries(${_target} PRIVATE
+            -Wl,--start-group fruit-ninja-game_trace mortar_engine_trace -Wl,--end-group)
+    else()
+        fn_link_game_engine_group(${_target} PRIVATE)
+    endif()
     target_link_libraries(${_target} PRIVATE SDL2::SDL2main)
 
     # Tests load assets from FN_STAGING_DATA_DIR (FN_DATA_DIR_PATH points there),
@@ -206,9 +221,6 @@ macro(fn_add_game_test _target _source)
         endif()
     endif()
 
-    # ARGN can't be used with IN_LIST directly inside a macro (only ${ARGN}
-    # substitution works); copy it to a normal variable first.
-    set(_fn_agt_extra_args ${ARGN})
     if (NOT "NO_GL_CONTEXT" IN_LIST _fn_agt_extra_args)
         set_property(GLOBAL APPEND PROPERTY FN_GL_CONTEXT_TEST_EXES ${_target})
     endif()
@@ -809,6 +821,11 @@ set_tests_properties(slash_input PROPERTIES TIMEOUT 30)
 if (NOT EMSCRIPTEN)
     add_subdirectory(scenes)
 endif()
+
+# Deterministic gameplay scenario traces compared against committed goldens
+# (behaviour regression gate). ctest label "trace" (+ "gl"). See
+# tests/scenarios/CMakeLists.txt and tests/golden/traces/README.md.
+add_subdirectory(scenarios)
 
 # GameModeScreen destructor UAF regression guard.
 # Exercises the back-out (QuitCallback) and mode-pick (ClassicModeCallback)
