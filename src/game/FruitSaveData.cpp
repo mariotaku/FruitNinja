@@ -37,6 +37,7 @@ const char* GetVersionString();
 #include <emscripten.h>
 #endif
 #include <ctime>
+#include "platform/DayClock.h"
 #include "game/GameWork.h"
 
 // ----------------------------------------------------------------------
@@ -361,7 +362,8 @@ const char* k_ModeNames[4] = {
 // 25569 = number of days from 1900-01-01 to 1970-01-01 (Unix epoch).
 int GetDaysSince1900() {
     static const int DAYS_FROM_1900_TO_EPOCH = 25569;
-    return (int)(time(nullptr) / 86400) + DAYS_FROM_1900_TO_EPOCH;
+    // Port specific: wall clock via FN::Platform_GetDayNumber (FN_FIXED_DAY test override).
+    return FN::Platform_GetDayNumber() + DAYS_FROM_1900_TO_EPOCH;
 }
 
 // Build "<modeName><suffix>" into out (small stack buffer).
