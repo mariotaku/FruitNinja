@@ -4,7 +4,7 @@ Binary-vs-port symbol coverage tools. The primary workflow (Docker cross-compile
 full diff report) lives in `run.sh` and the `classify.py` / `fix_signatures.py`
 scripts. The utilities below operate on existing outputs without requiring Docker.
 
-See also the `/symbol-diff` skill (`.claude/skills/symbol-diff.md`) for the full
+See also the `/symbol-diff` skill (`.claude/skills/symbol-diff/SKILL.md`) for the full
 step-by-step workflow.
 
 ## Scripts

@@ -12,7 +12,7 @@
 #
 #   bash tools/symbol-diff/run.sh
 #
-# Pre-requisite: bash tools/asm-verify/setup.sh (one-time fnverify image build)
+# Pre-requisite: bash tools/asm-verify/setup.sh (one-time fnverify-bada image build)
 #                + native build/host/_deps/tinyxml2-src/tinyxml2.h (i.e. cmake -B build
 #                has been configured at least once).
 #
@@ -30,7 +30,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
-IMAGE="${ASM_VERIFY_IMAGE:-fnverify}"
+IMAGE="${ASM_VERIFY_IMAGE:-fnverify-bada}"
 
 source "$SCRIPT_DIR/../lib/docker-paths.sh"
 PROJECT_ROOT_DOCKER="$(to_docker_path "$PROJECT_ROOT")"
