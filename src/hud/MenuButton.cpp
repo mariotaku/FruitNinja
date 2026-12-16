@@ -37,6 +37,7 @@
 #include <cstdint>
 #include <string>
 #include "game/GameWork.h"
+#include "debug/Trace.h"   // Port specific: trace tap (tests only)
 #include "hud/IngamePopup.h"
 
 namespace {
@@ -335,6 +336,7 @@ void MenuButton::CreateFruit() {
     e->Init(nullptr, (long)m_FruitType, nullptr);
     e->flags &= ~0x10;
     m_pEntity = e;
+    FN_TRACE("spawn", "kind=menu type=%d pos=(%.3f,%.3f)", (int)m_FruitType, e->pos.x, e->pos.y);
     // Binary: raw word store; entity may be Bomb. reinterpret_cast matches ARM str.
     m_pTrackedFruit = reinterpret_cast<Fruit*>(e);
     LOG_DEBUG("MENUBTN", "CreateFruit: m_pEntity=%p entityType=%d pos=(%.1f,%.1f)",
@@ -553,6 +555,7 @@ bool MenuButton::TouchReleased() {
     // interaction either way -- the old "#65 double-toggle" concern was an artifact of
     // the port's inverted Init default, not of this gate.
     if (m_FruitType < 0 && m_bClickOnRelease) {
+        FN_TRACE("menuclick", "type=%d pos=(%.3f,%.3f)", (int)m_FruitType, pos.x, pos.y);
         m_ClickCallback();
     } else if (m_pEntity != nullptr) {
         // v1.6.1 MenuButton::TouchReleased @0x0019a7f8 calls
@@ -758,6 +761,7 @@ void MenuButton::Update(float dt) {
                                  "FRUIT slice fired: fruitType=%d clickOnRelease=%d pos=(%.1f,%.1f) velMag=%.3f",
                                  m_FruitType, (int)m_bClickOnRelease,
                                  entity->pos.x, entity->pos.y, magSqr);
+                        FN_TRACE("menuclick", "type=%d pos=(%.3f,%.3f)", (int)m_FruitType, pos.x, pos.y);
                         m_ClickCallback();
                         // v1.6.1 MenuButton::Update @0x0019aa78: thunk 0x00105ec4 -> TutorialControl::ResetTutePos(nullptr).
                         // Unguarded in the binary (ldr r0,[r3,#0x16c]; bl) -- ResetTutePos
@@ -876,6 +880,7 @@ void MenuButton::Update(float dt) {
                     // KeyboardControl::Update @0x0018f0f4 clears it (bypassed in this
                     // port). Kept because the binary keeps the branch.
                     if (!m_bClickOnRelease && m_FruitType < 0) {
+                        FN_TRACE("menuclick", "type=%d pos=(%.3f,%.3f)", (int)m_FruitType, pos.x, pos.y);
                         m_ClickCallback();
                     }
                 } else {

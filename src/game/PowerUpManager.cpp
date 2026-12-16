@@ -17,6 +17,7 @@
 #include "game/GameWork.h"
 #include "hud/HUD.h"
 #include "game/WaveManager.h"
+#include "debug/Trace.h"   // Port specific: trace tap (tests only)
 
 // Binary file-static globals at 0x001f3d84..0x001f3da8.
 // Port-side: hoisted out of PowerUpManager so the binary-faithful 0x90
@@ -298,6 +299,8 @@ void PowerUpManager::ClearTimedPowers() {
 PowerUp* PowerUpManager::ActivatePower(uint32_t hash, _Vector3<float> position, float* purchaseExtra) {
     std::map<uint32_t, PowerUp*>::iterator it = m_AllPowerUps.find(hash);
     if (it == m_AllPowerUps.end()) return 0;
+    FN_TRACE("powerup", "hash=%08x pos=(%.3f,%.3f) purchase=%d", (unsigned int)hash,
+             position.x, position.y, purchaseExtra != 0 ? 1 : 0);
 
     std::map<uint32_t, PowerUp*>::iterator byHash = m_ActiveByHash.find(hash);
     PowerUp* clone = 0;

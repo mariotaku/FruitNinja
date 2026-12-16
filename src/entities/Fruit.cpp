@@ -45,6 +45,7 @@
 #include <cstring>
 #include <vector>
 #include "game/GameWork.h"
+#include "debug/Trace.h"   // Port specific: trace tap (tests only)
 
 // Binary static: critical/charged fruit blend-target colour for blade flash,
 // AND the CriticalFlash tint colour in CollisionResponse. Real value comes
@@ -1012,6 +1013,7 @@ void Fruit::KillFruit(bool doMissPenalty) {
                 static const uint32_t hDropped = StringHash("dropped");
                 game_work.m_SaveData->AddToTotal("dropped", hDropped, 1, false, false);
                 game_work.m_SaveData->AddToTotal(info->m_DropsKey, info->m_DropsHash, 1, false, false);
+                FN_TRACE("drop", "fruit=%s", Fruit::FruitTypeName(m_FruitType));
             } else if (Mortar::FailureEnabled(game_work.gameMode)) {
                 // Classic / Combo miss penalty (Zen falls through to no-op).
                 // bM_bPaused gate: binary GameUpdate @0x1cf9c4 `ldrb r3,[gctx,#0x5]; cmp; bne`
@@ -1025,6 +1027,8 @@ void Fruit::KillFruit(bool doMissPenalty) {
                     // v1.6.1 Fruit::KillFruit @0x001deba8: SFXPlay unguarded.
                     game_work.mGameSound->SFXPlay("gank", 1.0f, 1.0f);
                     game_work.missCount++;
+                    FN_TRACE("miss", "fruit=%s misses=%d", Fruit::FruitTypeName(m_FruitType),
+                             (int)game_work.missCount);
                     if (game_work.missCount > 2) {
                         // ASM-spec v1.6.1 Fruit::KillFruit @0x001deba8 -- combo reset only inside game-over branch
                         g_ComboCount  = 0;
@@ -1282,6 +1286,9 @@ int Fruit::CollisionResponse(Mortar::Entity* hitter,
     }
 
     const bool isCritical = (m_bCritical != 0);
+    FN_TRACE("slice", "fruit=%s crit=%d special=%d pos=(%.3f,%.3f) blade=%.3f",
+             Fruit::FruitTypeName(m_FruitType), (int)isCritical, (int)isSpecial,
+             pos.x, pos.y, bladeVel.Magnitude());
 
     // Blade speed clamp. Critical / special -> [6, 8]; normal -> [4, 8].
     float bladeSpeed = bladeVel.Magnitude() * SLICE_BLADE_SCALE;

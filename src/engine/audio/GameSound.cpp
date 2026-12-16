@@ -1,6 +1,7 @@
 // Analysed: 2026-05-04T08:00
 #include "audio/GameSound.h"
 #include "debug/Logger.h"
+#include "debug/Trace.h"   // Port specific: trace tap (tests only)
 #include <cstring>
 #include <cstdio>
 
@@ -73,6 +74,7 @@ int GameSound::FindFree() {
 MortarSound* GameSound::SFXPlay(const char* name, float vol, float gain,
                                  Mortar::Delegate1<bool, MortarSound*> finishCallback,
                                  float pitch) {
+    FN_TRACE("sfx", "name=%s vol=%.3f gain=%.3f pitch=%.3f", name ? name : "(null)", vol, gain, pitch);
     int i = FindFree();
     if (i == -1) {
         LOG_INFO("SFX", "SFXPlay('%s', vol=%.2f, gain=%.2f) -- NO FREE SLOT",

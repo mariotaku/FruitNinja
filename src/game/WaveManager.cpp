@@ -46,6 +46,7 @@
 #include <string>
 #include <vector>
 #include "game/GameWork.h"
+#include "debug/Trace.h"   // Port specific: trace tap (tests only)
 
 // Forward-declare; defined in CoinChanceinator.cpp.
 // WaveStructs.h has the full COIN_CHANCEINATOR layout; CoinChanceinator.h
@@ -1941,6 +1942,10 @@ void WaveManager::GetNextWave(int playerIdx) {
     for (int i = 0; i < wave->m_SpawnerCount; ++i)
         wave->m_pSpawners[i].Reset(wave->m_RevisitCounter);
 
+    FN_TRACE("wave", "n=%d mode=%d from=%d until=%d spawners=%d delay=%.3f wait=%.3f",
+             waveCount, gm, wave->m_ScoreThreshold, wave->m_EndScore,
+             wave->m_SpawnerCount, delay, wait);
+
     // v1.6.1 WaveManager::GetNextWave @0x0012573c (tail): per-wave reset of each
     // probability-override's budget counter + age-out of timed overrides.
     // Without this, freeze/frenzy/scorex2 OverideProbability (perWave=1) is consumed
@@ -2193,6 +2198,9 @@ Mortar::Entity* WaveManager::SpawnFruit(long count, long fruitType, SPAWNER_INFO
         float chuckDelay = (zOffset >= 0.0f) ? zOffset + 0.21f : 0.21f;
         f->Chuck(chuckDelay);
     }
+    FN_TRACE("spawn", "kind=fruit type=%s pos=(%.3f,%.3f,%.3f) vel=(%.3f,%.3f) place=%d",
+             Fruit::FruitTypeName(fruitType), f->pos.x, f->pos.y, f->pos.z,
+             f->vel.x, f->vel.y, (int)spawnType);
     return e;
 }
 
@@ -2311,6 +2319,9 @@ void WaveManager::SpawnBomb(long count, SPAWNER_INFO* spawner, int playerIdx) {
         // from the GOT and gameMode is read unguarded -- no Game::GetInstance here.
         if (game_work.gameMode == GAME_MODE_ARCADE)
             b->SetForPlayer(1);  // arcade single-player
+
+        FN_TRACE("spawn", "kind=bomb pos=(%.3f,%.3f,%.3f) vel=(%.3f,%.3f)",
+                 b->pos.x, b->pos.y, b->pos.z, b->vel.x, b->vel.y);
     }
 }
 

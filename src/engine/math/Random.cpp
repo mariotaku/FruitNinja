@@ -1,4 +1,5 @@
 #include "Random.h"
+#include "debug/Trace.h"   // Port specific: trace tap (tests only)
 
 namespace Math {
 
@@ -28,6 +29,7 @@ void Random::Seed(uint32_t seed) {
     m_State = (uint64_t)seed;  // low=seed, high=0 (zero-extends)
     m_Mult  = kMultiplier;
     m_Inc   = kIncrement;
+    FN_TRACE("rngseed", "src=%c seed=%u", this == &g_Random ? 'g' : 'w', (unsigned int)seed);
 }
 
 // ASM-verified: 2026-06-19T00:00Z v1.6.1 Math::Random::Rand32 @ 0x00121c2c..0x00121c74 (asm-inspector)
@@ -44,6 +46,7 @@ uint32_t Random::Rand32(uint32_t max) {
     if (max >= 1 && max <= 0xFFFFFFFE) {
         output = (uint32_t)(((uint64_t)max * (uint64_t)output) >> 32);
     }
+    FN_TRACE_RNG(this == &g_Random ? 'g' : 'w', max, output);
     return output;
 }
 
@@ -69,6 +72,7 @@ Random g_Random;
 // otherwise written by the ctor).
 void SeedGlobalRng(uint32_t seed) {
     g_Random = Random((uint64_t)seed);
+    FN_TRACE("rngseed", "src=g seed=%u", (unsigned int)seed);
 }
 
 } // namespace Math

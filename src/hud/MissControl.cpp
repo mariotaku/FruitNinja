@@ -24,6 +24,7 @@
 #include <cmath>
 #include "game/GameWork.h"
 #include "render/Layout.h"
+#include "debug/Trace.h"   // Port specific: trace tap (tests only)
 
 // Pool size: binary CreatePool(0xC, hud) = 12 slots. DIFFERS: was 9.
 static constexpr int MISS_POOL_SIZE = 12;
@@ -403,6 +404,7 @@ MissControl* MissControl::GetFree() {
 void MissControl::MakeCritical(_Vector3<float> pos, int playerIdx) {
     LOG_INFO("MissControl", "MakeCritical pos=(%.1f,%.1f,%.1f) player=%d this=%p",
              pos.x, pos.y, pos.z, playerIdx, static_cast<void*>(this));
+    FN_TRACE("bonus", "kind=critical pos=(%.3f,%.3f) player=%d", pos.x, pos.y, playerIdx);
     Init();
     m_Texture      = s_TexCritical;
     m_bFlashing     = 1;
@@ -441,6 +443,7 @@ void MissControl::MakeCritical(_Vector3<float> pos, int playerIdx) {
 void MissControl::MakeRare(_Vector3<float> pos) {
     LOG_INFO("MissControl", "MakeRare pos=(%.1f,%.1f,%.1f) this=%p",
              pos.x, pos.y, pos.z, static_cast<void*>(this));
+    FN_TRACE("bonus", "kind=rare pos=(%.3f,%.3f)", pos.x, pos.y);
     Init();
     m_Texture      = s_TexRare;
     m_bFlashing     = 1;
@@ -480,6 +483,8 @@ void MissControl::MakeRare(_Vector3<float> pos) {
 void MissControl::MakeCombo(_Vector3<float> pos, int comboCount, int entityType) {
     LOG_INFO("MissControl", "MakeCombo pos=(%.1f,%.1f,%.1f) count=%d entityType=%d this=%p",
              pos.x, pos.y, pos.z, comboCount, entityType, static_cast<void*>(this));
+    FN_TRACE("bonus", "kind=combo count=%d entity=%d pos=(%.3f,%.3f)", comboCount, entityType,
+             pos.x, pos.y);
     Init();
     // Texture pick uses CALLER's comboCount (before arcade override).
     // v1.6.1 MakeCombo @0x0019e630: idx computed before arcade m_ComboCount override.
