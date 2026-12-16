@@ -94,13 +94,17 @@ jobs:
         run: xvfb-run -a ctest --test-dir build/linux --output-on-failure -j"$(nproc)"
 
       # Screenshots written by the GL tests -- the only way to see what a
-      # failing render test drew on the runner.
-      - name: Upload test screenshots
+      # failing render test drew on the runner -- and the actual scenario
+      # traces (tests/golden/traces/README.md): diff them against the goldens,
+      # or commit them as the new goldens when the change is intentional.
+      - name: Upload test screenshots and traces
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: linux-test-screenshots
-          path: build/linux/tests/**/screenshots/
+          path: |
+            build/linux/tests/**/screenshots/
+            build/linux/tests/scenarios/traces/
           if-no-files-found: ignore
 
   flatpak:
