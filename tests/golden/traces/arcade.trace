@@ -1,0 +1,3166 @@
+0 scenario name=arcade seed=1 day=20000
+0 rngseed src=g seed=1
+0 state task=0 mode=0 paused=0 score=0 misses=0 main=-1 pause=-1 gameover=-1 screens=none
+1 state task=2 mode=0 paused=0 score=0 misses=0 main=-1 pause=-1 gameover=-1 screens=none
+3 state task=2 mode=0 paused=1 score=0 misses=0 main=0 pause=0 gameover=-1 screens=Main
+4 music song=Music-menu
+4 spawn kind=menu type=3 pos=(24.000,-66.000)
+4 spawn kind=menu type=9 pos=(-144.000,-65.000)
+4 spawn kind=menu type=28 pos=(0.000,0.000)
+4 rng src=g n=12 h=91cd1f7f
+4 rng src=w n=18 h=b53afebf
+13 state task=2 mode=0 paused=1 score=0 misses=0 main=1 pause=0 gameover=-1 screens=Main
+22 rng src=g n=46 h=90c29cea
+23 rng src=g n=23 h=49b2b4e0
+24 rng src=g n=46 h=492b2fd9
+25 rng src=g n=23 h=87fcfaca
+26 rng src=g n=23 h=9fd8354c
+27 rng src=g n=46 h=a29bd6cb
+28 rng src=g n=46 h=1c1d6ff3
+29 rng src=g n=23 h=87119c51
+30 rng src=g n=23 h=651c2dbb
+31 rng src=g n=23 h=72838704
+32 rng src=g n=46 h=3f02ee70
+33 rng src=g n=46 h=d96f37b3
+35 rng src=g n=46 h=35e29f0d
+36 rng src=g n=46 h=e8def88c
+37 rng src=g n=23 h=c9a9639b
+38 rng src=g n=46 h=51e73d22
+40 rng src=g n=46 h=4312f853
+41 rng src=g n=46 h=4ea75cdd
+42 rng src=g n=23 h=1a146e90
+43 rng src=g n=46 h=fec533d0
+44 rng src=g n=23 h=c18735bc
+45 rng src=g n=23 h=d3051f42
+46 rng src=g n=46 h=10f58311
+47 rng src=g n=23 h=9a88b515
+48 rng src=g n=23 h=d9b510af
+49 rng src=g n=46 h=ba365509
+50 rng src=g n=23 h=ce4ea9f4
+51 rng src=g n=46 h=9f02d4b6
+52 rng src=g n=46 h=3bf2ac7d
+54 rng src=g n=46 h=9873658a
+55 rng src=g n=23 h=3e2d6ecc
+56 rng src=g n=46 h=aa7a622b
+57 rng src=g n=23 h=6235a3af
+58 rng src=g n=23 h=4513607c
+59 rng src=g n=46 h=96dd6594
+60 rng src=g n=46 h=1d970af2
+61 rng src=g n=23 h=d04d3725
+62 rng src=g n=23 h=e55aa412
+63 rng src=g n=23 h=768afa08
+64 rng src=g n=46 h=b252696a
+65 input finger=0 act=down x=-46.000 y=-58.000
+65 rng src=g n=46 h=86ca3013
+66 input finger=0 act=move x=-22.667 y=-60.667
+66 rng src=g n=23 h=4925e522
+67 input finger=0 act=move x=0.667 y=-63.333
+67 slice fruit=watermelon crit=0 special=0 pos=(24.000,-66.000) blade=23.485
+67 sfx name=Impact-Watermelon vol=0.500 gain=1.000 pitch=0.000
+67 rng src=g n=1434 h=fe7d1247
+68 input finger=0 act=move x=24.000 y=-66.000
+68 rng src=g n=54 h=0a0a8895
+69 input finger=0 act=move x=47.333 y=-68.667
+69 sfx name=Clean-Slice-2 vol=1.000 gain=1.000 pitch=0.000
+69 menuclick type=3 pos=(24.000,-66.000)
+69 rngseed src=g seed=1035
+69 state task=2 mode=0 paused=1 score=0 misses=0 main=14 pause=0 gameover=-1 screens=Main
+69 rng src=g n=51 h=4824ebad
+69 rng src=w n=10 h=7acb4240
+70 input finger=0 act=move x=70.667 y=-71.333
+70 rng src=g n=46 h=a3b0b522
+71 input finger=0 act=move x=94.000 y=-74.000
+71 sfx name=Splatter-Medium-1 vol=1.000 gain=1.000 pitch=0.000
+71 rng src=g n=7 h=23ec589d
+72 input finger=0 act=up x=94.000 y=-74.000
+72 rng src=g n=46 h=d1d9e4e3
+73 rng src=g n=56 h=0438a553
+74 rng src=g n=23 h=553e3cf9
+75 rng src=g n=46 h=9ec26050
+76 rng src=g n=23 h=c15ee207
+77 rng src=g n=23 h=35a00c43
+78 state task=2 mode=0 paused=1 score=0 misses=0 main=14 pause=0 gameover=-1 screens=Main+GameMode
+78 rng src=g n=46 h=f618e54a
+79 rng src=g n=23 h=339be735
+80 rng src=g n=23 h=c1a8977e
+81 rng src=g n=46 h=b03c55a4
+82 rng src=g n=23 h=0521681c
+83 rng src=g n=46 h=27b1a442
+84 rng src=g n=46 h=e2dd88b9
+86 rng src=g n=46 h=2236ecff
+87 rng src=g n=23 h=5e8e09a4
+88 rng src=g n=46 h=09fedef3
+89 rng src=g n=46 h=a8137085
+91 rng src=g n=46 h=02aae3ac
+92 rng src=g n=46 h=b31c79f9
+93 rng src=g n=23 h=5b5b580d
+94 rng src=g n=23 h=bb92133f
+95 rng src=g n=46 h=11988716
+96 rng src=g n=23 h=35862a1b
+97 rng src=g n=46 h=fa583604
+98 rng src=g n=23 h=11e68c38
+99 rng src=g n=23 h=2f0525c9
+100 rng src=g n=46 h=020d7f0c
+101 rng src=g n=23 h=30ff83e7
+102 rng src=g n=46 h=371b9677
+103 rng src=g n=46 h=78dbb9b3
+105 rng src=g n=46 h=0ecb9c13
+106 rng src=g n=23 h=5e307d38
+107 rng src=g n=46 h=76590a4b
+108 rng src=g n=23 h=a46cd504
+109 rng src=g n=23 h=19b6c824
+110 rng src=g n=46 h=c0b15667
+111 rng src=g n=46 h=75aaa189
+112 rng src=g n=23 h=9023a64e
+113 rng src=g n=23 h=cf09d541
+114 rng src=g n=23 h=7e607c26
+115 rng src=g n=46 h=72a875d9
+116 rng src=g n=46 h=d9bd75fc
+118 rng src=g n=46 h=b64d3f89
+119 rng src=g n=46 h=99592411
+120 spawn kind=menu type=28 pos=(195.000,-110.000)
+120 spawn kind=menu type=3 pos=(-70.000,71.000)
+120 spawn kind=menu type=10 pos=(88.000,48.000)
+120 spawn kind=menu type=1 pos=(19.000,-76.000)
+120 rng src=g n=41 h=ea2bf5e4
+120 rng src=w n=25 h=f1c7135b
+121 rng src=g n=46 h=18224851
+122 rng src=g n=46 h=721dddf7
+123 rng src=g n=69 h=225aa928
+124 rng src=g n=92 h=5d43c443
+125 rng src=g n=46 h=b14892c6
+126 rng src=g n=69 h=ed141dc9
+127 rng src=g n=69 h=01fb1179
+128 rng src=g n=46 h=24bb92ff
+129 rng src=g n=23 h=2d002dcd
+130 rng src=g n=23 h=68bddcda
+131 rng src=g n=23 h=c0482f83
+132 rng src=g n=46 h=3c0938c6
+133 rng src=g n=46 h=c875b621
+135 rng src=g n=46 h=ad84bdbc
+136 rng src=g n=46 h=7af82e67
+137 rng src=g n=23 h=247bc746
+138 rng src=g n=46 h=5ac57795
+140 rng src=g n=46 h=db110323
+141 rng src=g n=46 h=404bf187
+142 rng src=g n=23 h=0763da3b
+143 rng src=g n=46 h=ba7924f5
+144 rng src=g n=23 h=7af504bc
+145 rng src=g n=23 h=4db6f49e
+146 rng src=g n=46 h=6bbfb001
+147 rng src=g n=23 h=4b9e9ba5
+148 rng src=g n=23 h=9d9c5a01
+149 rng src=g n=46 h=f42d8dc2
+150 rng src=g n=23 h=c5fe522a
+151 rng src=g n=46 h=fa9eece8
+152 rng src=g n=46 h=635e1cc9
+154 rng src=g n=46 h=d6b96995
+155 rng src=g n=23 h=b327da65
+156 rng src=g n=46 h=b48dbc2a
+157 rng src=g n=23 h=ed8279d5
+158 rng src=g n=23 h=c2a0490e
+159 rng src=g n=46 h=a7c019af
+160 rng src=g n=46 h=b35ff667
+161 rng src=g n=23 h=2f4d8e11
+162 rng src=g n=23 h=2e19c0d8
+163 rng src=g n=23 h=3c58ab41
+164 rng src=g n=46 h=58b8a7f3
+165 rng src=g n=46 h=822b2653
+166 rng src=g n=23 h=171ee743
+167 rng src=g n=23 h=1ae0c471
+168 rng src=g n=46 h=494296d5
+169 rng src=g n=23 h=86061b7f
+170 rng src=g n=46 h=9410903e
+172 rng src=g n=46 h=10f9975a
+173 rng src=g n=46 h=0d1db371
+174 rng src=g n=23 h=bc4da2b8
+175 rng src=g n=46 h=f0979098
+176 rng src=g n=23 h=6e4ece42
+177 rng src=g n=23 h=29c9e50c
+178 rng src=g n=46 h=7a72e93a
+179 rng src=g n=23 h=7784bdfd
+180 rng src=g n=23 h=ac9676e3
+181 input finger=0 act=down x=-51.000 y=-68.000
+181 rng src=g n=46 h=122598da
+182 input finger=0 act=move x=-27.667 y=-70.667
+182 rng src=g n=23 h=4cf7a1fd
+183 input finger=0 act=move x=-4.333 y=-73.333
+183 slice fruit=banana crit=0 special=0 pos=(19.000,-76.000) blade=23.485
+183 sfx name=Impact-Banana vol=0.500 gain=1.000 pitch=0.000
+183 rng src=g n=55 h=2392be29
+184 input finger=0 act=move x=19.000 y=-76.000
+184 rng src=g n=54 h=ebfa5cfc
+185 input finger=0 act=move x=42.333 y=-78.667
+185 sfx name=Clean-Slice-3 vol=1.000 gain=1.000 pitch=0.000
+185 menuclick type=1 pos=(19.000,-76.000)
+185 state task=2 mode=2 paused=1 score=0 misses=0 main=14 pause=0 gameover=-1 screens=Main+GameMode
+185 rng src=g n=34 h=1c15c666
+185 rng src=w n=10 h=30e24428
+186 input finger=0 act=move x=65.667 y=-81.333
+186 rngseed src=w seed=2215027366
+186 setscore score=0
+186 setmisses misses=0
+186 wave n=0 mode=2 from=0 until=0 spawners=1 delay=0.850 wait=0.000
+186 rng src=g n=48 h=edea9e47
+186 rng src=w n=2 h=42cef6ae
+187 input finger=0 act=move x=89.000 y=-84.000
+187 rng src=g n=23 h=131bfaa2
+188 input finger=0 act=up x=89.000 y=-84.000
+188 rng src=g n=46 h=d3479068
+189 rng src=g n=23 h=17c09d0a
+190 rng src=g n=23 h=02a1b14e
+191 rng src=g n=46 h=7ce01644
+193 rng src=g n=46 h=c4a73dc5
+194 rng src=g n=23 h=ffbc5470
+195 rng src=g n=46 h=320e1e93
+197 rng src=g n=46 h=aa1c25b5
+198 rng src=g n=46 h=a3cc4306
+200 rng src=g n=46 h=a96f4a26
+201 rng src=g n=23 h=34bbf9f4
+202 rng src=g n=23 h=ce71d264
+203 rng src=g n=23 h=12c77a47
+204 rng src=g n=46 h=fc0ea44f
+205 rng src=g n=46 h=9694f224
+207 rng src=g n=46 h=49c3290f
+208 rng src=g n=23 h=0bc1bf2e
+209 rng src=g n=23 h=af71bde5
+210 sfx name=Game-start vol=1.000 gain=1.000 pitch=0.000
+210 powerup hash=2f6297e5 pos=(0.000,0.000) purchase=0
+210 state task=2 mode=2 paused=0 score=0 misses=0 main=17 pause=0 gameover=-1 screens=Main
+210 rng src=g n=23 h=e70a81e3
+211 input finger=0 act=down x=-220.000 y=-40.000
+211 rng src=g n=46 h=9f0fba2a
+212 input finger=0 act=move x=-183.333 y=-38.333
+212 sfx name=Sword-swipe-6 vol=1.000 gain=1.000 pitch=0.000
+212 rng src=g n=48 h=eead16dd
+213 input finger=0 act=move x=-146.667 y=-36.667
+214 input finger=0 act=move x=-110.000 y=-35.000
+214 rng src=g n=46 h=ec3e18a0
+215 input finger=0 act=move x=-73.333 y=-33.333
+215 rng src=g n=23 h=54057055
+216 input finger=0 act=move x=-36.667 y=-31.667
+216 rng src=g n=23 h=bba32ab1
+217 input finger=0 act=move x=0.000 y=-30.000
+217 rng src=g n=23 h=77dbe924
+218 input finger=0 act=move x=36.667 y=-28.333
+218 rng src=g n=46 h=e3885d3f
+219 input finger=0 act=move x=73.333 y=-26.667
+220 input finger=0 act=move x=110.000 y=-25.000
+220 rng src=g n=46 h=064a71ae
+221 input finger=0 act=move x=146.667 y=-23.333
+221 rng src=g n=46 h=c926b4c5
+222 input finger=0 act=move x=183.333 y=-21.667
+222 rng src=g n=23 h=e0339d00
+223 input finger=0 act=move x=220.000 y=-20.000
+223 rng src=g n=23 h=ad47a66b
+224 input finger=0 act=up x=220.000 y=-20.000
+224 music song=background
+224 rng src=g n=23 h=77063bbd
+225 rng src=g n=46 h=4cc2c3b7
+227 rng src=g n=46 h=81b6f43d
+228 rng src=g n=46 h=0c83ab90
+229 rng src=g n=23 h=5cc3ccb9
+230 rng src=g n=23 h=9a631959
+231 rng src=g n=23 h=cc671735
+232 rng src=g n=46 h=3ff2a5e4
+234 rng src=g n=46 h=b824da6f
+235 rng src=g n=23 h=f27136e6
+236 rng src=g n=23 h=d7b52441
+237 rng src=g n=46 h=fd350df1
+241 input finger=0 act=down x=220.000 y=45.000
+242 input finger=0 act=move x=183.333 y=43.333
+242 sfx name=Sword-swipe-4 vol=1.000 gain=1.000 pitch=0.000
+242 rng src=g n=2 h=d2538da1
+243 input finger=0 act=move x=146.667 y=41.667
+243 wave n=1 mode=2 from=1 until=-2 spawners=1 delay=0.000 wait=1.300
+243 rng src=w n=2 h=6993d910
+244 input finger=0 act=move x=110.000 y=40.000
+245 input finger=0 act=move x=73.333 y=38.333
+246 input finger=0 act=move x=36.667 y=36.667
+247 input finger=0 act=move x=0.000 y=35.000
+248 input finger=0 act=move x=-36.667 y=33.333
+249 input finger=0 act=move x=-73.333 y=31.667
+250 input finger=0 act=move x=-110.000 y=30.000
+251 input finger=0 act=move x=-146.667 y=28.333
+252 input finger=0 act=move x=-183.333 y=26.667
+253 input finger=0 act=move x=-220.000 y=25.000
+254 input finger=0 act=up x=-220.000 y=25.000
+261 spawn kind=fruit type=apple_red pos=(-80.000,-220.000,0.000) vel=(1.431,10.950) place=0
+261 sfx name=Throw-fruit vol=1.000 gain=1.000 pitch=0.000
+261 rng src=w n=13 h=cba8e097
+271 input finger=0 act=down x=-220.000 y=-10.000
+272 input finger=0 act=move x=-183.333 y=-8.333
+272 sfx name=Sword-swipe-2 vol=1.000 gain=1.000 pitch=0.000
+272 rng src=g n=2 h=d0f82e2f
+273 input finger=0 act=move x=-146.667 y=-6.667
+274 input finger=0 act=move x=-110.000 y=-5.000
+275 input finger=0 act=move x=-73.333 y=-3.333
+276 input finger=0 act=move x=-36.667 y=-1.667
+276 spawn kind=fruit type=strawberry pos=(37.000,-210.000,0.000) vel=(-2.088,11.549) place=0
+276 sfx name=Throw-fruit vol=1.000 gain=1.000 pitch=0.000
+276 rng src=g n=23 h=cdfe56aa
+276 rng src=w n=13 h=c6888474
+277 input finger=0 act=move x=0.000 y=0.000
+278 input finger=0 act=move x=36.667 y=1.667
+278 rng src=g n=23 h=f50fb0d6
+279 input finger=0 act=move x=73.333 y=3.333
+280 input finger=0 act=move x=110.000 y=5.000
+280 rng src=g n=23 h=839362a2
+281 input finger=0 act=move x=146.667 y=6.667
+282 input finger=0 act=move x=183.333 y=8.333
+282 rng src=g n=23 h=c8b66a62
+283 input finger=0 act=move x=220.000 y=10.000
+284 input finger=0 act=up x=220.000 y=10.000
+284 rng src=g n=23 h=20a71df0
+286 rng src=g n=23 h=044fa87f
+288 rng src=g n=23 h=da0c9e29
+290 rng src=g n=23 h=629bb9e2
+291 rng src=g n=23 h=1c1ed32f
+292 spawn kind=fruit type=lime pos=(6.000,-211.000,0.000) vel=(0.000,10.318) place=0
+292 sfx name=Throw-fruit vol=1.000 gain=1.000 pitch=0.000
+292 rng src=g n=23 h=16e27aae
+292 rng src=w n=13 h=58159747
+293 rng src=g n=23 h=46dab51e
+294 rng src=g n=23 h=1722988e
+295 rng src=g n=23 h=012429d6
+296 rng src=g n=23 h=5505027b
+297 rng src=g n=23 h=0a460fc2
+298 rng src=g n=23 h=80fd7b30
+299 rng src=g n=23 h=ca9cacdb
+300 rng src=g n=23 h=e07c98d5
+301 input finger=0 act=down x=220.000 y=75.000
+301 rng src=g n=23 h=f2c7922e
+302 input finger=0 act=move x=183.333 y=73.333
+302 sfx name=Sword-swipe-6 vol=1.000 gain=1.000 pitch=0.000
+302 rng src=g n=25 h=3c43487b
+303 input finger=0 act=move x=146.667 y=71.667
+303 rng src=g n=23 h=8e3af482
+304 input finger=0 act=move x=110.000 y=70.000
+304 rng src=g n=23 h=14b2e961
+305 input finger=0 act=move x=73.333 y=68.333
+305 rng src=g n=23 h=1c6f5207
+306 input finger=0 act=move x=36.667 y=66.667
+306 rng src=g n=23 h=9409f587
+307 input finger=0 act=move x=0.000 y=65.000
+307 rng src=g n=46 h=b398fcdb
+308 input finger=0 act=move x=-36.667 y=63.333
+308 spawn kind=fruit type=watermelon pos=(-15.000,-235.000,0.000) vel=(1.501,11.484) place=0
+308 sfx name=Throw-fruit vol=1.000 gain=1.000 pitch=0.000
+308 rng src=g n=23 h=637d3022
+308 rng src=w n=13 h=0d49767f
+309 input finger=0 act=move x=-73.333 y=61.667
+309 rng src=g n=46 h=cce4b17f
+310 input finger=0 act=move x=-110.000 y=60.000
+310 rng src=g n=23 h=cd387eef
+311 input finger=0 act=move x=-146.667 y=58.333
+311 rng src=g n=46 h=70b7635e
+312 input finger=0 act=move x=-183.333 y=56.667
+312 rng src=g n=23 h=55e57750
+313 input finger=0 act=move x=-220.000 y=55.000
+313 rng src=g n=46 h=8e31ce5d
+314 input finger=0 act=up x=-220.000 y=55.000
+314 rng src=g n=23 h=bb8ef5ec
+315 rng src=g n=46 h=19941c1f
+316 rng src=g n=23 h=de9adbc4
+317 rng src=g n=46 h=6c992f43
+318 rng src=g n=23 h=36a22910
+319 rng src=g n=46 h=89a0618d
+320 rng src=g n=23 h=bf90e294
+321 rng src=g n=46 h=10853a4a
+322 rng src=g n=23 h=bc49c230
+323 rng src=g n=69 h=d921e1ee
+324 rng src=g n=23 h=acf12d9e
+325 rng src=g n=69 h=f22b7742
+326 rng src=g n=23 h=21fa56bd
+327 rng src=g n=69 h=9be3f4cd
+328 rng src=g n=23 h=81278f59
+329 rng src=g n=69 h=617b5ad4
+330 rng src=g n=23 h=d10ee076
+331 input finger=0 act=down x=-220.000 y=-70.000
+331 rng src=g n=69 h=a7c91289
+332 input finger=0 act=move x=-183.333 y=-68.333
+332 sfx name=Sword-swipe-5 vol=1.000 gain=1.000 pitch=0.000
+332 rng src=g n=25 h=0ff04a6c
+333 input finger=0 act=move x=-146.667 y=-66.667
+333 rng src=g n=69 h=abbab4c9
+334 input finger=0 act=move x=-110.000 y=-65.000
+334 rng src=g n=23 h=793eb05f
+335 input finger=0 act=move x=-73.333 y=-63.333
+335 rng src=g n=69 h=872520b0
+336 input finger=0 act=move x=-36.667 y=-61.667
+336 rng src=g n=23 h=942b2e34
+337 input finger=0 act=move x=0.000 y=-60.000
+337 slice fruit=watermelon crit=0 special=0 pos=(6.587,-90.522) blade=36.705
+337 sfx name=Impact-Watermelon vol=0.500 gain=1.000 pitch=0.000
+337 score points=1 delta=1 score=1 src=0
+337 state task=2 mode=2 paused=0 score=1 misses=0 main=17 pause=0 gameover=-1 screens=Main
+337 rng src=g n=1459 h=96371489
+338 input finger=0 act=move x=36.667 y=-58.333
+338 rng src=g n=23 h=56dbdb73
+339 input finger=0 act=move x=73.333 y=-56.667
+339 rng src=g n=54 h=4d1c552c
+340 input finger=0 act=move x=110.000 y=-55.000
+340 sfx name=Splatter-Medium-2 vol=1.000 gain=1.000 pitch=0.000
+340 sfx name=Clean-Slice-1 vol=1.000 gain=1.000 pitch=0.000
+340 rng src=g n=58 h=e95fe58a
+340 rng src=w n=8 h=391eaf45
+341 input finger=0 act=move x=146.667 y=-53.333
+341 rng src=g n=46 h=109b3ab6
+342 input finger=0 act=move x=183.333 y=-51.667
+342 rng src=g n=23 h=7eef936d
+343 input finger=0 act=move x=220.000 y=-50.000
+343 rng src=g n=52 h=ad4d2045
+344 input finger=0 act=up x=220.000 y=-50.000
+344 rng src=g n=38 h=d8c22040
+345 rng src=g n=46 h=5121d5bd
+346 rng src=g n=23 h=94828beb
+347 rng src=g n=46 h=e3793d7d
+348 rng src=g n=23 h=7e9caf23
+349 rng src=g n=46 h=f5e33f3e
+351 rng src=g n=69 h=fba718b7
+353 rng src=g n=69 h=18523291
+355 rng src=g n=69 h=dd1468fb
+357 rng src=g n=69 h=eb67153f
+359 rng src=g n=69 h=4e80ec7b
+361 input finger=0 act=down x=220.000 y=25.000
+361 rng src=g n=69 h=4504dc66
+362 input finger=0 act=move x=183.333 y=23.333
+362 sfx name=Sword-swipe-3 vol=1.000 gain=1.000 pitch=0.000
+362 rng src=g n=2 h=2602462a
+363 input finger=0 act=move x=146.667 y=21.667
+363 rng src=g n=69 h=feba2174
+364 input finger=0 act=move x=110.000 y=20.000
+365 input finger=0 act=move x=73.333 y=18.333
+365 rng src=g n=46 h=52ac140f
+366 input finger=0 act=move x=36.667 y=16.667
+366 slice fruit=apple_red crit=0 special=0 pos=(32.603,22.496) blade=36.704
+366 sfx name=Impact-Apple vol=0.500 gain=1.000 pitch=0.000
+366 score points=1 delta=1 score=2 src=0
+366 state task=2 mode=2 paused=0 score=2 misses=0 main=17 pause=0 gameover=-1 screens=Main
+366 rng src=g n=1091 h=909edcbb
+367 input finger=0 act=move x=0.000 y=15.000
+367 rng src=g n=32 h=dff1c8e6
+368 input finger=0 act=move x=-36.667 y=13.333
+368 rng src=g n=23 h=2f0a6a28
+369 input finger=0 act=move x=-73.333 y=11.667
+369 sfx name=Clean-Slice-2 vol=1.000 gain=1.000 pitch=0.000
+369 rng src=g n=47 h=00083144
+369 rng src=w n=9 h=94cc6078
+370 input finger=0 act=move x=-110.000 y=10.000
+370 sfx name=Splatter-Medium-1 vol=1.000 gain=1.000 pitch=0.000
+370 rng src=g n=31 h=088584ff
+371 input finger=0 act=move x=-146.667 y=8.333
+371 rng src=g n=23 h=4f55e2f5
+372 input finger=0 act=move x=-183.333 y=6.667
+372 rng src=g n=23 h=eb812f2e
+373 input finger=0 act=move x=-220.000 y=5.000
+373 rng src=g n=29 h=0ad24eec
+374 input finger=0 act=up x=-220.000 y=5.000
+374 rng src=g n=23 h=b6e03b45
+375 rng src=g n=23 h=7c511a9a
+376 rng src=g n=23 h=375c8e6d
+377 rng src=g n=23 h=d66ec999
+378 rng src=g n=23 h=6b2533f8
+379 rng src=g n=23 h=964023da
+380 rng src=g n=23 h=140997f9
+382 rng src=g n=46 h=7b993833
+384 wave n=2 mode=2 from=1 until=-2 spawners=1 delay=0.000 wait=1.300
+384 rng src=g n=46 h=867072b7
+384 rng src=w n=2 h=559d561e
+385 spawn kind=fruit type=plum pos=(15.000,-215.000,0.000) vel=(-1.315,11.517) place=0
+385 spawn kind=fruit type=pear pos=(-36.000,-220.000,0.000) vel=(-0.181,11.144) place=0
+385 spawn kind=fruit type=kiwifruit pos=(-87.000,-210.000,0.000) vel=(-0.542,11.130) place=0
+385 spawn kind=fruit type=watermelon pos=(-34.000,-235.000,0.000) vel=(-1.052,10.764) place=0
+385 sfx name=Throw-fruit vol=1.000 gain=1.000 pitch=0.000
+385 rng src=w n=52 h=f0bf491b
+386 rng src=g n=46 h=dded5da0
+388 rng src=g n=46 h=fabc497d
+390 rng src=g n=46 h=07eed40d
+391 input finger=0 act=down x=-220.000 y=40.000
+392 input finger=0 act=move x=-183.333 y=41.667
+392 sfx name=Sword-swipe-3 vol=1.000 gain=1.000 pitch=0.000
+392 rng src=g n=48 h=40e6f443
+393 input finger=0 act=move x=-146.667 y=43.333
+393 slice fruit=strawberry crit=0 special=0 pos=(-148.453,26.811) blade=36.705
+393 sfx name=Impact-Strawberry vol=0.500 gain=1.000 pitch=0.000
+393 score points=1 delta=1 score=3 src=0
+393 state task=2 mode=2 paused=0 score=3 misses=0 main=17 pause=0 gameover=-1 screens=Main
+393 rng src=g n=1413 h=50ab0e6f
+393 rng src=w n=1 h=92ad2773
+394 input finger=0 act=move x=-110.000 y=45.000
+394 rng src=g n=31 h=53b12c90
+395 input finger=0 act=move x=-73.333 y=46.667
+396 input finger=0 act=move x=-36.667 y=48.333
+396 sfx name=Clean-Slice-1 vol=1.000 gain=1.000 pitch=0.000
+396 rng src=g n=48 h=9a77dec2
+396 rng src=w n=9 h=f1918e1a
+397 input finger=0 act=move x=0.000 y=50.000
+398 input finger=0 act=move x=36.667 y=51.667
+398 rng src=g n=23 h=a478d228
+399 input finger=0 act=move x=73.333 y=53.333
+400 input finger=0 act=move x=110.000 y=55.000
+400 sfx name=Splatter-Medium-2 vol=1.000 gain=1.000 pitch=0.000
+400 rng src=g n=122 h=23f36abe
+401 input finger=0 act=move x=146.667 y=56.667
+402 input finger=0 act=move x=183.333 y=58.333
+402 rng src=g n=115 h=73656bca
+403 input finger=0 act=move x=220.000 y=60.000
+404 input finger=0 act=up x=220.000 y=60.000
+404 rng src=g n=115 h=1965407f
+406 rng src=g n=115 h=87a5c6c6
+408 rng src=g n=115 h=63956605
+410 rng src=g n=115 h=c9cea327
+412 rng src=g n=115 h=d18e3315
+414 rng src=g n=115 h=a9436d11
+416 rng src=g n=115 h=f1664937
+418 rng src=g n=115 h=da5a881d
+420 rng src=g n=115 h=90b6e956
+421 input finger=0 act=down x=220.000 y=-5.000
+422 input finger=0 act=move x=183.333 y=-6.667
+422 sfx name=Sword-swipe-5 vol=1.000 gain=1.000 pitch=0.000
+422 rng src=g n=117 h=7b10c71c
+423 input finger=0 act=move x=146.667 y=-8.333
+423 drop fruit=lime
+424 input finger=0 act=move x=110.000 y=-10.000
+424 rng src=g n=92 h=fcd8e4e2
+425 input finger=0 act=move x=73.333 y=-11.667
+426 input finger=0 act=move x=36.667 y=-13.333
+426 rng src=g n=92 h=a23f241c
+427 input finger=0 act=move x=0.000 y=-15.000
+428 input finger=0 act=move x=-36.667 y=-16.667
+428 slice fruit=pear crit=0 special=0 pos=(-40.744,3.469) blade=36.705
+428 sfx name=Impact-Apple vol=0.500 gain=1.000 pitch=0.000
+428 score points=1 delta=1 score=4 src=0
+428 slice fruit=watermelon crit=0 special=0 pos=(-61.595,-21.473) blade=36.705
+428 sfx name=Impact-Watermelon vol=0.500 gain=1.000 pitch=0.000
+428 score points=1 delta=1 score=5 src=0
+428 state task=2 mode=2 paused=0 score=5 misses=0 main=17 pause=0 gameover=-1 screens=Main
+428 rng src=g n=2518 h=9245358e
+428 rng src=w n=2 h=7cef1cf9
+429 input finger=0 act=move x=-73.333 y=-18.333
+430 input finger=0 act=move x=-110.000 y=-20.000
+430 rng src=g n=46 h=43b85289
+431 input finger=0 act=move x=-146.667 y=-21.667
+431 sfx name=Clean-Slice-1 vol=1.000 gain=1.000 pitch=0.000
+431 sfx name=Clean-Slice-3 vol=1.000 gain=1.000 pitch=0.000
+431 rng src=g n=67 h=93ac48ac
+431 rng src=w n=18 h=c14c1461
+432 input finger=0 act=move x=-183.333 y=-23.333
+432 rng src=g n=46 h=5d9deed0
+433 input finger=0 act=move x=-220.000 y=-25.000
+433 rng src=g n=8 h=111a050f
+434 input finger=0 act=up x=-220.000 y=-25.000
+434 rng src=g n=46 h=1baf2427
+435 sfx name=Splatter-Medium-2 vol=1.000 gain=1.000 pitch=0.000
+435 rng src=g n=45 h=ade76169
+436 rng src=g n=46 h=fa141502
+437 rng src=g n=6 h=276a98ba
+438 rng src=g n=52 h=70bb0758
+440 rng src=g n=46 h=ad226aa7
+442 rng src=g n=46 h=6f482c2c
+444 rng src=g n=46 h=d0b70bc3
+446 rng src=g n=46 h=6dc3aba0
+448 rng src=g n=46 h=66481ec4
+450 rng src=g n=46 h=5dc3610b
+451 input finger=0 act=down x=-220.000 y=-40.000
+451 sfx name=Pulp-drip-1 vol=1.000 gain=1.000 pitch=0.000
+451 rng src=g n=1 h=0677f096
+452 input finger=0 act=move x=-183.333 y=-38.333
+452 sfx name=Sword-swipe-5 vol=1.000 gain=1.000 pitch=0.000
+452 rng src=g n=48 h=9f188019
+453 input finger=0 act=move x=-146.667 y=-36.667
+454 input finger=0 act=move x=-110.000 y=-35.000
+454 rng src=g n=46 h=065e7302
+455 input finger=0 act=move x=-73.333 y=-33.333
+456 input finger=0 act=move x=-36.667 y=-31.667
+456 rng src=g n=46 h=781d88de
+457 input finger=0 act=move x=0.000 y=-30.000
+458 input finger=0 act=move x=36.667 y=-28.333
+458 rng src=g n=46 h=d7f579de
+459 input finger=0 act=move x=73.333 y=-26.667
+460 input finger=0 act=move x=110.000 y=-25.000
+460 rng src=g n=46 h=794fb954
+461 input finger=0 act=move x=146.667 y=-23.333
+462 input finger=0 act=move x=183.333 y=-21.667
+462 rng src=g n=46 h=efb1887a
+463 input finger=0 act=move x=220.000 y=-20.000
+464 input finger=0 act=up x=220.000 y=-20.000
+464 rng src=g n=46 h=045adb5d
+466 rng src=g n=46 h=0a53ff6c
+468 rng src=g n=46 h=cfa319e0
+470 rng src=g n=46 h=4bc6d560
+472 rng src=g n=46 h=d751f131
+475 rng src=g n=46 h=06d30496
+477 rng src=g n=46 h=074d5760
+479 rng src=g n=46 h=87bef0f5
+481 input finger=0 act=down x=220.000 y=45.000
+481 rng src=g n=46 h=3763bbfc
+482 input finger=0 act=move x=183.333 y=43.333
+482 wave n=3 mode=2 from=1 until=-2 spawners=1 delay=0.000 wait=1.300
+482 sfx name=Sword-swipe-1 vol=1.000 gain=1.000 pitch=0.000
+482 rng src=g n=2 h=7268021d
+482 rng src=w n=2 h=b6e3f1f8
+483 input finger=0 act=move x=146.667 y=41.667
+483 spawn kind=fruit type=coconut pos=(63.000,-230.000,0.000) vel=(0.873,10.735) place=0
+483 spawn kind=fruit type=mango pos=(142.000,-225.000,0.000) vel=(-0.356,10.957) place=0
+483 spawn kind=fruit type=strawberry pos=(-3.000,-210.000,0.000) vel=(-1.144,11.701) place=0
+483 sfx name=Throw-fruit vol=1.000 gain=1.000 pitch=0.000
+483 rng src=g n=46 h=a7205939
+483 rng src=w n=39 h=6df1fbc1
+484 input finger=0 act=move x=110.000 y=40.000
+485 input finger=0 act=move x=73.333 y=38.333
+485 rng src=g n=46 h=ab1396e4
+486 input finger=0 act=move x=36.667 y=36.667
+487 input finger=0 act=move x=0.000 y=35.000
+487 rng src=g n=46 h=a65b910e
+488 input finger=0 act=move x=-36.667 y=33.333
+489 input finger=0 act=move x=-73.333 y=31.667
+489 rng src=g n=46 h=3a94eca8
+490 input finger=0 act=move x=-110.000 y=30.000
+491 input finger=0 act=move x=-146.667 y=28.333
+491 slice fruit=kiwifruit crit=0 special=0 pos=(-130.137,42.658) blade=36.705
+491 sfx name=Impact-Kiwifruit vol=0.500 gain=1.000 pitch=0.000
+491 score points=1 delta=1 score=6 src=0
+491 state task=2 mode=2 paused=0 score=6 misses=0 main=17 pause=0 gameover=-1 screens=Main
+491 rng src=g n=1435 h=795fff7a
+491 rng src=w n=1 h=73b6a1d9
+492 input finger=0 act=move x=-183.333 y=26.667
+492 rng src=g n=8 h=ba410a19
+493 input finger=0 act=move x=-220.000 y=25.000
+493 rng src=g n=23 h=96c6b4b3
+494 input finger=0 act=up x=-220.000 y=25.000
+494 sfx name=Clean-Slice-1 vol=1.000 gain=1.000 pitch=0.000
+494 rng src=g n=24 h=b35c051f
+494 rng src=w n=8 h=34a5d6ec
+495 sfx name=Splatter-Medium-2 vol=1.000 gain=1.000 pitch=0.000
+495 rng src=g n=32 h=d175907e
+497 rng src=g n=23 h=9379e460
+498 rng src=g n=74 h=4521a18f
+499 rng src=g n=23 h=d4052fa6
+500 rng src=g n=69 h=02fdc147
+501 rng src=g n=23 h=4957a947
+502 rng src=g n=69 h=ef8d47cf
+503 rng src=g n=23 h=0be80c28
+504 rng src=g n=69 h=b69789dd
+505 rng src=g n=23 h=5e2f8265
+506 rng src=g n=69 h=ae98b939
+507 rng src=g n=23 h=e9e74b6c
+508 rng src=g n=69 h=a23232ee
+509 rng src=g n=23 h=ee84c909
+510 rng src=g n=69 h=cc024e4e
+511 input finger=0 act=down x=-220.000 y=-10.000
+511 rng src=g n=23 h=66a42000
+512 input finger=0 act=move x=-183.333 y=-8.333
+512 sfx name=Sword-swipe-5 vol=1.000 gain=1.000 pitch=0.000
+512 rng src=g n=71 h=bcac4109
+513 input finger=0 act=move x=-146.667 y=-6.667
+513 rng src=g n=23 h=3fe3a6e5
+514 input finger=0 act=move x=-110.000 y=-5.000
+514 rng src=g n=69 h=13c94315
+515 input finger=0 act=move x=-73.333 y=-3.333
+515 rng src=g n=23 h=5ad6fdda
+516 input finger=0 act=move x=-36.667 y=-1.667
+516 rng src=g n=69 h=9b8feb89
+517 input finger=0 act=move x=0.000 y=0.000
+517 slice fruit=strawberry crit=0 special=0 pos=(-24.287,-26.861) blade=36.705
+517 sfx name=Impact-Strawberry vol=0.500 gain=1.000 pitch=0.000
+517 score points=1 delta=1 score=7 src=0
+517 state task=2 mode=2 paused=0 score=7 misses=0 main=17 pause=0 gameover=-1 screens=Main
+517 rng src=g n=1436 h=4c69553f
+517 rng src=w n=1 h=98350993
+518 input finger=0 act=move x=36.667 y=1.667
+518 rng src=g n=54 h=01d25998
+519 input finger=0 act=move x=73.333 y=3.333
+519 rng src=g n=23 h=a2b7024e
+520 input finger=0 act=move x=110.000 y=5.000
+520 sfx name=Clean-Slice-1 vol=1.000 gain=1.000 pitch=0.000
+520 rng src=g n=78 h=cc06cc6a
+520 rng src=w n=9 h=f90afa00
+521 input finger=0 act=move x=146.667 y=6.667
+521 slice fruit=mango crit=0 special=0 pos=(134.173,-32.368) blade=36.705
+521 sfx name=Impact-Watermelon vol=0.500 gain=1.000 pitch=0.000
+521 score points=1 delta=1 score=8 src=0
+521 state task=2 mode=2 paused=0 score=8 misses=0 main=17 pause=0 gameover=-1 screens=Main
+521 rng src=g n=1435 h=3d5edb6a
+521 rng src=w n=1 h=c96ac30a
+522 input finger=0 act=move x=183.333 y=8.333
+522 rng src=g n=31 h=fa12f8aa
+523 input finger=0 act=move x=220.000 y=10.000
+523 rng src=g n=23 h=89c20e03
+524 input finger=0 act=up x=220.000 y=10.000
+524 sfx name=Splatter-Medium-2 vol=1.000 gain=1.000 pitch=0.000
+524 sfx name=Clean-Slice-3 vol=1.000 gain=1.000 pitch=0.000
+524 rng src=g n=71 h=40ceecb7
+524 rng src=w n=10 h=5134d3fc
+525 rng src=g n=29 h=26b77f39
+526 rng src=g n=23 h=8074e91e
+527 rng src=g n=23 h=f2733f89
+528 rng src=g n=38 h=9d51344a
+529 rng src=g n=23 h=6642752f
+530 rng src=g n=23 h=0c544570
+531 drop fruit=plum
+532 rng src=g n=23 h=eb372f99
+534 rng src=g n=23 h=d68ccba8
+536 rng src=g n=23 h=e993d352
+538 rng src=g n=23 h=7f96245c
+540 rng src=g n=23 h=c1495c2d
+541 input finger=0 act=down x=220.000 y=75.000
+542 input finger=0 act=move x=183.333 y=73.333
+542 sfx name=Sword-swipe-1 vol=1.000 gain=1.000 pitch=0.000
+542 rng src=g n=25 h=c1ad839f
+543 input finger=0 act=move x=146.667 y=71.667
+544 input finger=0 act=move x=110.000 y=70.000
+544 slice fruit=coconut crit=0 special=0 pos=(99.208,43.157) blade=36.705
+544 sfx name=Impact-Coconut-More-Attack vol=0.500 gain=1.000 pitch=0.000
+544 sfx name=Impact-Banana vol=0.500 gain=1.000 pitch=0.000
+544 score points=1 delta=1 score=9 src=0
+544 state task=2 mode=2 paused=0 score=9 misses=0 main=17 pause=0 gameover=-1 screens=Main
+544 rng src=g n=1413 h=da3af993
+544 rng src=w n=1 h=8b7db7d6
+545 input finger=0 act=move x=73.333 y=68.333
+546 input finger=0 act=move x=36.667 y=66.667
+547 input finger=0 act=move x=0.000 y=65.000
+547 sfx name=Clean-Slice-2 vol=1.000 gain=1.000 pitch=0.000
+547 rng src=g n=35 h=e53ff018
+547 rng src=w n=9 h=fd836465
+548 input finger=0 act=move x=-36.667 y=63.333
+548 sfx name=Pulp-drip-1 vol=1.000 gain=1.000 pitch=0.000
+548 rng src=g n=7 h=6430de92
+549 input finger=0 act=move x=-73.333 y=61.667
+550 input finger=0 act=move x=-110.000 y=60.000
+551 input finger=0 act=move x=-146.667 y=58.333
+551 rng src=g n=5 h=84d98c56
+552 input finger=0 act=move x=-183.333 y=56.667
+553 input finger=0 act=move x=-220.000 y=55.000
+554 input finger=0 act=up x=-220.000 y=55.000
+571 input finger=0 act=down x=-220.000 y=-70.000
+572 input finger=0 act=move x=-183.333 y=-68.333
+572 sfx name=Sword-swipe-4 vol=1.000 gain=1.000 pitch=0.000
+572 rng src=g n=2 h=d4e2b0b5
+573 input finger=0 act=move x=-146.667 y=-66.667
+574 input finger=0 act=move x=-110.000 y=-65.000
+575 input finger=0 act=move x=-73.333 y=-63.333
+576 input finger=0 act=move x=-36.667 y=-61.667
+577 input finger=0 act=move x=0.000 y=-60.000
+578 input finger=0 act=move x=36.667 y=-58.333
+579 input finger=0 act=move x=73.333 y=-56.667
+580 input finger=0 act=move x=110.000 y=-55.000
+580 wave n=4 mode=2 from=1 until=-2 spawners=2 delay=0.000 wait=1.300
+580 rng src=w n=3 h=51140ce1
+581 input finger=0 act=move x=146.667 y=-53.333
+582 input finger=0 act=move x=183.333 y=-51.667
+583 input finger=0 act=move x=220.000 y=-50.000
+584 input finger=0 act=up x=220.000 y=-50.000
+601 input finger=0 act=down x=220.000 y=25.000
+602 input finger=0 act=move x=183.333 y=23.333
+602 sfx name=Sword-swipe-3 vol=1.000 gain=1.000 pitch=0.000
+602 rng src=g n=2 h=ce3a1784
+603 input finger=0 act=move x=146.667 y=21.667
+604 input finger=0 act=move x=110.000 y=20.000
+605 input finger=0 act=move x=73.333 y=18.333
+606 input finger=0 act=move x=36.667 y=16.667
+607 input finger=0 act=move x=0.000 y=15.000
+608 input finger=0 act=move x=-36.667 y=13.333
+609 input finger=0 act=move x=-73.333 y=11.667
+610 input finger=0 act=move x=-110.000 y=10.000
+611 input finger=0 act=move x=-146.667 y=8.333
+612 input finger=0 act=move x=-183.333 y=6.667
+613 input finger=0 act=move x=-220.000 y=5.000
+614 input finger=0 act=up x=-220.000 y=5.000
+618 spawn kind=fruit type=scorex2 pos=(-300.000,-72.000,0.000) vel=(6.479,8.331) place=2
+618 sfx name=Throw-fruit vol=1.000 gain=1.000 pitch=0.000
+618 rng src=w n=14 h=ca1a0551
+631 input finger=0 act=down x=-220.000 y=40.000
+632 input finger=0 act=move x=-183.333 y=41.667
+632 spawn kind=fruit type=orange pos=(120.000,-220.000,0.000) vel=(-0.187,11.525) place=0
+632 sfx name=Throw-fruit vol=1.000 gain=1.000 pitch=0.000
+632 sfx name=Sword-swipe-6 vol=1.000 gain=1.000 pitch=0.000
+632 rng src=g n=2 h=205e32d2
+632 rng src=w n=13 h=72d484d8
+633 input finger=0 act=move x=-146.667 y=43.333
+634 input finger=0 act=move x=-110.000 y=45.000
+634 rng src=g n=46 h=9d008b66
+635 input finger=0 act=move x=-73.333 y=46.667
+636 input finger=0 act=move x=-36.667 y=48.333
+637 input finger=0 act=move x=0.000 y=50.000
+638 input finger=0 act=move x=36.667 y=51.667
+638 rng src=g n=46 h=f9aee537
+639 input finger=0 act=move x=73.333 y=53.333
+640 input finger=0 act=move x=110.000 y=55.000
+641 input finger=0 act=move x=146.667 y=56.667
+641 rng src=g n=46 h=7206676d
+642 input finger=0 act=move x=183.333 y=58.333
+643 input finger=0 act=move x=220.000 y=60.000
+644 input finger=0 act=up x=220.000 y=60.000
+645 rng src=g n=46 h=618edf9a
+647 rng src=g n=23 h=cdb4cc34
+648 rng src=g n=46 h=b1c6c36e
+649 rng src=g n=23 h=7ab5b2c7
+651 rng src=g n=23 h=21569120
+652 rng src=g n=46 h=83b9735e
+653 rng src=g n=23 h=26ba28e0
+655 rng src=g n=69 h=bdde3fba
+656 spawn kind=fruit type=banana pos=(116.000,-220.000,0.000) vel=(0.351,10.812) place=0
+656 sfx name=Throw-fruit vol=1.000 gain=1.000 pitch=0.000
+656 rng src=w n=14 h=6d95f86b
+657 rng src=g n=23 h=f7044a7e
+659 rng src=g n=69 h=6e0cede6
+661 input finger=0 act=down x=220.000 y=-5.000
+661 rng src=g n=23 h=fe2ac8f5
+662 input finger=0 act=move x=183.333 y=-6.667
+662 sfx name=Sword-swipe-4 vol=1.000 gain=1.000 pitch=0.000
+662 rng src=g n=48 h=a10ba6c0
+663 input finger=0 act=move x=146.667 y=-8.333
+663 rng src=g n=23 h=2ba29882
+664 input finger=0 act=move x=110.000 y=-10.000
+665 input finger=0 act=move x=73.333 y=-11.667
+665 rng src=g n=23 h=c4ac7cde
+666 input finger=0 act=move x=36.667 y=-13.333
+666 rng src=g n=46 h=c16ea964
+667 input finger=0 act=move x=0.000 y=-15.000
+667 rng src=g n=23 h=7de86bca
+668 input finger=0 act=move x=-36.667 y=-16.667
+669 input finger=0 act=move x=-73.333 y=-18.333
+669 rng src=g n=23 h=b18eb8a4
+670 input finger=0 act=move x=-110.000 y=-20.000
+670 rng src=g n=46 h=194068be
+671 input finger=0 act=move x=-146.667 y=-21.667
+671 rng src=g n=46 h=8e98ed8a
+672 input finger=0 act=move x=-183.333 y=-23.333
+673 input finger=0 act=move x=-220.000 y=-25.000
+673 rng src=g n=92 h=8198a54b
+674 input finger=0 act=up x=-220.000 y=-25.000
+675 rng src=g n=46 h=547dfcda
+677 rng src=g n=92 h=2110e419
+679 rng src=g n=46 h=8daeefdb
+680 rng src=g n=46 h=7803ce47
+681 rng src=g n=46 h=5c421a0a
+683 spawn kind=fruit type=apple_red pos=(-113.000,-220.000,0.000) vel=(2.499,10.027) place=0
+683 sfx name=Throw-fruit vol=1.000 gain=1.000 pitch=0.000
+683 rng src=g n=46 h=0bdf3b3b
+683 rng src=w n=13 h=d74d5fc1
+684 rng src=g n=46 h=d1cd7a20
+685 rng src=g n=46 h=cc69ef2a
+687 rng src=g n=92 h=fc6ac91b
+689 rng src=g n=46 h=1380164a
+691 input finger=0 act=down x=-220.000 y=-40.000
+691 rng src=g n=92 h=88b2cd72
+692 input finger=0 act=move x=-183.333 y=-38.333
+692 sfx name=Sword-swipe-1 vol=1.000 gain=1.000 pitch=0.000
+692 rng src=g n=2 h=1b70970b
+693 input finger=0 act=move x=-146.667 y=-36.667
+693 rng src=g n=46 h=98151947
+694 input finger=0 act=move x=-110.000 y=-35.000
+694 rng src=g n=46 h=79d9d451
+695 input finger=0 act=move x=-73.333 y=-33.333
+695 spawn kind=fruit type=pineapple pos=(-94.000,-225.000,0.000) vel=(2.674,10.730) place=0
+695 sfx name=Throw-fruit vol=1.000 gain=1.000 pitch=0.000
+695 rng src=g n=46 h=09d7fd60
+695 rng src=w n=13 h=347f6a84
+696 input finger=0 act=move x=-36.667 y=-31.667
+697 input finger=0 act=move x=0.000 y=-30.000
+697 rng src=g n=46 h=d295cdd4
+698 input finger=0 act=move x=36.667 y=-28.333
+698 rng src=g n=69 h=20e887f4
+699 input finger=0 act=move x=73.333 y=-26.667
+699 rng src=g n=46 h=31244b66
+700 input finger=0 act=move x=110.000 y=-25.000
+700 rng src=g n=23 h=9bf18d53
+701 input finger=0 act=move x=146.667 y=-23.333
+701 slice fruit=passionfruit crit=0 special=0 pos=(125.803,3.910) blade=36.705
+701 sfx name=Impact-watermelon vol=0.500 gain=1.000 pitch=0.000
+701 score points=1 delta=1 score=10 src=0
+701 state task=2 mode=2 paused=0 score=10 misses=0 main=17 pause=0 gameover=-1 screens=Main
+701 rng src=g n=1481 h=b7beedaf
+701 rng src=w n=1 h=793e83f9
+702 input finger=0 act=move x=183.333 y=-21.667
+702 rng src=g n=31 h=f8f6da86
+703 input finger=0 act=move x=220.000 y=-20.000
+703 rng src=g n=23 h=9b9343d8
+704 input finger=0 act=up x=220.000 y=-20.000
+704 sfx name=Splatter-Medium-2 vol=1.000 gain=1.000 pitch=0.000
+704 sfx name=Clean-Slice-2 vol=1.000 gain=1.000 pitch=0.000
+704 rng src=g n=55 h=d01ffb8c
+704 rng src=w n=10 h=e2f1b2b2
+705 rng src=g n=69 h=0e272a09
+706 rng src=g n=29 h=478abfa7
+707 rng src=g n=23 h=2433558a
+708 rng src=g n=28 h=d0588acf
+709 rng src=g n=69 h=4f583cb4
+710 rng src=g n=46 h=f82eedea
+711 rng src=g n=23 h=8138de64
+712 rng src=g n=92 h=2c60ddcb
+713 rng src=g n=23 h=4e628a83
+714 rng src=g n=46 h=b72e76a2
+715 rng src=g n=23 h=0418ebc6
+716 rng src=g n=92 h=53ecffd0
+717 rng src=g n=23 h=58bc71e4
+718 rng src=g n=46 h=5cdc142f
+719 rng src=g n=69 h=c4f152bb
+720 rng src=g n=46 h=786d776c
+721 input finger=0 act=down x=220.000 y=45.000
+722 input finger=0 act=move x=183.333 y=43.333
+722 sfx name=Sword-swipe-2 vol=1.000 gain=1.000 pitch=0.000
+722 rng src=g n=71 h=d0952b4b
+723 input finger=0 act=move x=146.667 y=41.667
+723 rng src=g n=46 h=b9231b08
+724 input finger=0 act=move x=110.000 y=40.000
+724 rng src=g n=69 h=92565a57
+725 input finger=0 act=move x=73.333 y=38.333
+726 input finger=0 act=move x=36.667 y=36.667
+726 rng src=g n=115 h=60a96b0f
+727 input finger=0 act=move x=0.000 y=35.000
+728 input finger=0 act=move x=-36.667 y=33.333
+728 rng src=g n=69 h=906682f5
+729 input finger=0 act=move x=-73.333 y=31.667
+730 input finger=0 act=move x=-110.000 y=30.000
+730 rng src=g n=115 h=2d4d6144
+731 input finger=0 act=move x=-146.667 y=28.333
+732 input finger=0 act=move x=-183.333 y=26.667
+732 wave n=5 mode=2 from=1 until=-2 spawners=1 delay=0.000 wait=1.300
+732 rng src=g n=69 h=c8bf43ad
+732 rng src=w n=3 h=643090f6
+733 input finger=0 act=move x=-220.000 y=25.000
+733 rng src=g n=46 h=988f3e86
+734 input finger=0 act=up x=-220.000 y=25.000
+734 drop fruit=scorex2
+734 rng src=g n=69 h=0a49ef33
+736 rng src=g n=69 h=648e2291
+738 rng src=g n=69 h=29fd64ed
+740 rng src=g n=69 h=daf5e440
+742 rng src=g n=69 h=93cb207d
+744 rng src=g n=69 h=0e622f6a
+746 rng src=g n=69 h=fd1edf5b
+748 rng src=g n=69 h=8bf69b60
+750 rng src=g n=69 h=682dd2d9
+751 input finger=0 act=down x=-220.000 y=-10.000
+752 input finger=0 act=move x=-183.333 y=-8.333
+752 sfx name=Sword-swipe-6 vol=1.000 gain=1.000 pitch=0.000
+752 rng src=g n=71 h=ef7194d6
+753 input finger=0 act=move x=-146.667 y=-6.667
+754 input finger=0 act=move x=-110.000 y=-5.000
+754 spawn kind=fruit type=orange pos=(12.000,-220.000,0.000) vel=(-1.238,10.838) place=0
+754 sfx name=Throw-fruit vol=1.000 gain=1.000 pitch=0.000
+754 rng src=g n=69 h=8f358b09
+754 rng src=w n=12 h=4e0db227
+755 input finger=0 act=move x=-73.333 y=-3.333
+756 input finger=0 act=move x=-36.667 y=-1.667
+756 rng src=g n=69 h=b50de1ee
+757 input finger=0 act=move x=0.000 y=0.000
+758 input finger=0 act=move x=36.667 y=1.667
+758 slice fruit=apple_red crit=0 special=0 pos=(20.167,30.331) blade=36.705
+758 sfx name=Impact-Apple vol=0.500 gain=1.000 pitch=0.000
+758 score points=1 delta=1 score=11 src=0
+758 state task=2 mode=2 paused=0 score=11 misses=0 main=17 pause=0 gameover=-1 screens=Main
+758 rng src=g n=1114 h=8cd95a30
+758 rng src=w n=1 h=faa07c81
+759 input finger=0 act=move x=73.333 y=3.333
+759 rng src=g n=9 h=6a350030
+760 input finger=0 act=move x=110.000 y=5.000
+760 rng src=g n=46 h=1cfcdf00
+761 input finger=0 act=move x=146.667 y=6.667
+761 sfx name=Clean-Slice-1 vol=1.000 gain=1.000 pitch=0.000
+761 rng src=g n=24 h=70d332ed
+761 rng src=w n=9 h=db26f05e
+762 input finger=0 act=move x=183.333 y=8.333
+762 rng src=g n=46 h=0d50b862
+763 input finger=0 act=move x=220.000 y=10.000
+764 input finger=0 act=up x=220.000 y=10.000
+764 rng src=g n=46 h=ab6bbafd
+766 rng src=g n=46 h=edcf2bc0
+768 rng src=g n=46 h=29f83e05
+769 rng src=g n=23 h=dc1e329b
+770 rng src=g n=46 h=229526c7
+771 rng src=g n=23 h=02c0b384
+772 rng src=g n=46 h=79841cac
+773 rng src=g n=23 h=6463d714
+774 rng src=g n=46 h=969060ec
+775 rng src=g n=23 h=65f2a006
+776 spawn kind=fruit type=orange pos=(82.000,-220.000,0.000) vel=(-2.503,10.795) place=0
+776 sfx name=Throw-fruit vol=1.000 gain=1.000 pitch=0.000
+776 rng src=g n=46 h=2a67fccb
+776 rng src=w n=12 h=e6f04a7e
+777 rng src=g n=23 h=da7f9dd6
+778 drop fruit=orange
+778 rng src=g n=23 h=f83660c1
+779 rng src=g n=23 h=6c8fbe6c
+780 rng src=g n=23 h=38ac305c
+781 input finger=0 act=down x=220.000 y=75.000
+781 rng src=g n=23 h=b2045dbd
+782 input finger=0 act=move x=183.333 y=73.333
+782 sfx name=Sword-swipe-5 vol=1.000 gain=1.000 pitch=0.000
+782 rng src=g n=25 h=c5508879
+783 input finger=0 act=move x=146.667 y=71.667
+783 rng src=g n=23 h=1fc0cab5
+784 input finger=0 act=move x=110.000 y=70.000
+785 input finger=0 act=move x=73.333 y=68.333
+785 slice fruit=pineapple crit=0 special=0 pos=(82.446,47.633) blade=36.705
+785 sfx name=Impact-Pineapple vol=0.500 gain=1.000 pitch=0.000
+785 score points=1 delta=1 score=12 src=0
+785 state task=2 mode=2 paused=0 score=12 misses=0 main=17 pause=0 gameover=-1 screens=Main
+785 rng src=g n=1435 h=3286c23a
+785 rng src=w n=1 h=f7dc8b71
+786 input finger=0 act=move x=36.667 y=66.667
+786 rng src=g n=8 h=05762c94
+787 input finger=0 act=move x=0.000 y=65.000
+787 rng src=g n=23 h=4d112a46
+788 input finger=0 act=move x=-36.667 y=63.333
+788 sfx name=Splatter-Medium-2 vol=1.000 gain=1.000 pitch=0.000
+788 sfx name=Clean-Slice-1 vol=1.000 gain=1.000 pitch=0.000
+788 rng src=g n=30 h=8ff7001b
+788 rng src=w n=9 h=58175646
+789 input finger=0 act=move x=-73.333 y=61.667
+789 rng src=g n=23 h=69d5e2c8
+790 input finger=0 act=move x=-110.000 y=60.000
+791 input finger=0 act=move x=-146.667 y=58.333
+791 rng src=g n=46 h=0339d2db
+792 input finger=0 act=move x=-183.333 y=56.667
+792 rng src=g n=10 h=2c40aa54
+793 input finger=0 act=move x=-220.000 y=55.000
+793 rng src=g n=46 h=300363b3
+794 input finger=0 act=up x=-220.000 y=55.000
+795 rng src=g n=46 h=325b84b0
+797 rng src=g n=46 h=4986c9fe
+799 spawn kind=fruit type=orange pos=(-115.000,-220.000,0.000) vel=(1.904,11.611) place=0
+799 sfx name=Throw-fruit vol=1.000 gain=1.000 pitch=0.000
+799 rng src=g n=46 h=ac49d9c1
+799 rng src=w n=12 h=fb09f0fd
+801 rng src=g n=46 h=bc11e64b
+803 rng src=g n=46 h=724d30c4
+805 rng src=g n=46 h=a622f92f
+807 rng src=g n=46 h=7bb60170
+809 rng src=g n=46 h=95302707
+811 input finger=0 act=down x=-220.000 y=-70.000
+811 rng src=g n=46 h=fd413e1f
+812 input finger=0 act=move x=-183.333 y=-68.333
+812 sfx name=Sword-swipe-6 vol=1.000 gain=1.000 pitch=0.000
+812 rng src=g n=2 h=0ff44598
+813 input finger=0 act=move x=-146.667 y=-66.667
+813 rng src=g n=46 h=4bc8c7e6
+814 input finger=0 act=move x=-110.000 y=-65.000
+814 rng src=g n=23 h=a2afb107
+815 input finger=0 act=move x=-73.333 y=-63.333
+815 rng src=g n=46 h=fe29d5df
+816 input finger=0 act=move x=-36.667 y=-61.667
+816 rng src=g n=23 h=ea9bb9c5
+817 input finger=0 act=move x=0.000 y=-60.000
+817 rng src=g n=46 h=149b5fcc
+818 input finger=0 act=move x=36.667 y=-58.333
+818 rng src=g n=23 h=69ee8eaa
+819 input finger=0 act=move x=73.333 y=-56.667
+819 rng src=g n=46 h=df8966e3
+820 input finger=0 act=move x=110.000 y=-55.000
+820 rng src=g n=23 h=4072da4a
+821 input finger=0 act=move x=146.667 y=-53.333
+821 spawn kind=fruit type=orange pos=(8.000,-220.000,0.000) vel=(1.512,10.265) place=0
+821 sfx name=Throw-fruit vol=1.000 gain=1.000 pitch=0.000
+821 rng src=g n=46 h=b5de5e41
+821 rng src=w n=12 h=40a4aee5
+822 input finger=0 act=move x=183.333 y=-51.667
+822 rng src=g n=23 h=ae784044
+823 input finger=0 act=move x=220.000 y=-50.000
+823 rng src=g n=46 h=e03a8488
+824 input finger=0 act=up x=220.000 y=-50.000
+824 rng src=g n=23 h=d4098643
+825 rng src=g n=46 h=367339c6
+826 rng src=g n=23 h=ba4ec76e
+827 rng src=g n=46 h=0c95263c
+828 rng src=g n=23 h=3ad65c5d
+829 rng src=g n=46 h=4830d8d5
+830 rng src=g n=23 h=ebf480fd
+831 rng src=g n=46 h=a4f7ac6d
+832 rng src=g n=23 h=51aa5508
+833 rng src=g n=46 h=2a878fe2
+834 rng src=g n=23 h=e1eafa38
+835 rng src=g n=46 h=16a52482
+836 rng src=g n=46 h=f9d8ab61
+837 rng src=g n=46 h=4faec699
+838 rng src=g n=46 h=ee65a776
+839 rng src=g n=46 h=1b0e389d
+840 rng src=g n=46 h=1414c0bf
+841 input finger=0 act=down x=220.000 y=25.000
+841 rng src=g n=46 h=80008946
+842 input finger=0 act=move x=183.333 y=23.333
+842 sfx name=Sword-swipe-5 vol=1.000 gain=1.000 pitch=0.000
+842 rng src=g n=48 h=cc4b2bcc
+843 input finger=0 act=move x=146.667 y=21.667
+843 rng src=g n=23 h=9f2fa869
+844 input finger=0 act=move x=110.000 y=20.000
+844 rng src=g n=69 h=49d9f6ac
+845 input finger=0 act=move x=73.333 y=18.333
+845 rng src=g n=23 h=1992a76e
+846 input finger=0 act=move x=36.667 y=16.667
+846 rng src=g n=69 h=18c2ac55
+847 input finger=0 act=move x=0.000 y=15.000
+847 rng src=g n=23 h=1524128a
+848 input finger=0 act=move x=-36.667 y=13.333
+848 rng src=g n=69 h=24117e35
+849 input finger=0 act=move x=-73.333 y=11.667
+849 rng src=g n=23 h=e8cdeeb5
+850 input finger=0 act=move x=-110.000 y=10.000
+850 rng src=g n=69 h=30d4eb62
+851 input finger=0 act=move x=-146.667 y=8.333
+851 rng src=g n=23 h=2c9397ef
+852 input finger=0 act=move x=-183.333 y=6.667
+852 rng src=g n=69 h=73f31617
+853 input finger=0 act=move x=-220.000 y=5.000
+853 rng src=g n=23 h=f458919d
+854 input finger=0 act=up x=-220.000 y=5.000
+854 rng src=g n=69 h=fc52a73e
+855 rng src=g n=23 h=475c6fad
+856 rng src=g n=69 h=285c1344
+857 rng src=g n=23 h=e7bebd4b
+858 rng src=g n=69 h=44844737
+859 rng src=g n=23 h=60b5d284
+860 rng src=g n=69 h=8a1801e9
+861 rng src=g n=23 h=e0830d61
+862 rng src=g n=69 h=cf9a2951
+863 rng src=g n=23 h=78c89704
+864 rng src=g n=69 h=5e77f7df
+866 rng src=g n=92 h=1a11e49b
+868 rng src=g n=92 h=a4f1d453
+870 rng src=g n=92 h=24c3ca28
+871 input finger=0 act=down x=-220.000 y=40.000
+871 wave n=6 mode=2 from=1 until=-2 spawners=1 delay=0.000 wait=1.300
+871 rng src=w n=2 h=55516a47
+872 input finger=0 act=move x=-183.333 y=41.667
+872 sfx name=Sword-swipe-4 vol=1.000 gain=1.000 pitch=0.000
+872 rng src=g n=94 h=3aa923d5
+873 input finger=0 act=move x=-146.667 y=43.333
+874 input finger=0 act=move x=-110.000 y=45.000
+874 slice fruit=orange crit=0 special=0 pos=(-100.111,36.045) blade=36.705
+874 sfx name=Impact-Orange vol=0.500 gain=1.000 pitch=0.000
+874 score points=1 delta=1 score=13 src=0
+874 state task=2 mode=2 paused=0 score=13 misses=0 main=17 pause=0 gameover=-1 screens=Main
+874 rng src=g n=1482 h=579041f1
+874 rng src=w n=1 h=e2d96684
+875 input finger=0 act=move x=-73.333 y=46.667
+876 input finger=0 act=move x=-36.667 y=48.333
+876 rng src=g n=69 h=0ec3eb8a
+877 input finger=0 act=move x=0.000 y=50.000
+877 sfx name=Clean-Slice-3 vol=1.000 gain=1.000 pitch=0.000
+877 rng src=g n=32 h=fca9f1c7
+877 rng src=w n=9 h=18b25626
+878 input finger=0 act=move x=36.667 y=51.667
+878 rng src=g n=69 h=37b1301c
+879 input finger=0 act=move x=73.333 y=53.333
+879 slice fruit=orange crit=0 special=0 pos=(66.843,28.035) blade=36.705
+879 sfx name=Impact-Orange vol=0.500 gain=1.000 pitch=0.000
+879 score points=1 delta=1 score=14 src=0
+879 state task=2 mode=2 paused=0 score=14 misses=0 main=17 pause=0 gameover=-1 screens=Main
+879 rng src=g n=1413 h=1ef763d5
+879 rng src=w n=1 h=8b7db7d6
+880 input finger=0 act=move x=110.000 y=55.000
+880 rng src=g n=46 h=007e5d2e
+881 input finger=0 act=move x=146.667 y=56.667
+881 sfx name=Splatter-Medium-1 vol=1.000 gain=1.000 pitch=0.000
+881 rng src=g n=12 h=7ce209bf
+882 input finger=0 act=move x=183.333 y=58.333
+882 sfx name=Clean-Slice-1 vol=1.000 gain=1.000 pitch=0.000
+882 rng src=g n=82 h=9004d53a
+882 rng src=w n=10 h=6d4bfca1
+883 input finger=0 act=move x=220.000 y=60.000
+884 input finger=0 act=up x=220.000 y=60.000
+884 rng src=g n=46 h=acb72a77
+886 rng src=g n=62 h=7dc78454
+888 rng src=g n=23 h=ebb108f0
+889 rng src=g n=23 h=e473eeee
+890 spawn kind=bomb pos=(59.000,-215.000,32.000) vel=(-0.536,10.991)
+890 sfx name=Throw-bomb vol=1.000 gain=1.000 pitch=0.000
+890 rng src=g n=23 h=5a98342c
+890 rng src=w n=8 h=52c03bb1
+891 drop fruit=orange
+891 rng src=g n=23 h=9d5ceafb
+893 rng src=g n=23 h=4997f4b2
+895 rng src=g n=23 h=d41eadea
+897 rng src=g n=23 h=54a027bc
+898 sfx name=Pulp-drip-1 vol=1.000 gain=1.000 pitch=0.000
+898 rng src=g n=1 h=0677f096
+899 rng src=g n=23 h=69156b59
+901 input finger=0 act=down x=220.000 y=-5.000
+901 rng src=g n=23 h=fbf4366c
+902 input finger=0 act=move x=183.333 y=-6.667
+902 sfx name=Sword-swipe-2 vol=1.000 gain=1.000 pitch=0.000
+902 rng src=g n=2 h=aa208b51
+903 input finger=0 act=move x=146.667 y=-8.333
+903 rng src=g n=23 h=51b70f96
+904 input finger=0 act=move x=110.000 y=-10.000
+904 rng src=g n=46 h=69fe28a5
+905 input finger=0 act=move x=73.333 y=-11.667
+905 rng src=g n=46 h=88daa3d3
+906 input finger=0 act=move x=36.667 y=-13.333
+906 rng src=g n=23 h=0e5f273d
+907 input finger=0 act=move x=0.000 y=-15.000
+907 rng src=g n=46 h=556da79f
+908 input finger=0 act=move x=-36.667 y=-16.667
+908 rng src=g n=46 h=88c5e80c
+909 input finger=0 act=move x=-73.333 y=-18.333
+909 spawn kind=bomb pos=(73.000,-215.000,32.000) vel=(1.044,10.682)
+909 sfx name=Throw-bomb vol=1.000 gain=1.000 pitch=0.000
+909 sfx name=Bomb-Fuse vol=0.000 gain=1.000 pitch=0.000
+909 rng src=g n=23 h=091c0348
+909 rng src=w n=8 h=b48a80b6
+910 input finger=0 act=move x=-110.000 y=-20.000
+910 rng src=g n=46 h=517f7b7a
+911 input finger=0 act=move x=-146.667 y=-21.667
+911 rng src=g n=69 h=35cfbab5
+912 input finger=0 act=move x=-183.333 y=-23.333
+912 rng src=g n=23 h=be935ae5
+913 input finger=0 act=move x=-220.000 y=-25.000
+913 rng src=g n=46 h=659624d5
+914 input finger=0 act=up x=-220.000 y=-25.000
+914 rng src=g n=23 h=deb09023
+915 rng src=g n=69 h=ed6ae6a3
+917 rng src=g n=69 h=24e17194
+918 rng src=g n=46 h=873d50df
+919 rng src=g n=23 h=b8498fc6
+920 rng src=g n=46 h=40baeea6
+921 rng src=g n=46 h=ae86035c
+922 rng src=g n=46 h=15d5488e
+923 rng src=g n=69 h=57065346
+924 rng src=g n=69 h=533fd86c
+925 rng src=g n=69 h=8accaf10
+926 rng src=g n=46 h=f7d60939
+927 rng src=g n=115 h=7ad44a5e
+928 rng src=g n=23 h=41cef9c3
+929 spawn kind=fruit type=mango pos=(-99.000,-225.000,0.000) vel=(-0.533,10.944) place=0
+929 sfx name=Throw-fruit vol=1.000 gain=1.000 pitch=0.000
+929 rng src=g n=115 h=6fe83e27
+929 rng src=w n=13 h=2d6e2b78
+930 rng src=g n=46 h=9f16688e
+931 input finger=0 act=down x=-220.000 y=-40.000
+931 rng src=g n=92 h=b39965cc
+932 input finger=0 act=move x=-183.333 y=-38.333
+932 sfx name=Sword-swipe-4 vol=1.000 gain=1.000 pitch=0.000
+932 rng src=g n=48 h=957aa4fc
+933 input finger=0 act=move x=-146.667 y=-36.667
+933 rng src=g n=69 h=ac0f9d11
+934 input finger=0 act=move x=-110.000 y=-35.000
+934 rng src=g n=92 h=43ec5eef
+935 input finger=0 act=move x=-73.333 y=-33.333
+935 rng src=g n=46 h=ee222232
+936 input finger=0 act=move x=-36.667 y=-31.667
+936 rng src=g n=69 h=efe08b43
+937 input finger=0 act=move x=0.000 y=-30.000
+937 rng src=g n=92 h=8419327d
+938 input finger=0 act=move x=36.667 y=-28.333
+938 rng src=g n=46 h=de9a68e0
+939 input finger=0 act=move x=73.333 y=-26.667
+939 rng src=g n=92 h=c3a747c4
+940 input finger=0 act=move x=110.000 y=-25.000
+940 rng src=g n=46 h=42cdb842
+941 input finger=0 act=move x=146.667 y=-23.333
+941 rng src=g n=92 h=2bec0cfb
+942 input finger=0 act=move x=183.333 y=-21.667
+942 rng src=g n=46 h=d02542fc
+943 input finger=0 act=move x=220.000 y=-20.000
+943 rng src=g n=92 h=2c545b8d
+944 input finger=0 act=up x=220.000 y=-20.000
+944 rng src=g n=69 h=fdc0ce13
+945 rng src=g n=92 h=593851b9
+946 drop fruit=orange
+946 rng src=g n=92 h=dbdabdea
+947 rng src=g n=46 h=67dc093e
+948 spawn kind=fruit type=kiwifruit pos=(-7.000,-210.000,0.000) vel=(-1.581,10.731) place=0
+948 sfx name=Throw-fruit vol=1.000 gain=1.000 pitch=0.000
+948 rng src=g n=92 h=698d4d07
+948 rng src=w n=13 h=9f722d64
+949 rng src=g n=46 h=93cfa7e6
+950 rng src=g n=92 h=d6495b0b
+951 rng src=g n=46 h=2237491d
+952 rng src=g n=92 h=23cfd577
+953 rng src=g n=46 h=ff91cf4b
+954 rng src=g n=92 h=ced88fca
+955 rng src=g n=46 h=62140a07
+956 rng src=g n=92 h=8e1c5d24
+957 rng src=g n=69 h=f0f7129b
+958 rng src=g n=69 h=7e270238
+959 rng src=g n=69 h=f46f5a2d
+960 rng src=g n=46 h=faf8f5bd
+961 input finger=0 act=down x=220.000 y=45.000
+961 rng src=g n=92 h=4c70eacf
+962 input finger=0 act=move x=183.333 y=43.333
+962 sfx name=Sword-swipe-3 vol=1.000 gain=1.000 pitch=0.000
+962 rng src=g n=71 h=569974d7
+963 input finger=0 act=move x=146.667 y=41.667
+963 rng src=g n=92 h=65917676
+964 input finger=0 act=move x=110.000 y=40.000
+964 bombhit menu=0 blade=1 pos=(110.982,38.162)
+964 sfx name=menu-bomb vol=1.000 gain=1.000 pitch=0.000
+964 score points=-10 delta=-10 score=4 src=0
+964 state task=2 mode=2 paused=0 score=4 misses=0 main=17 pause=0 gameover=-1 screens=Main
+964 rng src=g n=69 h=f1d00872
+965 input finger=0 act=move x=73.333 y=38.333
+965 rng src=g n=69 h=79293fa9
+966 input finger=0 act=move x=36.667 y=36.667
+966 rng src=g n=69 h=2a99d01d
+967 input finger=0 act=move x=0.000 y=35.000
+967 rng src=g n=23 h=f7535025
+968 input finger=0 act=move x=-36.667 y=33.333
+968 rng src=g n=93 h=9f576110
+969 input finger=0 act=move x=-73.333 y=31.667
+969 rng src=g n=46 h=284807f9
+970 input finger=0 act=move x=-110.000 y=30.000
+970 rng src=g n=46 h=e7e6f87b
+971 input finger=0 act=move x=-146.667 y=28.333
+971 rng src=g n=69 h=47525085
+972 input finger=0 act=move x=-183.333 y=26.667
+972 rng src=g n=46 h=03d5cf59
+973 input finger=0 act=move x=-220.000 y=25.000
+973 rng src=g n=93 h=b95cdb07
+974 input finger=0 act=up x=-220.000 y=25.000
+974 rng src=g n=23 h=52a218fc
+975 rng src=g n=92 h=390cb002
+976 rng src=g n=47 h=a0447db7
+977 rng src=g n=46 h=af8a493c
+978 rng src=g n=69 h=09d2b40b
+979 rng src=g n=47 h=895db3f5
+980 slice fruit=mango crit=0 special=0 pos=(-109.379,-49.919) blade=20.000
+980 sfx name=Impact-Watermelon vol=0.500 gain=1.000 pitch=0.000
+980 sfx name=Clean-Slice-2 vol=1.000 gain=1.000 pitch=0.000
+980 slice fruit=kiwifruit crit=0 special=0 pos=(-12.349,-174.830) blade=20.000
+980 sfx name=Impact-Kiwifruit vol=0.500 gain=1.000 pitch=0.000
+980 sfx name=Clean-Slice-1 vol=1.000 gain=1.000 pitch=0.000
+980 rng src=g n=2858 h=8c5f4dad
+980 rng src=w n=19 h=67316dd5
+982 rng src=g n=1 h=147c0bdd
+984 sfx name=Splatter-Medium-2 vol=1.000 gain=1.000 pitch=0.000
+984 rng src=g n=26 h=3984fc95
+985 rng src=g n=1 h=62950e24
+988 rng src=g n=1 h=a337520f
+991 input finger=0 act=down x=-220.000 y=-10.000
+991 rng src=g n=1 h=6a3726c0
+992 input finger=0 act=move x=-183.333 y=-8.333
+993 input finger=0 act=move x=-146.667 y=-6.667
+994 input finger=0 act=move x=-110.000 y=-5.000
+994 rng src=g n=1 h=a749c880
+995 input finger=0 act=move x=-73.333 y=-3.333
+996 input finger=0 act=move x=-36.667 y=-1.667
+997 input finger=0 act=move x=0.000 y=0.000
+997 rng src=g n=1 h=a840a1b7
+998 input finger=0 act=move x=36.667 y=1.667
+999 input finger=0 act=move x=73.333 y=3.333
+1000 input finger=0 act=move x=110.000 y=5.000
+1000 sfx name=Pulp-drip-1 vol=1.000 gain=1.000 pitch=0.000
+1000 rng src=g n=2 h=7b65ee6b
+1001 input finger=0 act=move x=146.667 y=6.667
+1002 input finger=0 act=move x=183.333 y=8.333
+1003 input finger=0 act=move x=220.000 y=10.000
+1003 rng src=g n=1 h=593d5dab
+1004 input finger=0 act=up x=220.000 y=10.000
+1006 rng src=g n=1 h=d4209adc
+1009 rng src=g n=1 h=f0e3f710
+1011 rng src=g n=1 h=3d2ab5bd
+1013 rng src=g n=1 h=42cb18c8
+1015 rng src=g n=1 h=4d7fb405
+1017 rng src=g n=1 h=3fbb6507
+1019 rng src=g n=1 h=22d27e77
+1021 input finger=0 act=down x=220.000 y=75.000
+1021 rng src=g n=1 h=cbf4b448
+1022 input finger=0 act=move x=183.333 y=73.333
+1022 rng src=g n=1 h=d7497d81
+1023 input finger=0 act=move x=146.667 y=71.667
+1023 rng src=g n=1 h=ae33c125
+1024 input finger=0 act=move x=110.000 y=70.000
+1024 rng src=g n=1 h=2d81ceea
+1025 input finger=0 act=move x=73.333 y=68.333
+1025 rng src=g n=1 h=fb10e53c
+1026 input finger=0 act=move x=36.667 y=66.667
+1026 rng src=g n=1 h=4172cad5
+1027 input finger=0 act=move x=0.000 y=65.000
+1027 rng src=g n=1 h=ba3412e3
+1028 input finger=0 act=move x=-36.667 y=63.333
+1028 rng src=g n=1 h=dfedaad4
+1029 input finger=0 act=move x=-73.333 y=61.667
+1029 rng src=g n=1 h=5e0a50f4
+1030 input finger=0 act=move x=-110.000 y=60.000
+1030 sfx name=Sword-swipe-1 vol=1.000 gain=1.000 pitch=0.000
+1030 rng src=g n=3 h=feb441b1
+1031 input finger=0 act=move x=-146.667 y=58.333
+1031 spawn kind=fruit type=coconut pos=(-44.000,-230.000,0.000) vel=(1.610,10.932) place=0
+1031 sfx name=Throw-fruit vol=1.000 gain=1.000 pitch=0.000
+1031 rng src=g n=1 h=b040b236
+1031 rng src=w n=13 h=ec358b38
+1032 input finger=0 act=move x=-183.333 y=56.667
+1032 rng src=g n=1 h=f52022af
+1033 input finger=0 act=move x=-220.000 y=55.000
+1033 rng src=g n=1 h=4aa22212
+1034 input finger=0 act=up x=-220.000 y=55.000
+1034 rng src=g n=1 h=3aa57ded
+1035 rng src=g n=1 h=a8a21673
+1036 rng src=g n=1 h=02bb6a78
+1037 rng src=g n=1 h=ef4d9dd6
+1038 rng src=g n=1 h=de66b7ec
+1039 rng src=g n=1 h=ff5c772d
+1040 rng src=g n=1 h=6c59c9dc
+1041 rng src=g n=1 h=8a75e602
+1042 rng src=g n=1 h=bce400d0
+1043 rng src=g n=1 h=a61692ea
+1044 rng src=g n=1 h=7b4d5f98
+1045 rng src=g n=1 h=1d5685d0
+1046 rng src=g n=24 h=0c344848
+1047 rng src=g n=1 h=ce926d03
+1048 rng src=g n=24 h=ae2f552b
+1049 rng src=g n=1 h=1020a19b
+1050 rng src=g n=24 h=5f1c5ed8
+1051 input finger=0 act=down x=-220.000 y=-70.000
+1051 rng src=g n=1 h=8f39beb2
+1052 input finger=0 act=move x=-183.333 y=-68.333
+1052 sfx name=Sword-swipe-2 vol=1.000 gain=1.000 pitch=0.000
+1052 rng src=g n=26 h=7dfe4c87
+1053 input finger=0 act=move x=-146.667 y=-66.667
+1053 rng src=g n=1 h=6795f12c
+1054 input finger=0 act=move x=-110.000 y=-65.000
+1054 rng src=g n=24 h=66ce45c4
+1055 input finger=0 act=move x=-73.333 y=-63.333
+1055 rng src=g n=1 h=fde0bfc5
+1056 input finger=0 act=move x=-36.667 y=-61.667
+1056 rng src=g n=24 h=ed343682
+1057 input finger=0 act=move x=0.000 y=-60.000
+1057 rng src=g n=1 h=051cc6d4
+1058 input finger=0 act=move x=36.667 y=-58.333
+1058 rng src=g n=24 h=219d8e16
+1059 input finger=0 act=move x=73.333 y=-56.667
+1059 rng src=g n=1 h=0a46b111
+1060 input finger=0 act=move x=110.000 y=-55.000
+1060 rng src=g n=24 h=0e15ed1f
+1061 input finger=0 act=move x=146.667 y=-53.333
+1061 rng src=g n=1 h=45569c51
+1062 input finger=0 act=move x=183.333 y=-51.667
+1062 rng src=g n=24 h=6ee46e34
+1063 input finger=0 act=move x=220.000 y=-50.000
+1063 rng src=g n=1 h=0e5389c2
+1064 input finger=0 act=up x=220.000 y=-50.000
+1064 rng src=g n=24 h=0dfbd8b4
+1065 rng src=g n=1 h=b3077226
+1066 rng src=g n=24 h=0de16bae
+1067 rng src=g n=1 h=8f98648e
+1068 rng src=g n=24 h=5c5084cb
+1069 rng src=g n=1 h=22d49f5e
+1070 rng src=g n=24 h=b89086ce
+1071 rng src=g n=1 h=b5b1c253
+1072 rng src=g n=24 h=b54e60b5
+1074 rng src=g n=23 h=1dcebc94
+1076 rng src=g n=23 h=7cfcfb26
+1078 rng src=g n=23 h=cf532dcb
+1080 rng src=g n=23 h=77b371ff
+1081 input finger=0 act=down x=220.000 y=25.000
+1082 input finger=0 act=move x=183.333 y=23.333
+1082 sfx name=Sword-swipe-2 vol=1.000 gain=1.000 pitch=0.000
+1082 rng src=g n=25 h=db6759b3
+1083 input finger=0 act=move x=146.667 y=21.667
+1084 input finger=0 act=move x=110.000 y=20.000
+1084 rng src=g n=23 h=5e4f3d1b
+1085 input finger=0 act=move x=73.333 y=18.333
+1086 input finger=0 act=move x=36.667 y=16.667
+1086 rng src=g n=23 h=57c94df8
+1087 input finger=0 act=move x=0.000 y=15.000
+1087 slice fruit=coconut crit=0 special=0 pos=(15.939,38.358) blade=36.705
+1087 sfx name=Impact-Coconut-More-Attack vol=0.500 gain=1.000 pitch=0.000
+1087 sfx name=Impact-Banana vol=0.500 gain=1.000 pitch=0.000
+1087 score points=1 delta=1 score=5 src=0
+1087 state task=2 mode=2 paused=0 score=5 misses=0 main=17 pause=0 gameover=-1 screens=Main
+1087 rng src=g n=1412 h=19d5ad8a
+1087 rng src=w n=1 h=643b5f0c
+1088 input finger=0 act=move x=-36.667 y=13.333
+1088 rng src=g n=8 h=8dba3e8d
+1089 input finger=0 act=move x=-73.333 y=11.667
+1089 wave n=7 mode=2 from=1 until=-2 spawners=2 delay=0.000 wait=1.300
+1089 rng src=w n=3 h=d46a08be
+1090 input finger=0 act=move x=-110.000 y=10.000
+1090 spawn kind=fruit type=strawberry pos=(-143.000,-210.000,0.000) vel=(0.384,11.810) place=0
+1090 spawn kind=fruit type=lime pos=(-38.000,-211.000,0.000) vel=(1.294,11.336) place=0
+1090 spawn kind=fruit type=lime pos=(-87.000,-211.000,0.000) vel=(-0.701,10.782) place=0
+1090 spawn kind=bomb pos=(108.000,-215.000,32.000) vel=(-1.879,10.395)
+1090 sfx name=Clean-Slice-1 vol=1.000 gain=1.000 pitch=0.000
+1090 sfx name=Throw-fruit vol=1.000 gain=1.000 pitch=0.000
+1090 sfx name=Throw-bomb vol=1.000 gain=1.000 pitch=0.000
+1090 rng src=g n=23 h=a02bf3ab
+1090 rng src=w n=58 h=1cec5359
+1091 input finger=0 act=move x=-146.667 y=8.333
+1092 input finger=0 act=move x=-183.333 y=6.667
+1092 sfx name=Pulp-drip-1 vol=1.000 gain=1.000 pitch=0.000
+1092 rng src=g n=7 h=045ec862
+1093 input finger=0 act=move x=-220.000 y=5.000
+1094 input finger=0 act=up x=-220.000 y=5.000
+1094 rng src=g n=10 h=f959b3fd
+1104 rng src=g n=46 h=3c2c3577
+1105 rng src=g n=92 h=952ca188
+1106 rng src=g n=23 h=85c008b1
+1107 rng src=g n=92 h=d15be06f
+1108 rng src=g n=46 h=2d3ed043
+1109 rng src=g n=69 h=2ada25f1
+1110 rng src=g n=46 h=12ef203b
+1111 input finger=0 act=down x=-220.000 y=40.000
+1111 rng src=g n=115 h=fffac5df
+1112 input finger=0 act=move x=-183.333 y=41.667
+1112 sfx name=Sword-swipe-5 vol=1.000 gain=1.000 pitch=0.000
+1112 rng src=g n=25 h=6f1e3609
+1113 input finger=0 act=move x=-146.667 y=43.333
+1113 rng src=g n=92 h=975522cd
+1114 input finger=0 act=move x=-110.000 y=45.000
+1114 rng src=g n=23 h=d6f7c94f
+1115 input finger=0 act=move x=-73.333 y=46.667
+1115 rng src=g n=115 h=a1fd80b1
+1116 input finger=0 act=move x=-36.667 y=48.333
+1117 input finger=0 act=move x=0.000 y=50.000
+1117 rng src=g n=115 h=b1490850
+1118 input finger=0 act=move x=36.667 y=51.667
+1118 rng src=g n=46 h=d09e140e
+1119 input finger=0 act=move x=73.333 y=53.333
+1119 rng src=g n=69 h=67ea51ae
+1120 input finger=0 act=move x=110.000 y=55.000
+1120 rng src=g n=46 h=3743d6ac
+1121 input finger=0 act=move x=146.667 y=56.667
+1121 rng src=g n=92 h=9fb3e635
+1122 input finger=0 act=move x=183.333 y=58.333
+1122 rng src=g n=46 h=3c20fa6c
+1123 input finger=0 act=move x=220.000 y=60.000
+1123 rng src=g n=69 h=06504bb6
+1124 input finger=0 act=up x=220.000 y=60.000
+1124 rng src=g n=46 h=b51a0a07
+1125 rng src=g n=92 h=741bea23
+1126 rng src=g n=23 h=9a0ca69a
+1127 rng src=g n=115 h=f2e2d10c
+1128 rng src=g n=23 h=3f2ec906
+1129 rng src=g n=115 h=e70957fc
+1131 rng src=g n=115 h=a3a1f5fe
+1132 rng src=g n=23 h=c14ec6ec
+1133 rng src=g n=92 h=dbe3ca00
+1134 rng src=g n=46 h=3344e64e
+1135 rng src=g n=92 h=baee3223
+1136 rng src=g n=23 h=fd35a93d
+1137 rng src=g n=92 h=ce7208b0
+1138 rng src=g n=46 h=93f17acb
+1139 rng src=g n=92 h=1cfa26bb
+1140 rng src=g n=23 h=5f2af0c6
+1141 input finger=0 act=down x=220.000 y=-5.000
+1141 rng src=g n=92 h=addaa797
+1142 input finger=0 act=move x=183.333 y=-6.667
+1142 sfx name=Sword-swipe-6 vol=1.000 gain=1.000 pitch=0.000
+1142 rng src=g n=48 h=4bc9c195
+1143 input finger=0 act=move x=146.667 y=-8.333
+1143 rng src=g n=92 h=d67af8ca
+1144 input finger=0 act=move x=110.000 y=-10.000
+1144 rng src=g n=23 h=f626da17
+1145 input finger=0 act=move x=73.333 y=-11.667
+1145 rng src=g n=115 h=5d2afa4a
+1146 input finger=0 act=move x=36.667 y=-13.333
+1146 rng src=g n=23 h=fbdb1e43
+1147 input finger=0 act=move x=0.000 y=-15.000
+1147 rng src=g n=92 h=ecae7a74
+1148 input finger=0 act=move x=-36.667 y=-16.667
+1148 rng src=g n=23 h=9f9f650e
+1149 input finger=0 act=move x=-73.333 y=-18.333
+1149 rng src=g n=115 h=26ddce3f
+1150 input finger=0 act=move x=-110.000 y=-20.000
+1150 rng src=g n=23 h=e12153c3
+1151 input finger=0 act=move x=-146.667 y=-21.667
+1151 rng src=g n=92 h=d1bc3a3d
+1152 input finger=0 act=move x=-183.333 y=-23.333
+1152 rng src=g n=46 h=2839e473
+1153 input finger=0 act=move x=-220.000 y=-25.000
+1153 rng src=g n=69 h=170f3442
+1154 input finger=0 act=up x=-220.000 y=-25.000
+1154 rng src=g n=46 h=6a96a771
+1155 rng src=g n=92 h=0879302d
+1156 rng src=g n=46 h=2671436a
+1157 rng src=g n=92 h=9b0a8ce1
+1158 rng src=g n=23 h=eb662dec
+1159 rng src=g n=115 h=8488a38a
+1161 rng src=g n=115 h=342ee6db
+1162 rng src=g n=23 h=dc2924d4
+1163 rng src=g n=115 h=a5954343
+1165 rng src=g n=115 h=9f944dc5
+1166 rng src=g n=46 h=9f4ab88a
+1167 rng src=g n=69 h=d70b74df
+1168 rng src=g n=46 h=8849d43c
+1169 rng src=g n=92 h=ea105d93
+1170 rng src=g n=23 h=bebf542f
+1171 input finger=0 act=down x=-220.000 y=-40.000
+1171 rng src=g n=92 h=8081d82d
+1172 input finger=0 act=move x=-183.333 y=-38.333
+1172 sfx name=Sword-swipe-3 vol=1.000 gain=1.000 pitch=0.000
+1172 rng src=g n=48 h=df4262c6
+1173 input finger=0 act=move x=-146.667 y=-36.667
+1173 rng src=g n=115 h=c01faabb
+1174 input finger=0 act=move x=-110.000 y=-35.000
+1175 input finger=0 act=move x=-73.333 y=-33.333
+1175 rng src=g n=115 h=ac6f06ba
+1176 input finger=0 act=move x=-36.667 y=-31.667
+1176 rng src=g n=23 h=b8b536af
+1177 input finger=0 act=move x=0.000 y=-30.000
+1177 rng src=g n=92 h=f58ad5d4
+1178 input finger=0 act=move x=36.667 y=-28.333
+1178 rng src=g n=23 h=f17290e7
+1179 input finger=0 act=move x=73.333 y=-26.667
+1179 rng src=g n=46 h=32d31927
+1180 input finger=0 act=move x=110.000 y=-25.000
+1180 rng src=g n=69 h=94130ce7
+1181 input finger=0 act=move x=146.667 y=-23.333
+1181 rng src=g n=46 h=ef765a1f
+1182 input finger=0 act=move x=183.333 y=-21.667
+1182 rng src=g n=115 h=060efcf3
+1183 input finger=0 act=move x=220.000 y=-20.000
+1183 rng src=g n=23 h=8791527f
+1184 input finger=0 act=up x=220.000 y=-20.000
+1184 rng src=g n=92 h=e498e3c4
+1185 rng src=g n=23 h=9d31805d
+1186 rng src=g n=115 h=ad935487
+1187 wave n=8 mode=2 from=1 until=-2 spawners=2 delay=0.000 wait=1.300
+1187 rng src=w n=3 h=fe851d0c
+1188 spawn kind=fruit type=pear pos=(-76.000,-220.000,0.000) vel=(2.477,10.684) place=0
+1188 spawn kind=fruit type=passionfruit pos=(-81.000,-215.000,0.000) vel=(-0.726,11.168) place=0
+1188 spawn kind=fruit type=strawberry pos=(-57.000,-210.000,0.000) vel=(2.227,11.266) place=0
+1188 spawn kind=bomb pos=(142.000,-215.000,32.000) vel=(0.760,11.689)
+1188 sfx name=Throw-fruit vol=1.000 gain=1.000 pitch=0.000
+1188 sfx name=Throw-bomb vol=1.000 gain=1.000 pitch=0.000
+1188 rng src=g n=115 h=fbb50f92
+1188 rng src=w n=47 h=e9855acd
+1189 rng src=g n=46 h=a185a2e0
+1190 rng src=g n=92 h=c52d930d
+1191 rng src=g n=23 h=9cc6fadd
+1192 rng src=g n=92 h=b68ebb12
+1193 rng src=g n=46 h=1d4bb364
+1194 rng src=g n=69 h=71e448b4
+1195 rng src=g n=46 h=afaefe54
+1196 rng src=g n=115 h=a289d1cb
+1198 rng src=g n=115 h=4c6dd391
+1199 rng src=g n=23 h=fc25dd45
+1200 rng src=g n=115 h=d72dd7f2
+1201 input finger=0 act=down x=220.000 y=45.000
+1202 input finger=0 act=move x=183.333 y=43.333
+1202 sfx name=Sword-swipe-2 vol=1.000 gain=1.000 pitch=0.000
+1202 rng src=g n=163 h=3fb2fffe
+1203 input finger=0 act=move x=146.667 y=41.667
+1203 rng src=g n=115 h=ab223cf5
+1204 input finger=0 act=move x=110.000 y=40.000
+1204 rng src=g n=115 h=d0ba219d
+1205 input finger=0 act=move x=73.333 y=38.333
+1205 slice fruit=lime crit=0 special=0 pos=(74.795,17.483) blade=36.705
+1205 sfx name=Impact-Orange vol=0.500 gain=1.000 pitch=0.000
+1205 score points=1 delta=1 score=6 src=0
+1205 state task=2 mode=2 paused=0 score=6 misses=0 main=17 pause=0 gameover=-1 screens=Main
+1205 rng src=g n=1551 h=b5ab71f7
+1205 rng src=w n=1 h=faa07c81
+1206 input finger=0 act=move x=36.667 y=36.667
+1206 rng src=g n=123 h=3ef5bf34
+1207 input finger=0 act=move x=0.000 y=35.000
+1207 rng src=g n=115 h=7c08d746
+1208 input finger=0 act=move x=-36.667 y=33.333
+1208 sfx name=Clean-Slice-3 vol=1.000 gain=1.000 pitch=0.000
+1208 rng src=g n=113 h=4ebbc029
+1208 rng src=w n=8 h=5846e5b4
+1209 input finger=0 act=move x=-73.333 y=31.667
+1209 rng src=g n=161 h=955b5132
+1210 input finger=0 act=move x=-110.000 y=30.000
+1210 sfx name=Splatter-Medium-1 vol=1.000 gain=1.000 pitch=0.000
+1210 slice fruit=strawberry crit=0 special=0 pos=(-107.956,34.251) blade=36.705
+1210 sfx name=Impact-Strawberry vol=0.500 gain=1.000 pitch=0.000
+1210 score points=1 delta=1 score=7 src=0
+1210 state task=2 mode=2 paused=0 score=7 misses=0 main=17 pause=0 gameover=-1 screens=Main
+1210 rng src=g n=1490 h=e882a57c
+1210 rng src=w n=1 h=ef33b0db
+1211 input finger=0 act=move x=-146.667 y=28.333
+1211 rng src=g n=123 h=13c4e902
+1212 input finger=0 act=move x=-183.333 y=26.667
+1212 rng src=g n=102 h=b2ca65aa
+1213 input finger=0 act=move x=-220.000 y=25.000
+1213 sfx name=Clean-Slice-3 vol=1.000 gain=1.000 pitch=0.000
+1213 rng src=g n=168 h=228494c0
+1213 rng src=w n=9 h=9bf62bbf
+1214 input finger=0 act=up x=-220.000 y=25.000
+1214 rng src=g n=46 h=ccd68403
+1215 rng src=g n=138 h=e7ed0f63
+1216 rng src=g n=69 h=fdcedb7e
+1217 rng src=g n=75 h=7823d8f5
+1218 rng src=g n=69 h=330b9ad2
+1219 rng src=g n=92 h=d6b370ca
+1220 rng src=g n=69 h=ec6f8150
+1221 rng src=g n=69 h=577f76c9
+1222 rng src=g n=69 h=c2a88891
+1223 rng src=g n=92 h=e2e8cbf3
+1224 rng src=g n=46 h=a8982ff8
+1225 rng src=g n=115 h=381adbcc
+1226 sfx name=Pulp-drip-2 vol=1.000 gain=1.000 pitch=0.000
+1226 rng src=g n=47 h=97558127
+1227 drop fruit=lime
+1227 rng src=g n=115 h=cce1ec37
+1229 rng src=g n=115 h=cfe7c1be
+1230 rng src=g n=23 h=e269a7b3
+1231 input finger=0 act=down x=-220.000 y=-10.000
+1231 rng src=g n=92 h=b2de9e0e
+1232 input finger=0 act=move x=-183.333 y=-8.333
+1232 sfx name=Sword-swipe-2 vol=1.000 gain=1.000 pitch=0.000
+1232 rng src=g n=48 h=fb798635
+1233 input finger=0 act=move x=-146.667 y=-6.667
+1233 rng src=g n=92 h=00cdaaab
+1234 input finger=0 act=move x=-110.000 y=-5.000
+1234 rng src=g n=23 h=7cd67c12
+1235 input finger=0 act=move x=-73.333 y=-3.333
+1235 rng src=g n=92 h=078b9a58
+1236 input finger=0 act=move x=-36.667 y=-1.667
+1236 rng src=g n=46 h=d8dc8900
+1237 input finger=0 act=move x=0.000 y=0.000
+1237 slice fruit=pear crit=0 special=0 pos=(1.546,16.449) blade=36.705
+1237 sfx name=Impact-Apple vol=0.500 gain=1.000 pitch=0.000
+1237 score points=1 delta=1 score=8 src=0
+1237 state task=2 mode=2 paused=0 score=8 misses=0 main=17 pause=0 gameover=-1 screens=Main
+1237 rng src=g n=1137 h=b94cd971
+1237 rng src=w n=1 h=53d72891
+1238 input finger=0 act=move x=36.667 y=1.667
+1238 rng src=g n=23 h=611d6e6f
+1239 input finger=0 act=move x=73.333 y=3.333
+1239 rng src=g n=69 h=27045be3
+1240 input finger=0 act=move x=110.000 y=5.000
+1240 sfx name=Clean-Slice-1 vol=1.000 gain=1.000 pitch=0.000
+1240 rng src=g n=75 h=f6e187a9
+1240 rng src=w n=9 h=d6d2d1c1
+1241 input finger=0 act=move x=146.667 y=6.667
+1241 sfx name=Splatter-Medium-2 vol=1.000 gain=1.000 pitch=0.000
+1241 rng src=g n=78 h=5da3dd5f
+1242 input finger=0 act=move x=183.333 y=8.333
+1242 rng src=g n=23 h=d680c982
+1243 input finger=0 act=move x=220.000 y=10.000
+1243 rng src=g n=92 h=38b8cd0b
+1244 input finger=0 act=up x=220.000 y=10.000
+1244 rng src=g n=23 h=7812276c
+1245 rng src=g n=69 h=6ad97117
+1246 rng src=g n=23 h=e9267369
+1247 rng src=g n=92 h=3890909e
+1248 rng src=g n=23 h=a7dd0fdb
+1249 rng src=g n=69 h=03c9bcf1
+1250 rng src=g n=46 h=9538a637
+1251 rng src=g n=46 h=29b15e1e
+1252 rng src=g n=46 h=ed55646e
+1253 rng src=g n=69 h=5711b345
+1254 rng src=g n=46 h=fd777111
+1255 rng src=g n=69 h=5fe9e1d5
+1256 rng src=g n=23 h=954e05e1
+1257 rng src=g n=92 h=b80057f8
+1259 rng src=g n=92 h=2f37ea54
+1260 rng src=g n=23 h=216539bb
+1261 input finger=0 act=down x=220.000 y=75.000
+1261 rng src=g n=92 h=e76dd88f
+1262 input finger=0 act=move x=183.333 y=73.333
+1262 sfx name=Sword-swipe-4 vol=1.000 gain=1.000 pitch=0.000
+1262 rng src=g n=2 h=e62737a7
+1263 input finger=0 act=move x=146.667 y=71.667
+1263 rng src=g n=92 h=c1285163
+1264 input finger=0 act=move x=110.000 y=70.000
+1264 rng src=g n=46 h=d5465ce9
+1265 input finger=0 act=move x=73.333 y=68.333
+1265 rng src=g n=46 h=d1616377
+1266 input finger=0 act=move x=36.667 y=66.667
+1266 rng src=g n=46 h=7dec5921
+1267 input finger=0 act=move x=0.000 y=65.000
+1267 rng src=g n=69 h=9f385ed3
+1268 input finger=0 act=move x=-36.667 y=63.333
+1268 rng src=g n=23 h=0e57e7d5
+1269 input finger=0 act=move x=-73.333 y=61.667
+1269 rng src=g n=69 h=cff42b5d
+1270 input finger=0 act=move x=-110.000 y=60.000
+1270 rng src=g n=46 h=bbc6d6ca
+1271 input finger=0 act=move x=-146.667 y=58.333
+1271 rng src=g n=92 h=fe2f9bd1
+1272 input finger=0 act=move x=-183.333 y=56.667
+1273 input finger=0 act=move x=-220.000 y=55.000
+1273 rng src=g n=92 h=20696df7
+1274 input finger=0 act=up x=-220.000 y=55.000
+1274 rng src=g n=23 h=03bf2fd3
+1275 rng src=g n=69 h=dcc7e68e
+1276 rng src=g n=23 h=7ae7c054
+1277 rng src=g n=46 h=9ab1ccff
+1278 rng src=g n=46 h=e62ed92a
+1279 rng src=g n=46 h=99b67b73
+1280 rng src=g n=92 h=9c5fe072
+1281 rng src=g n=23 h=6ddfb596
+1282 rng src=g n=69 h=5521e64c
+1283 rng src=g n=23 h=11172ccd
+1284 rng src=g n=92 h=bcfdb57a
+1285 wave n=9 mode=2 from=1 until=-2 spawners=1 delay=0.000 wait=1.300
+1285 rng src=w n=2 h=4fa9cf0b
+1286 rng src=g n=92 h=82fa5a0e
+1287 rng src=g n=46 h=3911b58d
+1288 rng src=g n=69 h=91490d0b
+1289 rng src=g n=23 h=e97cbeab
+1290 rng src=g n=69 h=05aa77e2
+1291 input finger=0 act=down x=-220.000 y=-70.000
+1291 rng src=g n=46 h=f8dedb6b
+1292 input finger=0 act=move x=-183.333 y=-68.333
+1292 sfx name=Sword-swipe-5 vol=1.000 gain=1.000 pitch=0.000
+1292 rng src=g n=48 h=adf0b5ba
+1293 input finger=0 act=move x=-146.667 y=-66.667
+1293 rng src=g n=46 h=e7e99ec8
+1294 input finger=0 act=move x=-110.000 y=-65.000
+1294 rng src=g n=92 h=c089aaa7
+1295 input finger=0 act=move x=-73.333 y=-63.333
+1296 input finger=0 act=move x=-36.667 y=-61.667
+1296 rng src=g n=92 h=cadfa9af
+1297 input finger=0 act=move x=0.000 y=-60.000
+1297 rng src=g n=23 h=97c0610a
+1298 input finger=0 act=move x=36.667 y=-58.333
+1298 rng src=g n=92 h=9a6f4b7a
+1299 input finger=0 act=move x=73.333 y=-56.667
+1300 input finger=0 act=move x=110.000 y=-55.000
+1300 rng src=g n=92 h=6384c877
+1301 input finger=0 act=move x=146.667 y=-53.333
+1301 rng src=g n=23 h=b55e956c
+1302 input finger=0 act=move x=183.333 y=-51.667
+1302 rng src=g n=69 h=bff57331
+1303 input finger=0 act=move x=220.000 y=-50.000
+1303 rng src=g n=46 h=0649c82a
+1304 input finger=0 act=up x=220.000 y=-50.000
+1304 rng src=g n=69 h=e54e8db2
+1305 rng src=g n=46 h=7732ff8b
+1306 rng src=g n=46 h=0d40e014
+1307 rng src=g n=46 h=62240787
+1308 rng src=g n=69 h=ef974e72
+1309 rng src=g n=23 h=dfb3a0f8
+1310 rng src=g n=92 h=525c239d
+1311 rng src=g n=23 h=47cc28f8
+1312 rng src=g n=69 h=9342f421
+1313 rng src=g n=23 h=8a44fb9c
+1314 rng src=g n=92 h=b1344739
+1315 rng src=g n=23 h=779a638b
+1316 rng src=g n=69 h=298971b6
+1317 spawn kind=fruit type=strawberry pos=(52.000,-210.000,0.000) vel=(-1.792,10.930) place=0
+1317 sfx name=Throw-fruit vol=1.000 gain=1.000 pitch=0.000
+1317 rng src=g n=23 h=f20ab390
+1317 rng src=w n=13 h=263acb19
+1318 rng src=g n=92 h=809f76c8
+1319 rng src=g n=23 h=868d73e8
+1320 rng src=g n=69 h=b7bb3a71
+1321 input finger=0 act=down x=220.000 y=25.000
+1321 rng src=g n=46 h=758c4237
+1322 input finger=0 act=move x=183.333 y=23.333
+1322 sfx name=Sword-swipe-1 vol=1.000 gain=1.000 pitch=0.000
+1322 rng src=g n=71 h=e5436b04
+1323 input finger=0 act=move x=146.667 y=21.667
+1323 rng src=g n=23 h=d956a13e
+1324 input finger=0 act=move x=110.000 y=20.000
+1324 rng src=g n=69 h=31dbf01f
+1325 input finger=0 act=move x=73.333 y=18.333
+1325 rng src=g n=46 h=3153bee1
+1326 input finger=0 act=move x=36.667 y=16.667
+1326 rng src=g n=69 h=996f2ba2
+1327 input finger=0 act=move x=0.000 y=15.000
+1328 input finger=0 act=move x=-36.667 y=13.333
+1328 rng src=g n=46 h=ce63a7d0
+1329 input finger=0 act=move x=-73.333 y=11.667
+1330 input finger=0 act=move x=-110.000 y=10.000
+1330 drop fruit=passionfruit
+1330 rng src=g n=23 h=e6842168
+1331 input finger=0 act=move x=-146.667 y=8.333
+1331 drop fruit=strawberry
+1332 input finger=0 act=move x=-183.333 y=6.667
+1332 rng src=g n=23 h=b03c17be
+1333 input finger=0 act=move x=-220.000 y=5.000
+1334 input finger=0 act=up x=-220.000 y=5.000
+1334 rng src=g n=23 h=51fd7938
+1336 rng src=g n=23 h=ea40d984
+1338 rng src=g n=23 h=d11e3cdc
+1340 rng src=g n=23 h=3bec7e0b
+1342 rng src=g n=23 h=481bdb28
+1344 rng src=g n=23 h=2abc4891
+1346 rng src=g n=23 h=36da99b2
+1348 rng src=g n=23 h=dae4dc39
+1349 spawn kind=fruit type=pear pos=(133.000,-220.000,0.000) vel=(0.171,10.512) place=0
+1349 sfx name=Throw-fruit vol=1.000 gain=1.000 pitch=0.000
+1349 rng src=w n=13 h=ed831a46
+1350 rng src=g n=23 h=b7abac4e
+1351 input finger=0 act=down x=-220.000 y=40.000
+1352 input finger=0 act=move x=-183.333 y=41.667
+1352 sfx name=Sword-swipe-5 vol=1.000 gain=1.000 pitch=0.000
+1352 rng src=g n=25 h=3eba6f4d
+1353 input finger=0 act=move x=-146.667 y=43.333
+1354 input finger=0 act=move x=-110.000 y=45.000
+1354 rng src=g n=23 h=03b92f02
+1355 input finger=0 act=move x=-73.333 y=46.667
+1356 input finger=0 act=move x=-36.667 y=48.333
+1356 rng src=g n=23 h=2fc651e8
+1357 input finger=0 act=move x=0.000 y=50.000
+1358 input finger=0 act=move x=36.667 y=51.667
+1358 rng src=g n=23 h=09a0f8fd
+1359 input finger=0 act=move x=73.333 y=53.333
+1360 input finger=0 act=move x=110.000 y=55.000
+1360 rng src=g n=23 h=1ceeb023
+1361 input finger=0 act=move x=146.667 y=56.667
+1362 input finger=0 act=move x=183.333 y=58.333
+1362 rng src=g n=23 h=deede985
+1363 input finger=0 act=move x=220.000 y=60.000
+1364 input finger=0 act=up x=220.000 y=60.000
+1364 rng src=g n=46 h=003b5a14
+1366 rng src=g n=46 h=c82c537a
+1368 rng src=g n=46 h=8a36e215
+1370 rng src=g n=46 h=b0d87792
+1372 rng src=g n=46 h=aa69c280
+1374 rng src=g n=46 h=52f88a19
+1376 rng src=g n=46 h=73990156
+1378 rng src=g n=46 h=0eb5481d
+1380 rng src=g n=46 h=eb3d2c0a
+1381 input finger=0 act=down x=220.000 y=-5.000
+1381 spawn kind=fruit type=pineapple pos=(-113.000,-225.000,0.000) vel=(1.339,11.726) place=0
+1381 sfx name=Throw-fruit vol=1.000 gain=1.000 pitch=0.000
+1381 rng src=w n=13 h=61c58206
+1382 input finger=0 act=move x=183.333 y=-6.667
+1382 sfx name=Sword-swipe-1 vol=1.000 gain=1.000 pitch=0.000
+1382 rng src=g n=48 h=a432aa31
+1383 input finger=0 act=move x=146.667 y=-8.333
+1384 input finger=0 act=move x=110.000 y=-10.000
+1384 rng src=g n=46 h=519bca57
+1385 input finger=0 act=move x=73.333 y=-11.667
+1386 input finger=0 act=move x=36.667 y=-13.333
+1386 rng src=g n=46 h=bc9a534f
+1387 input finger=0 act=move x=0.000 y=-15.000
+1388 input finger=0 act=move x=-36.667 y=-16.667
+1388 rng src=g n=46 h=5807bcb9
+1389 input finger=0 act=move x=-73.333 y=-18.333
+1390 input finger=0 act=move x=-110.000 y=-20.000
+1390 rng src=g n=46 h=f624fb9d
+1391 input finger=0 act=move x=-146.667 y=-21.667
+1392 input finger=0 act=move x=-183.333 y=-23.333
+1392 rng src=g n=46 h=2ce5afa5
+1393 input finger=0 act=move x=-220.000 y=-25.000
+1394 input finger=0 act=up x=-220.000 y=-25.000
+1394 rng src=g n=46 h=78dbcc1f
+1396 rng src=g n=69 h=37918290
+1398 rng src=g n=69 h=aa1a8693
+1400 rng src=g n=69 h=ff5280cf
+1402 rng src=g n=69 h=02e3e868
+1404 rng src=g n=69 h=fb3975d2
+1406 rng src=g n=46 h=26fe150b
+1407 rng src=g n=23 h=727d31e8
+1408 rng src=g n=46 h=79d50397
+1409 rng src=g n=23 h=4ad3ca36
+1410 rng src=g n=46 h=0049678b
+1411 input finger=0 act=down x=-220.000 y=-40.000
+1411 wave n=10 mode=2 from=1 until=-2 spawners=2 delay=0.000 wait=1.300
+1411 rng src=g n=23 h=cffecf85
+1411 rng src=w n=3 h=c4734682
+1412 input finger=0 act=move x=-183.333 y=-38.333
+1412 spawn kind=fruit type=orange pos=(-127.000,-220.000,0.000) vel=(0.167,10.313) place=0
+1412 spawn kind=fruit type=plum pos=(-98.000,-215.000,0.000) vel=(-0.182,11.237) place=0
+1412 spawn kind=fruit type=lemon pos=(-73.000,-215.000,0.000) vel=(1.489,11.391) place=0
+1412 spawn kind=bomb pos=(-147.000,-215.000,32.000) vel=(-0.675,10.377)
+1412 sfx name=Throw-fruit vol=1.000 gain=1.000 pitch=0.000
+1412 sfx name=Throw-bomb vol=1.000 gain=1.000 pitch=0.000
+1412 sfx name=Sword-swipe-5 vol=1.000 gain=1.000 pitch=0.000
+1412 rng src=g n=48 h=d36d1beb
+1412 rng src=w n=47 h=ea04ed3a
+1413 input finger=0 act=move x=-146.667 y=-36.667
+1413 rng src=g n=23 h=3387cd66
+1414 input finger=0 act=move x=-110.000 y=-35.000
+1414 rng src=g n=46 h=67faa618
+1415 input finger=0 act=move x=-73.333 y=-33.333
+1415 slice fruit=pineapple crit=0 special=0 pos=(-88.078,-41.387) blade=36.705
+1415 sfx name=Impact-Pineapple vol=0.500 gain=1.000 pitch=0.000
+1415 score points=1 delta=1 score=9 src=0
+1415 state task=2 mode=2 paused=0 score=9 misses=0 main=17 pause=0 gameover=-1 screens=Main
+1415 rng src=g n=1435 h=019729e3
+1415 rng src=w n=1 h=d21828a3
+1416 input finger=0 act=move x=-36.667 y=-31.667
+1416 rng src=g n=31 h=5edfd1ab
+1417 input finger=0 act=move x=0.000 y=-30.000
+1417 rng src=g n=23 h=05da3297
+1418 input finger=0 act=move x=36.667 y=-28.333
+1418 sfx name=Splatter-Medium-1 vol=1.000 gain=1.000 pitch=0.000
+1418 sfx name=Clean-Slice-3 vol=1.000 gain=1.000 pitch=0.000
+1418 rng src=g n=57 h=883398aa
+1418 rng src=w n=10 h=02cb3e2e
+1419 input finger=0 act=move x=73.333 y=-26.667
+1419 rng src=g n=23 h=68ed7112
+1420 input finger=0 act=move x=110.000 y=-25.000
+1420 rng src=g n=31 h=d607fea8
+1421 input finger=0 act=move x=146.667 y=-23.333
+1421 rng src=g n=23 h=7632cb90
+1422 input finger=0 act=move x=183.333 y=-21.667
+1422 rng src=g n=33 h=c450271d
+1423 input finger=0 act=move x=220.000 y=-20.000
+1423 rng src=g n=23 h=6ff1860a
+1424 input finger=0 act=up x=220.000 y=-20.000
+1424 rng src=g n=23 h=64ba5e0c
+1425 rng src=g n=23 h=5faeb0b4
+1426 rng src=g n=69 h=083b3cd5
+1427 rng src=g n=115 h=8462494a
+1428 rng src=g n=46 h=69c53ad9
+1429 rng src=g n=115 h=401b781d
+1430 rng src=g n=69 h=9ee2dd03
+1431 rng src=g n=92 h=b3a059f8
+1432 rng src=g n=69 h=7fa67a42
+1433 rng src=g n=138 h=7fa0a1fe
+1434 rng src=g n=46 h=b4d0a6a6
+1435 rng src=g n=115 h=a618e315
+1436 rng src=g n=46 h=2a51862f
+1437 rng src=g n=138 h=0b3313b5
+1439 rng src=g n=161 h=9050e3c2
+1440 rng src=g n=46 h=e4e94d2c
+1441 input finger=0 act=down x=220.000 y=45.000
+1441 rng src=g n=115 h=c7a367b8
+1442 input finger=0 act=move x=183.333 y=43.333
+1442 sfx name=Sword-swipe-4 vol=1.000 gain=1.000 pitch=0.000
+1442 rng src=g n=48 h=10c8dfed
+1443 input finger=0 act=move x=146.667 y=41.667
+1443 slice fruit=pear crit=0 special=0 pos=(144.838,27.989) blade=36.705
+1443 sfx name=Impact-Apple vol=0.500 gain=1.000 pitch=0.000
+1443 score points=1 delta=1 score=10 src=0
+1443 state task=2 mode=2 paused=0 score=10 misses=0 main=17 pause=0 gameover=-1 screens=Main
+1443 rng src=g n=1183 h=27a38c0e
+1443 rng src=w n=1 h=ca4a23c6
+1444 input finger=0 act=move x=110.000 y=40.000
+1444 rng src=g n=46 h=97551537
+1445 input finger=0 act=move x=73.333 y=38.333
+1445 rng src=g n=100 h=95084774
+1446 input finger=0 act=move x=36.667 y=36.667
+1446 sfx name=Splatter-Medium-1 vol=1.000 gain=1.000 pitch=0.000
+1446 sfx name=Clean-Slice-3 vol=1.000 gain=1.000 pitch=0.000
+1446 rng src=g n=76 h=7df8c68c
+1446 rng src=w n=10 h=02c71a38
+1447 input finger=0 act=move x=0.000 y=35.000
+1447 rng src=g n=115 h=8ad9621f
+1448 input finger=0 act=move x=-36.667 y=33.333
+1448 rng src=g n=23 h=78bd1fd3
+1449 input finger=0 act=move x=-73.333 y=31.667
+1449 rng src=g n=146 h=6642b3f5
+1450 input finger=0 act=move x=-110.000 y=30.000
+1450 rng src=g n=33 h=4af95809
+1451 input finger=0 act=move x=-146.667 y=28.333
+1451 rng src=g n=138 h=c767bfbf
+1452 input finger=0 act=move x=-183.333 y=26.667
+1453 input finger=0 act=move x=-220.000 y=25.000
+1453 rng src=g n=138 h=794ce259
+1454 input finger=0 act=up x=-220.000 y=25.000
+1454 rng src=g n=23 h=8325a0b2
+1455 rng src=g n=115 h=a02eefe2
+1456 drop fruit=strawberry
+1456 rng src=g n=46 h=7ddfc66b
+1457 rng src=g n=92 h=2572349a
+1458 rng src=g n=23 h=c9550408
+1459 rng src=g n=92 h=a26de64c
+1460 rng src=g n=46 h=0a62b516
+1461 rng src=g n=92 h=e7105157
+1462 rng src=g n=23 h=797cb727
+1463 rng src=g n=92 h=be16771b
+1464 rng src=g n=46 h=08cfd957
+1465 rng src=g n=92 h=d7c234b0
+1466 rng src=g n=23 h=118bf0ad
+1467 rng src=g n=115 h=b5c5e816
+1468 rng src=g n=23 h=51a0c4fd
+1469 rng src=g n=92 h=ec0eb4b7
+1470 rng src=g n=23 h=80dcf6bb
+1471 input finger=0 act=down x=-220.000 y=-10.000
+1471 rng src=g n=115 h=bb35d188
+1472 input finger=0 act=move x=-183.333 y=-8.333
+1472 sfx name=Sword-swipe-1 vol=1.000 gain=1.000 pitch=0.000
+1472 rng src=g n=25 h=a9e0d6cf
+1473 input finger=0 act=move x=-146.667 y=-6.667
+1473 rng src=g n=92 h=a5725af6
+1474 input finger=0 act=move x=-110.000 y=-5.000
+1474 rng src=g n=46 h=1ba1a112
+1475 input finger=0 act=move x=-73.333 y=-3.333
+1475 rng src=g n=69 h=c57c161c
+1476 input finger=0 act=move x=-36.667 y=-1.667
+1476 rng src=g n=46 h=de40a6b7
+1477 input finger=0 act=move x=0.000 y=0.000
+1477 rng src=g n=92 h=5c7273fc
+1478 input finger=0 act=move x=36.667 y=1.667
+1478 rng src=g n=46 h=64252d5b
+1479 input finger=0 act=move x=73.333 y=3.333
+1479 rng src=g n=92 h=1badbe62
+1480 input finger=0 act=move x=110.000 y=5.000
+1480 rng src=g n=23 h=9bcac09a
+1481 input finger=0 act=move x=146.667 y=6.667
+1481 rng src=g n=115 h=437cdeaa
+1482 input finger=0 act=move x=183.333 y=8.333
+1483 input finger=0 act=move x=220.000 y=10.000
+1483 rng src=g n=115 h=1ba82c9f
+1484 input finger=0 act=up x=220.000 y=10.000
+1485 rng src=g n=69 h=5353081b
+1487 rng src=g n=69 h=3115a6f5
+1489 rng src=g n=69 h=09c3fd36
+1491 rng src=g n=69 h=7d2914b7
+1493 rng src=g n=69 h=90759684
+1495 rng src=g n=69 h=1b8abf6b
+1497 rng src=g n=69 h=471e92c4
+1499 rng src=g n=69 h=025e316f
+1501 input finger=0 act=down x=220.000 y=75.000
+1502 input finger=0 act=move x=183.333 y=73.333
+1502 sfx name=Sword-swipe-5 vol=1.000 gain=1.000 pitch=0.000
+1502 rng src=g n=71 h=69c67b2b
+1503 input finger=0 act=move x=146.667 y=71.667
+1504 input finger=0 act=move x=110.000 y=70.000
+1504 rng src=g n=69 h=7739a9aa
+1505 input finger=0 act=move x=73.333 y=68.333
+1506 input finger=0 act=move x=36.667 y=66.667
+1506 rng src=g n=69 h=5a4ef992
+1507 input finger=0 act=move x=0.000 y=65.000
+1507 slice fruit=lemon crit=0 special=0 pos=(31.543,91.796) blade=36.705
+1507 sfx name=Impact-Orange vol=0.500 gain=1.000 pitch=0.000
+1507 score points=1 delta=1 score=11 src=0
+1507 state task=2 mode=2 paused=0 score=11 misses=0 main=17 pause=0 gameover=-1 screens=Main
+1507 rng src=g n=1414 h=43e76b8f
+1507 rng src=w n=1 h=6207e547
+1508 input finger=0 act=move x=-36.667 y=63.333
+1508 rng src=g n=46 h=827f8942
+1509 input finger=0 act=move x=-73.333 y=61.667
+1509 wave n=11 mode=2 from=1 until=-2 spawners=1 delay=0.000 wait=1.300
+1509 rng src=w n=2 h=ab9f3594
+1510 input finger=0 act=move x=-110.000 y=60.000
+1510 spawn kind=fruit type=mango pos=(-43.000,-225.000,0.000) vel=(0.376,11.585) place=0
+1510 spawn kind=fruit type=coconut pos=(-101.000,-230.000,0.000) vel=(2.681,10.760) place=0
+1510 spawn kind=fruit type=apple_red pos=(55.000,-220.000,0.000) vel=(1.147,11.733) place=0
+1510 spawn kind=fruit type=plum pos=(-148.000,-215.000,0.000) vel=(3.103,10.913) place=0
+1510 spawn kind=fruit type=apple pos=(-114.000,-220.000,0.000) vel=(-0.188,11.564) place=0
+1510 spawn kind=fruit type=frenzy pos=(300.000,-80.000,0.000) vel=(-6.202,8.374) place=3
+1510 sfx name=Clean-Slice-2 vol=1.000 gain=1.000 pitch=0.000
+1510 sfx name=Throw-fruit vol=1.000 gain=1.000 pitch=0.000
+1510 slice fruit=plum crit=0 special=0 pos=(-111.272,73.250) blade=36.705
+1510 sfx name=Impact-Plum vol=0.500 gain=1.000 pitch=0.000
+1510 score points=1 delta=1 score=12 src=0
+1510 state task=2 mode=2 paused=0 score=12 misses=0 main=17 pause=0 gameover=-1 screens=Main
+1510 rng src=g n=1459 h=1de89e9f
+1510 rng src=w n=89 h=58e5cae6
+1511 input finger=0 act=move x=-146.667 y=58.333
+1511 rng src=g n=8 h=a2f035d4
+1512 input finger=0 act=move x=-183.333 y=56.667
+1512 rng src=g n=23 h=9b3ca6c6
+1513 input finger=0 act=move x=-220.000 y=55.000
+1513 sfx name=Clean-Slice-1 vol=1.000 gain=1.000 pitch=0.000
+1513 rng src=g n=37 h=d97edf30
+1513 rng src=w n=10 h=6d39be45
+1514 input finger=0 act=up x=-220.000 y=55.000
+1514 sfx name=Splatter-Medium-1 vol=1.000 gain=1.000 pitch=0.000
+1514 rng src=g n=30 h=d5b2ec0f
+1515 rng src=g n=8 h=97763996
+1516 rng src=g n=23 h=33aa80ac
+1517 rng src=g n=23 h=53a24bb9
+1518 rng src=g n=23 h=aec94a5a
+1520 rng src=g n=23 h=6e7c9d44
+1522 rng src=g n=23 h=76c82aeb
+1524 rng src=g n=23 h=4f02e43e
+1525 rng src=g n=115 h=7acf04ab
+1526 rng src=g n=69 h=b5443666
+1527 rng src=g n=115 h=a6ffc11d
+1528 rng src=g n=23 h=fe3951de
+1529 rng src=g n=115 h=590e9ff8
+1530 rng src=g n=69 h=5e7e642f
+1531 input finger=0 act=down x=-220.000 y=-70.000
+1531 rng src=g n=115 h=b137e073
+1532 input finger=0 act=move x=-183.333 y=-68.333
+1532 sfx name=Sword-swipe-3 vol=1.000 gain=1.000 pitch=0.000
+1532 rng src=g n=25 h=4d65dceb
+1533 input finger=0 act=move x=-146.667 y=-66.667
+1533 sfx name=Pulp-drip-1 vol=1.000 gain=1.000 pitch=0.000
+1533 rng src=g n=162 h=897da221
+1534 input finger=0 act=move x=-110.000 y=-65.000
+1534 rng src=g n=23 h=54cfe34d
+1535 input finger=0 act=move x=-73.333 y=-63.333
+1535 rng src=g n=115 h=7b3ee2c7
+1536 input finger=0 act=move x=-36.667 y=-61.667
+1536 rng src=g n=23 h=dada3009
+1537 input finger=0 act=move x=0.000 y=-60.000
+1537 slice fruit=mango crit=0 special=0 pos=(-38.226,-94.096) blade=36.705
+1537 sfx name=Impact-Watermelon vol=0.500 gain=1.000 pitch=0.000
+1537 score points=1 delta=1 score=13 src=0
+1537 state task=2 mode=2 paused=0 score=13 misses=0 main=17 pause=0 gameover=-1 screens=Main
+1537 rng src=g n=1551 h=7e5097e9
+1537 rng src=w n=1 h=611ef199
+1538 input finger=0 act=move x=36.667 y=-58.333
+1538 rng src=g n=23 h=f8cc7447
+1539 input finger=0 act=move x=73.333 y=-56.667
+1539 slice fruit=apple_red crit=0 special=0 pos=(71.494,-71.941) blade=36.705
+1539 sfx name=Impact-Apple vol=0.500 gain=1.000 pitch=0.000
+1539 score points=1 delta=1 score=14 src=0
+1539 state task=2 mode=2 paused=0 score=14 misses=0 main=17 pause=0 gameover=-1 screens=Main
+1539 rng src=g n=1138 h=1bad89ca
+1539 rng src=w n=1 h=5ed8cedc
+1540 input finger=0 act=move x=110.000 y=-55.000
+1540 sfx name=Clean-Slice-2 vol=1.000 gain=1.000 pitch=0.000
+1540 rng src=g n=99 h=efb1af40
+1540 rng src=w n=9 h=30f15e1d
+1541 input finger=0 act=move x=146.667 y=-53.333
+1541 rng src=g n=69 h=6778b2a6
+1542 input finger=0 act=move x=183.333 y=-51.667
+1542 sfx name=Splatter-Medium-2 vol=1.000 gain=1.000 pitch=0.000
+1542 sfx name=Clean-Slice-3 vol=1.000 gain=1.000 pitch=0.000
+1542 rng src=g n=72 h=ae19962f
+1542 rng src=w n=9 h=1c2d42d7
+1543 input finger=0 act=move x=220.000 y=-50.000
+1543 drop fruit=orange
+1543 rng src=g n=69 h=b5e06d42
+1544 input finger=0 act=up x=220.000 y=-50.000
+1544 rng src=g n=65 h=9710a3a1
+1545 rng src=g n=69 h=b1f617f4
+1546 rng src=g n=18 h=5abf14eb
+1547 rng src=g n=123 h=6008dade
+1549 rng src=g n=69 h=c4a1c3e8
+1551 rng src=g n=115 h=3c7ed338
+1553 rng src=g n=69 h=61dc33c9
+1554 rng src=g n=46 h=b66131be
+1555 rng src=g n=69 h=1908a50e
+1557 rng src=g n=69 h=ed5638b4
+1558 rng src=g n=46 h=c77fddcf
+1559 rng src=g n=69 h=2b10fd01
+1561 input finger=0 act=down x=220.000 y=25.000
+1561 rng src=g n=69 h=190652e8
+1562 input finger=0 act=move x=183.333 y=23.333
+1562 sfx name=Sword-swipe-1 vol=1.000 gain=1.000 pitch=0.000
+1562 rng src=g n=48 h=d385c362
+1563 input finger=0 act=move x=146.667 y=21.667
+1563 rng src=g n=69 h=253411b7
+1564 input finger=0 act=move x=110.000 y=20.000
+1565 input finger=0 act=move x=73.333 y=18.333
+1565 rng src=g n=115 h=797bd90b
+1566 input finger=0 act=move x=36.667 y=16.667
+1567 input finger=0 act=move x=0.000 y=15.000
+1567 slice fruit=coconut crit=0 special=0 pos=(1.073,34.684) blade=36.705
+1567 sfx name=Impact-Coconut-More-Attack vol=0.500 gain=1.000 pitch=0.000
+1567 sfx name=Impact-Banana vol=0.500 gain=1.000 pitch=0.000
+1567 score points=1 delta=1 score=15 src=0
+1567 state task=2 mode=2 paused=0 score=15 misses=0 main=17 pause=0 gameover=-1 screens=Main
+1567 rng src=g n=1458 h=ba6b000a
+1567 rng src=w n=1 h=98b762e9
+1568 input finger=0 act=move x=-36.667 y=13.333
+1568 rng src=g n=8 h=899f1203
+1569 input finger=0 act=move x=-73.333 y=11.667
+1569 rng src=g n=92 h=dca8abb5
+1570 input finger=0 act=move x=-110.000 y=10.000
+1570 sfx name=Pulp-drip-2 vol=1.000 gain=1.000 pitch=0.000
+1570 sfx name=Clean-Slice-1 vol=1.000 gain=1.000 pitch=0.000
+1570 rng src=g n=29 h=42a655c1
+1570 rng src=w n=10 h=e85d7880
+1571 input finger=0 act=move x=-146.667 y=8.333
+1571 rng src=g n=46 h=1c71d3fd
+1572 input finger=0 act=move x=-183.333 y=6.667
+1572 rng src=g n=54 h=f3fd4e99
+1573 input finger=0 act=move x=-220.000 y=5.000
+1573 rng src=g n=46 h=86f2a843
+1574 input finger=0 act=up x=-220.000 y=5.000
+1574 rng src=g n=10 h=09b95041
+1575 rng src=g n=46 h=5eaec1ee
+1576 rng src=g n=46 h=7eff3c16
+1577 rng src=g n=46 h=70e21f44
+1579 rng src=g n=92 h=e69c0bac
+1581 rng src=g n=46 h=2a0572c1
+1583 rng src=g n=92 h=01221428
+1585 rng src=g n=46 h=52304ade
+1586 sfx name=Pulp-drip-2 vol=1.000 gain=1.000 pitch=0.000
+1586 rng src=g n=47 h=352e2de7
+1587 rng src=g n=46 h=6ac0a15b
+1589 rng src=g n=46 h=6b639cbd
+1590 rng src=g n=46 h=31f0c117
+1591 input finger=0 act=down x=-220.000 y=40.000
+1591 rng src=g n=46 h=f8303a5f
+1592 input finger=0 act=move x=-183.333 y=41.667
+1592 sfx name=Sword-swipe-1 vol=1.000 gain=1.000 pitch=0.000
+1592 rng src=g n=2 h=256f8a74
+1593 input finger=0 act=move x=-146.667 y=43.333
+1593 rng src=g n=92 h=d102d25e
+1594 input finger=0 act=move x=-110.000 y=45.000
+1595 input finger=0 act=move x=-73.333 y=46.667
+1595 slice fruit=frenzy crit=0 special=0 pos=(-83.348,55.759) blade=36.705
+1595 sfx name=Impact-Apple vol=0.500 gain=1.000 pitch=0.000
+1595 powerup hash=35a0a763 pos=(-83.348,55.759) purchase=0
+1595 wave n=-200 mode=2 from=-200 until=-101 spawners=2 delay=0.000 wait=0.450
+1595 score points=1 delta=1 score=16 src=0
+1595 state task=2 mode=2 paused=0 score=16 misses=0 main=17 pause=0 gameover=-1 screens=Main
+1595 rng src=g n=860 h=6f752f0f
+1595 rng src=w n=3 h=a957586b
+1596 input finger=0 act=move x=-36.667 y=48.333
+1596 sfx name=Bonus-Banana-Frenzy vol=1.000 gain=1.000 pitch=0.000
+1596 rng src=g n=8 h=3d07fc37
+1597 input finger=0 act=move x=0.000 y=50.000
+1597 rng src=g n=46 h=f88692d7
+1598 input finger=0 act=move x=36.667 y=51.667
+1598 spawn kind=fruit type=banana pos=(-300.000,-45.000,0.000) vel=(5.411,7.076) place=2
+1598 spawn kind=fruit type=orange pos=(300.000,-26.000,0.000) vel=(-5.547,7.832) place=3
+1598 sfx name=Clean-Slice-3 vol=1.000 gain=1.000 pitch=0.000
+1598 sfx name=Throw-fruit vol=1.000 gain=1.000 pitch=0.000
+1598 rng src=g n=29 h=dcf00acb
+1598 rng src=w n=36 h=16688bff
+1599 input finger=0 act=move x=73.333 y=53.333
+1599 sfx name=Splatter-Medium-1 vol=1.000 gain=1.000 pitch=0.000
+1599 slice fruit=plum crit=0 special=0 pos=(54.131,71.561) blade=36.705
+1599 sfx name=Impact-Plum vol=0.500 gain=1.000 pitch=0.000
+1599 score points=1 delta=1 score=17 src=0
+1599 state task=2 mode=2 paused=0 score=17 misses=0 main=17 pause=0 gameover=-1 screens=Main
+1599 rng src=g n=1511 h=325cbff3
+1599 rng src=w n=1 h=7b8931b9
+1600 input finger=0 act=move x=110.000 y=55.000
+1600 rng src=g n=31 h=80c1be80
+1601 input finger=0 act=move x=146.667 y=56.667
+1601 spawn kind=fruit type=strawberry pos=(-290.000,-109.000,0.000) vel=(5.317,8.689) place=2
+1601 spawn kind=fruit type=pear pos=(300.000,-124.000,0.000) vel=(-4.932,8.254) place=3
+1601 sfx name=Throw-fruit vol=1.000 gain=1.000 pitch=0.000
+1601 rng src=w n=26 h=183b4472
+1602 input finger=0 act=move x=183.333 y=58.333
+1602 sfx name=Clean-Slice-3 vol=1.000 gain=1.000 pitch=0.000
+1602 rng src=g n=49 h=43232a6c
+1602 rng src=w n=8 h=abca7f78
+1603 input finger=0 act=move x=220.000 y=60.000
+1604 input finger=0 act=up x=220.000 y=60.000
+1604 spawn kind=fruit type=watermelon pos=(-315.000,-30.000,0.000) vel=(5.536,7.239) place=2
+1604 spawn kind=fruit type=strawberry pos=(290.000,-36.000,0.000) vel=(-5.606,7.331) place=3
+1604 sfx name=Throw-fruit vol=1.000 gain=1.000 pitch=0.000
+1604 rng src=g n=123 h=968f6e29
+1604 rng src=w n=26 h=1271bf81
+1606 rng src=g n=33 h=35c6117b
+1608 rng src=g n=23 h=3c3f695e
+1609 rng src=g n=92 h=4c08d6b1
+1610 rng src=g n=23 h=c2a69ab6
+1612 rng src=g n=23 h=8f3c705e
+1613 rng src=g n=138 h=b0e34682
+1614 rng src=g n=23 h=c9c1a0cb
+1615 rng src=g n=46 h=968fc481
+1616 rng src=g n=69 h=e18767bb
+1617 rng src=g n=46 h=d1f76c37
+1618 rng src=g n=161 h=1797e264
+1619 rng src=g n=92 h=fe271700
+1620 rng src=g n=69 h=238198f2
+1621 input finger=0 act=down x=220.000 y=-5.000
+1621 rng src=g n=92 h=ae009d01
+1622 input finger=0 act=move x=183.333 y=-6.667
+1622 sfx name=Sword-swipe-1 vol=1.000 gain=1.000 pitch=0.000
+1622 rng src=g n=71 h=71ec5526
+1623 input finger=0 act=move x=146.667 y=-8.333
+1623 rng src=g n=184 h=4570be6e
+1624 input finger=0 act=move x=110.000 y=-10.000
+1624 rng src=g n=69 h=2388a5d6
+1625 input finger=0 act=move x=73.333 y=-11.667
+1625 rng src=g n=92 h=b96d5448
+1626 input finger=0 act=move x=36.667 y=-13.333
+1626 rng src=g n=69 h=61a39dbe
+1627 input finger=0 act=move x=0.000 y=-15.000
+1627 rng src=g n=92 h=de4d0ba0
+1628 input finger=0 act=move x=-36.667 y=-16.667
+1628 rng src=g n=161 h=1dbab799
+1629 input finger=0 act=move x=-73.333 y=-18.333
+1629 rng src=g n=92 h=cee167ac
+1630 input finger=0 act=move x=-110.000 y=-20.000
+1630 rng src=g n=69 h=fc1cbf0c
+1631 input finger=0 act=move x=-146.667 y=-21.667
+1631 slice fruit=apple crit=0 special=0 pos=(-131.311,-3.947) blade=36.705
+1631 sfx name=Impact-Apple vol=0.500 gain=1.000 pitch=0.000
+1631 score points=1 delta=1 score=18 src=0
+1631 state task=2 mode=2 paused=0 score=18 misses=0 main=17 pause=0 gameover=-1 screens=Main
+1631 rng src=g n=1161 h=4607d663
+1631 rng src=w n=1 h=80852791
+1632 input finger=0 act=move x=-183.333 y=-23.333
+1632 rng src=g n=147 h=3437de94
+1633 input finger=0 act=move x=-220.000 y=-25.000
+1633 rng src=g n=92 h=63125e6c
+1634 input finger=0 act=up x=-220.000 y=-25.000
+1634 sfx name=Clean-Slice-3 vol=1.000 gain=1.000 pitch=0.000
+1634 rng src=g n=79 h=cb953556
+1634 rng src=w n=10 h=5b6d85ce
+1635 sfx name=Splatter-Medium-2 vol=1.000 gain=1.000 pitch=0.000
+1635 rng src=g n=101 h=ae4ae16d
+1636 rng src=g n=54 h=402892ee
+1637 rng src=g n=184 h=5043bb95
+1638 rng src=g n=52 h=0c49a8c5
+1639 rng src=g n=92 h=b4110934
+1640 rng src=g n=46 h=d4b3ba5a
+1641 rng src=g n=92 h=1ba9ebaa
+1642 rng src=g n=138 h=4cc70008
+1643 rng src=g n=92 h=1abde189
+1644 wave n=-199 mode=2 from=-200 until=-101 spawners=1 delay=0.000 wait=0.003
+1644 rng src=g n=46 h=9b53bf45
+1644 rng src=w n=2 h=6f89d448
+1645 spawn kind=fruit type=passionfruit pos=(-295.000,-82.000,0.000) vel=(5.518,7.983) place=2
+1645 sfx name=Throw-fruit vol=1.000 gain=1.000 pitch=0.000
+1645 rng src=g n=92 h=e9c802c0
+1645 rng src=w n=14 h=83b0c454
+1646 rng src=g n=46 h=ddc0e814
+1647 rng src=g n=184 h=aad2b1da
+1648 rng src=g n=46 h=b6892459
+1649 rng src=g n=92 h=0742a3ae
+1650 rng src=g n=46 h=279735b6
+1651 input finger=0 act=down x=-220.000 y=-40.000
+1651 rng src=g n=184 h=44acc325
+1652 input finger=0 act=move x=-183.333 y=-38.333
+1652 sfx name=Sword-swipe-1 vol=1.000 gain=1.000 pitch=0.000
+1652 rng src=g n=48 h=11d1f0ac
+1653 input finger=0 act=move x=-146.667 y=-36.667
+1653 rng src=g n=92 h=c29e6227
+1654 input finger=0 act=move x=-110.000 y=-35.000
+1654 rng src=g n=46 h=984f5aa2
+1655 input finger=0 act=move x=-73.333 y=-33.333
+1655 rng src=g n=92 h=6971d7c6
+1656 input finger=0 act=move x=-36.667 y=-31.667
+1656 rng src=g n=138 h=9542a45e
+1657 input finger=0 act=move x=0.000 y=-30.000
+1657 rng src=g n=92 h=8a22bdde
+1658 input finger=0 act=move x=36.667 y=-28.333
+1658 rng src=g n=46 h=c57aae9b
+1659 input finger=0 act=move x=73.333 y=-26.667
+1659 wave n=-198 mode=2 from=-200 until=-101 spawners=1 delay=0.000 wait=0.003
+1659 rng src=g n=92 h=6678c428
+1659 rng src=w n=2 h=9d9b787e
+1660 input finger=0 act=move x=110.000 y=-25.000
+1660 spawn kind=fruit type=lime pos=(-291.000,-66.000,0.000) vel=(5.450,6.110) place=2
+1660 sfx name=Throw-fruit vol=1.000 gain=1.000 pitch=0.000
+1660 rng src=g n=69 h=3653ba86
+1660 rng src=w n=14 h=158eea39
+1661 input finger=0 act=move x=146.667 y=-23.333
+1661 rng src=g n=184 h=c4ed5b99
+1662 input finger=0 act=move x=183.333 y=-21.667
+1662 rng src=g n=69 h=b2bc6f6f
+1663 input finger=0 act=move x=220.000 y=-20.000
+1663 rng src=g n=92 h=96241fa9
+1664 input finger=0 act=up x=220.000 y=-20.000
+1664 rng src=g n=69 h=7d997ad2
+1665 rng src=g n=184 h=e46ea3ff
+1666 rng src=g n=69 h=0b965394
+1667 rng src=g n=92 h=b21f78e8
+1668 rng src=g n=69 h=480b33b3
+1669 rng src=g n=92 h=a828c631
+1670 rng src=g n=161 h=2685a62e
+1671 rng src=g n=92 h=b10705ee
+1672 rng src=g n=69 h=bf6ee9be
+1673 rng src=g n=92 h=f15bacd4
+1674 rng src=g n=69 h=f6e98fda
+1675 wave n=-197 mode=2 from=-200 until=-101 spawners=1 delay=0.000 wait=0.030
+1675 rng src=g n=207 h=a8dc3b3f
+1675 rng src=w n=2 h=05750434
+1676 spawn kind=fruit type=banana pos=(300.000,-43.000,0.000) vel=(-6.037,7.717) place=3
+1676 sfx name=Throw-fruit vol=1.000 gain=1.000 pitch=0.000
+1676 rng src=g n=69 h=dd0fa150
+1676 rng src=w n=15 h=97a32cba
+1677 rng src=g n=115 h=46654ae8
+1678 rng src=g n=69 h=22f808b5
+1679 rng src=g n=115 h=3c67363c
+1680 rng src=g n=161 h=792f61be
+1681 input finger=0 act=down x=220.000 y=45.000
+1681 rng src=g n=115 h=a570ccc2
+1682 input finger=0 act=move x=183.333 y=43.333
+1682 sfx name=Sword-swipe-3 vol=1.000 gain=1.000 pitch=0.000
+1682 rng src=g n=71 h=c8a557ff
+1683 input finger=0 act=move x=146.667 y=41.667
+1683 rng src=g n=115 h=f45a4aca
+1684 input finger=0 act=move x=110.000 y=40.000
+1684 rng src=g n=161 h=4168ab57
+1685 input finger=0 act=move x=73.333 y=38.333
+1685 rng src=g n=115 h=3742fb27
+1686 input finger=0 act=move x=36.667 y=36.667
+1686 slice fruit=strawberry crit=0 special=0 pos=(38.666,46.224) blade=36.704
+1686 sfx name=Impact-Strawberry vol=0.500 gain=1.000 pitch=0.000
+1686 score points=1 delta=1 score=19 src=0
+1686 slice fruit=watermelon crit=0 special=0 pos=(13.132,48.010) blade=36.704
+1686 sfx name=Impact-Watermelon vol=0.500 gain=1.000 pitch=0.000
+1686 score points=1 delta=1 score=20 src=0
+1686 state task=2 mode=2 paused=0 score=20 misses=0 main=17 pause=0 gameover=-1 screens=Main
+1686 rng src=g n=2863 h=71d29261
+1686 rng src=w n=2 h=6b99cc19
+1687 input finger=0 act=move x=0.000 y=35.000
+1687 rng src=g n=46 h=df366ac7
+1688 input finger=0 act=move x=-36.667 y=33.333
+1688 rng src=g n=100 h=20969de4
+1689 input finger=0 act=move x=-73.333 y=31.667
+1689 sfx name=Clean-Slice-2 vol=1.000 gain=1.000 pitch=0.000
+1689 sfx name=Clean-Slice-3 vol=1.000 gain=1.000 pitch=0.000
+1689 bonus kind=combo count=3 entity=0 pos=(-71.106,50.778)
+1689 slice fruit=orange crit=0 special=0 pos=(-71.106,50.778) blade=36.705
+1689 sfx name=Impact-Orange vol=0.500 gain=1.000 pitch=0.000
+1689 score points=1 delta=1 score=21 src=0
+1689 bonus kind=combo count=4 entity=0 pos=(-71.106,50.778)
+1689 slice fruit=strawberry crit=0 special=0 pos=(-56.526,35.325) blade=36.705
+1689 sfx name=Impact-Strawberry vol=0.500 gain=1.000 pitch=0.000
+1689 score points=1 delta=1 score=22 src=0
+1689 state task=2 mode=2 paused=0 score=22 misses=0 main=17 pause=0 gameover=-1 screens=Main
+1689 rng src=g n=2976 h=3fff40a8
+1689 rng src=w n=22 h=9bf3e307
+1690 input finger=0 act=move x=-110.000 y=30.000
+1690 sfx name=Splatter-Medium-1 vol=1.000 gain=1.000 pitch=0.000
+1690 rng src=g n=62 h=06be64ef
+1691 input finger=0 act=move x=-146.667 y=28.333
+1691 rng src=g n=69 h=ee562cec
+1692 input finger=0 act=move x=-183.333 y=26.667
+1692 wave n=-196 mode=2 from=-200 until=-101 spawners=1 delay=0.000 wait=0.030
+1692 sfx name=Clean-Slice-1 vol=1.000 gain=1.000 pitch=0.000
+1692 sfx name=Clean-Slice-3 vol=1.000 gain=1.000 pitch=0.000
+1692 rng src=g n=106 h=ae71cdda
+1692 rng src=w n=21 h=7e148222
+1693 input finger=0 act=move x=-220.000 y=25.000
+1693 spawn kind=fruit type=kiwifruit pos=(-290.000,-122.000,0.000) vel=(5.249,8.157) place=2
+1693 sfx name=Throw-fruit vol=1.000 gain=1.000 pitch=0.000
+1693 bonus kind=combo count=5 entity=0 pos=(-71.106,50.778)
+1693 slice fruit=lime crit=0 special=0 pos=(-194.144,10.981) blade=36.705
+1693 sfx name=Impact-Orange vol=0.500 gain=1.000 pitch=0.000
+1693 score points=1 delta=1 score=23 src=0
+1693 state task=2 mode=2 paused=0 score=23 misses=0 main=17 pause=0 gameover=-1 screens=Main
+1693 rng src=g n=1481 h=0928c432
+1693 rng src=w n=15 h=191023b0
+1694 input finger=0 act=up x=-220.000 y=25.000
+1694 rng src=g n=145 h=03fc4c98
+1695 rng src=g n=54 h=590d846c
+1696 sfx name=Splatter-Medium-2 vol=1.000 gain=1.000 pitch=0.000
+1696 sfx name=Clean-Slice-2 vol=1.000 gain=1.000 pitch=0.000
+1696 rng src=g n=96 h=24d5a3ef
+1696 rng src=w n=10 h=b92e2710
+1697 rng src=g n=54 h=6985c548
+1698 rng src=g n=46 h=b68a5ae9
+1699 score points=5 delta=5 score=28 src=0
+1699 bonus kind=arcadecombo len=5
+1699 sfx name=combo-1 vol=0.250 gain=1.000 pitch=0.000
+1699 state task=2 mode=2 paused=0 score=28 misses=0 main=17 pause=0 gameover=-1 screens=Main
+1699 rng src=g n=146 h=f94f1042
+1700 rng src=g n=57 h=c65d434a
+1701 rng src=g n=54 h=e4b7806d
+1702 rng src=g n=46 h=869caa56
+1703 rng src=g n=144 h=af5140c7
+1704 rng src=g n=54 h=05f5f3fc
+1705 rng src=g n=46 h=85dbf97a
+1706 rng src=g n=46 h=f64081e2
+1707 rng src=g n=46 h=1d093403
+1708 rng src=g n=161 h=0769607d
+1709 wave n=-195 mode=2 from=-200 until=-101 spawners=1 delay=0.000 wait=0.003
+1709 rng src=g n=46 h=6d10ed25
+1709 rng src=w n=2 h=9a3c8443
+1710 spawn kind=fruit type=lime pos=(291.000,-133.000,0.000) vel=(-5.460,8.687) place=3
+1710 sfx name=Throw-fruit vol=1.000 gain=1.000 pitch=0.000
+1710 rng src=g n=69 h=1324784a
+1710 rng src=w n=14 h=100a7751
+1711 input finger=0 act=down x=-220.000 y=-10.000
+1711 rng src=g n=46 h=d42dc0a9
+1712 input finger=0 act=move x=-183.333 y=-8.333
+1712 sfx name=Sword-swipe-6 vol=1.000 gain=1.000 pitch=0.000
+1712 rng src=g n=71 h=46ede93b
+1713 input finger=0 act=move x=-146.667 y=-6.667
+1713 rng src=g n=138 h=73c5845e
+1714 input finger=0 act=move x=-110.000 y=-5.000
+1714 drop fruit=strawberry
+1714 rng src=g n=46 h=a5e2123c
+1715 input finger=0 act=move x=-73.333 y=-3.333
+1715 rng src=g n=46 h=3da619b0
+1716 input finger=0 act=move x=-36.667 y=-1.667
+1716 rng src=g n=46 h=b6c5e698
+1717 input finger=0 act=move x=0.000 y=0.000
+1717 rng src=g n=138 h=df82e33a
+1718 input finger=0 act=move x=36.667 y=1.667
+1718 rng src=g n=46 h=1ebeeb02
+1719 input finger=0 act=move x=73.333 y=3.333
+1719 rng src=g n=46 h=ae98f71f
+1720 input finger=0 act=move x=110.000 y=5.000
+1720 drop fruit=pear
+1720 rng src=g n=46 h=16909845
+1721 input finger=0 act=move x=146.667 y=6.667
+1721 rng src=g n=23 h=214e3e14
+1722 input finger=0 act=move x=183.333 y=8.333
+1722 rng src=g n=138 h=318afc2d
+1723 input finger=0 act=move x=220.000 y=10.000
+1723 rng src=g n=23 h=71a233b0
+1724 input finger=0 act=up x=220.000 y=10.000
+1724 rng src=g n=46 h=1c4ed1e0
+1725 wave n=-194 mode=2 from=-200 until=-101 spawners=2 delay=0.000 wait=0.450
+1725 rng src=g n=46 h=94df64c4
+1725 rng src=w n=1 h=bc3d777e
+1726 rng src=g n=46 h=6958228d
+1727 rng src=g n=138 h=4284808c
+1728 spawn kind=fruit type=lemon pos=(-295.000,-147.000,0.000) vel=(5.269,9.028) place=2
+1728 spawn kind=fruit type=apple pos=(300.000,-54.000,0.000) vel=(-5.165,6.755) place=3
+1728 sfx name=Throw-fruit vol=1.000 gain=1.000 pitch=0.000
+1728 rng src=g n=46 h=5b733e12
+1728 rng src=w n=26 h=95dc80d4
+1729 rng src=g n=46 h=280ada3e
+1730 rng src=g n=46 h=60cbf5de
+1731 spawn kind=fruit type=banana pos=(-300.000,-104.000,0.000) vel=(5.359,7.008) place=2
+1731 spawn kind=fruit type=lime pos=(291.000,-135.000,0.000) vel=(-5.421,7.275) place=3
+1731 sfx name=Throw-fruit vol=1.000 gain=1.000 pitch=0.000
+1731 rng src=g n=46 h=954387b7
+1731 rng src=w n=27 h=904c0551
+1732 rng src=g n=138 h=56567fc3
+1733 rng src=g n=46 h=68efea04
+1734 spawn kind=fruit type=apple_red pos=(-300.000,-90.000,0.000) vel=(5.751,7.521) place=2
+1734 spawn kind=fruit type=passionfruit pos=(295.000,-47.000,0.000) vel=(-5.396,8.006) place=3
+1734 sfx name=Throw-fruit vol=1.000 gain=1.000 pitch=0.000
+1734 rng src=g n=23 h=b027fd18
+1734 rng src=w n=26 h=9972b379
+1735 rng src=g n=69 h=c717de59
+1736 rng src=g n=115 h=7da8a01a
+1737 rng src=g n=69 h=2b831f5d
+1738 rng src=g n=23 h=9d601fca
+1739 rng src=g n=69 h=7d2e3ad5
+1740 rng src=g n=23 h=b34e948f
+1741 input finger=0 act=down x=220.000 y=75.000
+1741 rng src=g n=161 h=8243fa68
+1742 input finger=0 act=move x=183.333 y=73.333
+1742 sfx name=Sword-swipe-2 vol=1.000 gain=1.000 pitch=0.000
+1742 rng src=g n=25 h=654dfcfb
+1743 input finger=0 act=move x=146.667 y=71.667
+1743 rng src=g n=115 h=6eee1dfa
+1744 input finger=0 act=move x=110.000 y=70.000
+1744 rng src=g n=23 h=961c7bb5
+1745 input finger=0 act=move x=73.333 y=68.333
+1745 rng src=g n=115 h=470a253b
+1746 input finger=0 act=move x=36.667 y=66.667
+1746 rng src=g n=161 h=ed70c023
+1747 input finger=0 act=move x=0.000 y=65.000
+1747 slice fruit=apple_red crit=0 special=0 pos=(-1.531,93.070) blade=36.705
+1747 sfx name=Impact-Apple vol=0.500 gain=1.000 pitch=0.000
+1747 score points=1 delta=1 score=29 src=0
+1747 state task=2 mode=2 paused=0 score=29 misses=0 main=17 pause=0 gameover=-1 screens=Main
+1747 rng src=g n=1160 h=ae5cf0df
+1747 rng src=w n=1 h=1009beda
+1748 input finger=0 act=move x=-36.667 y=63.333
+1748 rng src=g n=78 h=2828faef
+1749 input finger=0 act=move x=-73.333 y=61.667
+1749 rng src=g n=138 h=e12ee484
+1750 input finger=0 act=move x=-110.000 y=60.000
+1750 sfx name=Splatter-Medium-2 vol=1.000 gain=1.000 pitch=0.000
+1750 sfx name=Clean-Slice-1 vol=1.000 gain=1.000 pitch=0.000
+1750 slice fruit=kiwifruit crit=0 special=0 pos=(-90.039,43.611) blade=36.705
+1750 sfx name=Impact-Kiwifruit vol=0.500 gain=1.000 pitch=0.000
+1750 score points=1 delta=1 score=30 src=0
+1750 state task=2 mode=2 paused=0 score=30 misses=0 main=17 pause=0 gameover=-1 screens=Main
+1750 rng src=g n=1498 h=3b215da0
+1750 rng src=w n=11 h=44355aa2
+1751 input finger=0 act=move x=-146.667 y=58.333
+1751 rng src=g n=238 h=fda10a9f
+1752 input finger=0 act=move x=-183.333 y=56.667
+1752 rng src=g n=46 h=fa15f9d2
+1753 input finger=0 act=move x=-220.000 y=55.000
+1753 sfx name=Clean-Slice-1 vol=1.000 gain=1.000 pitch=0.000
+1753 rng src=g n=168 h=b1ef51a8
+1753 rng src=w n=10 h=82b6df79
+1754 input finger=0 act=up x=-220.000 y=55.000
+1754 rng src=g n=66 h=b10089be
+1755 rng src=g n=236 h=51b64203
+1756 rng src=g n=46 h=13417400
+1757 rng src=g n=148 h=b8ce1b08
+1758 rng src=g n=46 h=5c779e1d
+1759 rng src=g n=138 h=3ef85857
+1760 rng src=g n=138 h=f85d62ed
+1761 rng src=g n=138 h=e40bfc71
+1762 rng src=g n=46 h=5635177d
+1763 rng src=g n=138 h=b90b21c5
+1764 rng src=g n=46 h=d0506c70
+1765 rng src=g n=230 h=f027cf12
+1766 drop fruit=passionfruit
+1766 rng src=g n=46 h=c7cde45d
+1767 rng src=g n=115 h=7ef3537b
+1768 rng src=g n=46 h=48c00155
+1769 rng src=g n=207 h=db964e92
+1770 rng src=g n=46 h=66649b56
+1771 input finger=0 act=down x=-220.000 y=-70.000
+1771 rng src=g n=115 h=470a5880
+1772 input finger=0 act=move x=-183.333 y=-68.333
+1772 sfx name=Sword-swipe-4 vol=1.000 gain=1.000 pitch=0.000
+1772 rng src=g n=48 h=52da1709
+1773 input finger=0 act=move x=-146.667 y=-66.667
+1773 wave n=-193 mode=2 from=-200 until=-101 spawners=2 delay=0.000 wait=0.450
+1773 rng src=g n=115 h=953dbe37
+1773 rng src=w n=1 h=a92da2bf
+1774 input finger=0 act=move x=-110.000 y=-65.000
+1774 rng src=g n=138 h=07a052fd
+1775 input finger=0 act=move x=-73.333 y=-63.333
+1775 rng src=g n=115 h=257eaad3
+1776 input finger=0 act=move x=-36.667 y=-61.667
+1776 rng src=g n=46 h=2126ad4a
+1777 input finger=0 act=move x=0.000 y=-60.000
+1777 spawn kind=fruit type=plum pos=(-295.000,-102.000,0.000) vel=(5.370,8.777) place=2
+1777 spawn kind=fruit type=kiwifruit pos=(290.000,-66.000,0.000) vel=(-5.028,6.070) place=3
+1777 sfx name=Throw-fruit vol=1.000 gain=1.000 pitch=0.000
+1777 rng src=g n=115 h=dcbd6b94
+1777 rng src=w n=26 h=a236a6ad
+1778 input finger=0 act=move x=36.667 y=-58.333
+1778 rng src=g n=46 h=bdb716cb
+1779 input finger=0 act=move x=73.333 y=-56.667
+1779 rng src=g n=207 h=bc054920
+1780 input finger=0 act=move x=110.000 y=-55.000
+1780 spawn kind=fruit type=banana pos=(-300.000,-43.000,0.000) vel=(5.331,7.527) place=2
+1780 spawn kind=fruit type=passionfruit pos=(295.000,-150.000,0.000) vel=(-5.467,8.517) place=3
+1780 sfx name=Throw-fruit vol=1.000 gain=1.000 pitch=0.000
+1780 rng src=g n=46 h=781bcde5
+1780 rng src=w n=27 h=1afd06c8
+1781 input finger=0 act=move x=146.667 y=-53.333
+1781 rng src=g n=115 h=f209b719
+1782 input finger=0 act=move x=183.333 y=-51.667
+1782 rng src=g n=46 h=1a521899
+1783 input finger=0 act=move x=220.000 y=-50.000
+1783 spawn kind=fruit type=orange pos=(-300.000,-102.000,0.000) vel=(5.368,8.364) place=2
+1783 spawn kind=fruit type=pear pos=(300.000,-80.000,0.000) vel=(-5.392,6.509) place=3
+1783 sfx name=Throw-fruit vol=1.000 gain=1.000 pitch=0.000
+1783 rng src=g n=115 h=2dfd30a3
+1783 rng src=w n=26 h=562d1475
+1784 input finger=0 act=up x=220.000 y=-50.000
+1784 rng src=g n=138 h=bd386142
+1785 rng src=g n=115 h=d4492805
+1786 rng src=g n=46 h=e5310702
+1787 rng src=g n=115 h=35615ff4
+1788 rng src=g n=138 h=7d80326c
+1789 rng src=g n=115 h=99caa1b4
+1790 rng src=g n=46 h=2df8cb7d
+1791 rng src=g n=115 h=4ed9c924
+1792 rng src=g n=92 h=759503bd
+1793 rng src=g n=207 h=456d861c
+1794 rng src=g n=92 h=102973c2
+1795 rng src=g n=161 h=662e0c1f
+1796 rng src=g n=92 h=67a70a06
+1797 rng src=g n=161 h=a97e84a2
+1798 rng src=g n=230 h=3506ea07
+1799 rng src=g n=138 h=32449ed5
+1800 rng src=g n=161 h=0d8d446b
+1801 input finger=0 act=down x=220.000 y=25.000
+1801 rng src=g n=138 h=e10dd3bb
+1802 input finger=0 act=move x=183.333 y=23.333
+1802 sfx name=Sword-swipe-1 vol=1.000 gain=1.000 pitch=0.000
+1802 rng src=g n=163 h=e3eeeacc
+1803 input finger=0 act=move x=146.667 y=21.667
+1803 rng src=g n=230 h=72451f4a
+1804 input finger=0 act=move x=110.000 y=20.000
+1804 rng src=g n=161 h=3a84a21b
+1805 input finger=0 act=move x=73.333 y=18.333
+1805 rng src=g n=138 h=a6d1c43f
+1806 input finger=0 act=move x=36.667 y=16.667
+1806 rng src=g n=161 h=51e1bfe3
+1807 input finger=0 act=move x=0.000 y=15.000
+1807 slice fruit=lemon crit=0 special=0 pos=(3.929,43.424) blade=36.705
+1807 sfx name=Impact-Orange vol=0.500 gain=1.000 pitch=0.000
+1807 score points=1 delta=1 score=31 src=0
+1807 slice fruit=apple crit=0 special=0 pos=(6.944,7.589) blade=36.705
+1807 sfx name=Impact-Apple vol=0.500 gain=1.000 pitch=0.000
+1807 score points=1 delta=1 score=32 src=0
+1807 bonus kind=combo count=3 entity=0 pos=(-2.974,31.808)
+1807 slice fruit=apple_red crit=0 special=0 pos=(-2.974,31.808) blade=36.705
+1807 sfx name=Impact-Apple vol=0.500 gain=1.000 pitch=0.000
+1807 score points=1 delta=1 score=33 src=0
+1807 state task=2 mode=2 paused=0 score=33 misses=0 main=17 pause=0 gameover=-1 screens=Main
+1807 rng src=g n=3692 h=8cc2be28
+1807 rng src=w n=3 h=57fe1cc7
+1808 input finger=0 act=move x=-36.667 y=13.333
+1808 rng src=g n=169 h=6c3764dd
+1809 input finger=0 act=move x=-73.333 y=11.667
+1809 rng src=g n=78 h=c022c52e
+1810 input finger=0 act=move x=-110.000 y=10.000
+1810 sfx name=Clean-Slice-1 vol=1.000 gain=1.000 pitch=0.000
+1810 sfx name=Clean-Slice-3 vol=1.000 gain=1.000 pitch=0.000
+1810 sfx name=Clean-Slice-1 vol=1.000 gain=1.000 pitch=0.000
+1810 rng src=g n=238 h=d5692f21
+1810 rng src=w n=30 h=863debed
+1811 input finger=0 act=move x=-146.667 y=8.333
+1811 rng src=g n=78 h=1bab8918
+1812 input finger=0 act=move x=-183.333 y=6.667
+1812 rng src=g n=253 h=68d1d0c8
+1813 input finger=0 act=move x=-220.000 y=5.000
+1813 sfx name=Splatter-Medium-1 vol=1.000 gain=1.000 pitch=0.000
+1813 bonus kind=combo count=4 entity=0 pos=(-2.974,31.808)
+1813 slice fruit=plum crit=0 special=0 pos=(-185.930,34.975) blade=36.705
+1813 sfx name=Impact-Plum vol=0.500 gain=1.000 pitch=0.000
+1813 score points=1 delta=1 score=34 src=0
+1813 bonus kind=combo count=5 entity=0 pos=(-2.974,31.808)
+1813 slice fruit=orange crit=0 special=0 pos=(-218.230,2.170) blade=36.705
+1813 sfx name=Impact-Orange vol=0.500 gain=1.000 pitch=0.000
+1813 score points=1 delta=1 score=35 src=0
+1813 state task=2 mode=2 paused=0 score=35 misses=0 main=17 pause=0 gameover=-1 screens=Main
+1813 rng src=g n=2894 h=ad3568ff
+1813 rng src=w n=2 h=2eed2b11
+1814 input finger=0 act=up x=-220.000 y=5.000
+1814 rng src=g n=147 h=5d66fc40
+1815 rng src=g n=76 h=1a907bd7
+1816 sfx name=Clean-Slice-2 vol=1.000 gain=1.000 pitch=0.000
+1816 sfx name=Clean-Slice-1 vol=1.000 gain=1.000 pitch=0.000
+1816 rng src=g n=173 h=0b0d572d
+1816 rng src=w n=19 h=9e09448f
+1817 rng src=g n=161 h=f8be9cfc
+1818 rng src=g n=123 h=97e09977
+1819 score points=5 delta=5 score=40 src=0
+1819 sfx name=combo-blitz-1 vol=1.000 gain=1.000 pitch=0.000
+1819 score points=5 delta=5 score=45 src=0
+1819 bonus kind=arcadecombo len=5
+1819 sfx name=combo-1 vol=0.250 gain=1.000 pitch=0.000
+1819 state task=2 mode=2 paused=0 score=45 misses=0 main=17 pause=0 gameover=-1 screens=Main
+1819 rng src=g n=230 h=8036974b
+1820 sfx name=Splatter-Medium-2 vol=1.000 gain=1.000 pitch=0.000
+1820 rng src=g n=106 h=937bd9f6
+1821 rng src=g n=207 h=699ac1ab
+1822 wave n=-192 mode=2 from=-200 until=-101 spawners=1 delay=0.000 wait=0.030
+1822 rng src=g n=85 h=8526a845
+1822 rng src=w n=2 h=45b53d50
+1823 spawn kind=fruit type=pineapple pos=(305.000,-99.000,0.000) vel=(-5.620,6.647) place=3
+1823 sfx name=Throw-fruit vol=1.000 gain=1.000 pitch=0.000
+1823 rng src=g n=115 h=3e7ba87c
+1823 rng src=w n=14 h=1147c891
+1824 rng src=g n=75 h=3db87507
+1825 rng src=g n=92 h=00dfcb29
+1826 rng src=g n=192 h=8208087a
+1827 rng src=g n=92 h=9df1b2a3
+1828 rng src=g n=92 h=49b6322a
+1829 rng src=g n=92 h=e5d1a92d
+1830 sfx name=Pulp-drip-2 vol=1.000 gain=1.000 pitch=0.000
+1830 rng src=g n=93 h=a1784b09
+1831 input finger=0 act=down x=-220.000 y=40.000
+1831 rng src=g n=184 h=1f24d20a
+1832 input finger=0 act=move x=-183.333 y=41.667
+1832 drop fruit=lime
+1832 sfx name=Sword-swipe-1 vol=1.000 gain=1.000 pitch=0.000
+1832 rng src=g n=71 h=8b47cf0b
+1833 input finger=0 act=move x=-146.667 y=43.333
+1833 rng src=g n=92 h=0e223cf2
+1834 input finger=0 act=move x=-110.000 y=45.000
+1834 rng src=g n=69 h=0b8bbbae
+1835 input finger=0 act=move x=-73.333 y=46.667
+1835 rng src=g n=92 h=b19fae0c
+1836 input finger=0 act=move x=-36.667 y=48.333
+1836 rng src=g n=161 h=3b5fff63
+1837 input finger=0 act=move x=0.000 y=50.000
+1837 drop fruit=lime
+1837 rng src=g n=92 h=15fb5acf
+1838 input finger=0 act=move x=36.667 y=51.667
+1838 wave n=-191 mode=2 from=-200 until=-101 spawners=2 delay=0.000 wait=0.450
+1838 rng src=g n=69 h=391e987d
+1838 rng src=w n=1 h=27cbaa37
+1839 input finger=0 act=move x=73.333 y=53.333
+1839 drop fruit=kiwifruit
+1839 slice fruit=passionfruit crit=0 special=0 pos=(76.751,30.615) blade=36.705
+1839 sfx name=Impact-watermelon vol=0.500 gain=1.000 pitch=0.000
+1839 score points=1 delta=1 score=46 src=0
+1839 state task=2 mode=2 paused=0 score=46 misses=0 main=17 pause=0 gameover=-1 screens=Main
+1839 rng src=g n=1459 h=32efa0c4
+1839 rng src=w n=1 h=09ab9204
+1840 input finger=0 act=move x=110.000 y=55.000
+1840 slice fruit=pear crit=1 special=0 pos=(93.785,22.712) blade=36.705
+1840 sfx name=Impact-Apple vol=0.500 gain=1.000 pitch=0.000
+1840 score points=11 delta=11 score=57 src=0
+1840 state task=2 mode=2 paused=0 score=57 misses=0 main=17 pause=0 gameover=-1 screens=Main
+1840 rng src=g n=953 h=402dbb08
+1840 rng src=w n=1 h=265bf4e1
+1841 input finger=0 act=move x=146.667 y=56.667
+1841 rng src=g n=100 h=a3f7b18e
+1842 input finger=0 act=move x=183.333 y=58.333
+1842 spawn kind=fruit type=pineapple pos=(-305.000,-73.000,0.000) vel=(5.623,6.788) place=2
+1842 spawn kind=fruit type=apple pos=(300.000,-70.000,0.000) vel=(-5.205,8.108) place=3
+1842 sfx name=Clean-Slice-1 vol=1.000 gain=1.000 pitch=0.000
+1842 sfx name=Throw-fruit vol=1.000 gain=1.000 pitch=0.000
+1842 rng src=g n=68 h=02c148fa
+1842 rng src=w n=36 h=d1f08cd6
+1843 input finger=0 act=move x=220.000 y=60.000
+1843 sfx name=Splatter-Medium-2 vol=1.000 gain=1.000 pitch=0.000
+1843 rng src=g n=117 h=3032c1bc
+1844 input finger=0 act=up x=220.000 y=60.000
+1844 rng src=g n=46 h=78919d06
+1845 spawn kind=fruit type=passionfruit pos=(-295.000,-86.000,0.000) vel=(5.204,6.629) place=2
+1845 spawn kind=fruit type=apple pos=(300.000,-108.000,0.000) vel=(-5.406,7.255) place=3
+1845 sfx name=Throw-fruit vol=1.000 gain=1.000 pitch=0.000
+1845 rng src=g n=190 h=38192237
+1845 rng src=w n=26 h=92570b3a
+1846 bonus kind=critical pos=(65.866,14.170) player=0
+1846 sfx name=Clean-Slice-3 vol=1.000 gain=1.000 pitch=0.000
+1846 rng src=g n=214 h=2f873562
+1846 rng src=w n=10 h=3126d354
+1847 rng src=g n=54 h=ede595f4
+1848 spawn kind=fruit type=apple pos=(-300.000,-40.000,0.000) vel=(5.464,6.240) place=2
+1848 spawn kind=fruit type=banana pos=(300.000,-30.000,0.000) vel=(-4.979,7.208) place=3
+1848 sfx name=Throw-fruit vol=1.000 gain=1.000 pitch=0.000
+1848 rng src=g n=92 h=941887bd
+1848 rng src=w n=27 h=6443845e
+1849 rng src=g n=176 h=74a3195a
+1850 sfx name=Splatter-Medium-2 vol=1.000 gain=1.000 pitch=0.000
+1850 sfx name=New-best-score vol=0.250 gain=1.000 pitch=0.000
+1850 rng src=g n=85 h=b444ec9d
+1851 rng src=g n=74 h=62fc2818
+1852 rng src=g n=74 h=7f612602
+1853 rng src=g n=120 h=c8c55730
+1854 rng src=g n=120 h=b95ba7f2
+1855 rng src=g n=120 h=9477d01f
+1856 rng src=g n=74 h=85efe8cf
+1857 rng src=g n=115 h=3e718902
+1858 drop fruit=passionfruit
+1858 rng src=g n=69 h=efa6769d
+1859 rng src=g n=230 h=7cb138f5
+1860 rng src=g n=115 h=76d5d9de
+1861 input finger=0 act=down x=220.000 y=-5.000
+1861 rng src=g n=92 h=9185ce01
+1862 input finger=0 act=move x=183.333 y=-6.667
+1862 slice fruit=pineapple crit=0 special=0 pos=(173.597,1.733) blade=36.705
+1862 sfx name=Impact-Pineapple vol=0.500 gain=1.000 pitch=0.000
+1862 score points=1 delta=1 score=58 src=0
+1862 sfx name=Sword-swipe-3 vol=1.000 gain=1.000 pitch=0.000
+1862 state task=2 mode=2 paused=0 score=58 misses=0 main=17 pause=0 gameover=-1 screens=Main
+1862 rng src=g n=1576 h=08795fdf
+1862 rng src=w n=1 h=7c027509
+1863 input finger=0 act=move x=146.667 y=-8.333
+1863 rng src=g n=169 h=2a230adb
+1864 input finger=0 act=move x=110.000 y=-10.000
+1864 rng src=g n=115 h=ab66aa7e
+1865 input finger=0 act=move x=73.333 y=-11.667
+1865 sfx name=Clean-Slice-1 vol=1.000 gain=1.000 pitch=0.000
+1865 rng src=g n=98 h=37d1facc
+1865 rng src=w n=8 h=4e66212b
+1866 input finger=0 act=move x=36.667 y=-13.333
+1866 sfx name=Splatter-Medium-2 vol=1.000 gain=1.000 pitch=0.000
+1866 rng src=g n=122 h=248e32fd
+1867 input finger=0 act=move x=0.000 y=-15.000
+1867 rng src=g n=69 h=794810c0
+1868 input finger=0 act=move x=-36.667 y=-16.667
+1868 rng src=g n=115 h=ed51ac0e
+1869 input finger=0 act=move x=-73.333 y=-18.333
+1869 rng src=g n=74 h=283179a1
+1870 input finger=0 act=move x=-110.000 y=-20.000
+1870 rng src=g n=115 h=d7d10c7b
+1871 input finger=0 act=move x=-146.667 y=-21.667
+1871 rng src=g n=69 h=44cda07b
+1872 input finger=0 act=move x=-183.333 y=-23.333
+1872 rng src=g n=138 h=f9b66974
+1873 input finger=0 act=move x=-220.000 y=-25.000
+1873 slice fruit=pineapple crit=0 special=0 pos=(-211.685,12.092) blade=36.705
+1873 sfx name=Impact-Pineapple vol=0.500 gain=1.000 pitch=0.000
+1873 score points=1 delta=1 score=59 src=0
+1873 slice fruit=passionfruit crit=0 special=0 pos=(-222.230,-12.872) blade=36.705
+1873 sfx name=Impact-watermelon vol=0.500 gain=1.000 pitch=0.000
+1873 score points=1 delta=1 score=60 src=0
+1873 state task=2 mode=2 paused=0 score=60 misses=0 main=17 pause=0 gameover=-1 screens=Main
+1873 rng src=g n=2840 h=ce81f271
+1873 rng src=w n=2 h=0858746c
+1874 input finger=0 act=up x=-220.000 y=-25.000
+1874 rng src=g n=124 h=b7e9dd6f
+1875 rng src=g n=46 h=6c2e2373
+1876 sfx name=Clean-Slice-1 vol=1.000 gain=1.000 pitch=0.000
+1876 sfx name=Clean-Slice-3 vol=1.000 gain=1.000 pitch=0.000
+1876 rng src=g n=157 h=3d15be4d
+1876 rng src=w n=19 h=b781d552
+1877 rng src=g n=46 h=baa557c9
+1878 drop fruit=kiwifruit
+1878 rng src=g n=108 h=5ff3fff6
+1879 rng src=g n=31 h=2ca098bd
+1880 sfx name=Splatter-Medium-2 vol=1.000 gain=1.000 pitch=0.000
+1880 rng src=g n=118 h=5d43c5e0
+1881 rng src=g n=29 h=72172791
+1882 rng src=g n=98 h=c58aaea5
+1883 rng src=g n=23 h=9e372ba3
+1884 rng src=g n=92 h=8d58525d
+1885 rng src=g n=23 h=bd7e17a6
+1886 rng src=g n=92 h=018ff8b2
+1887 wave n=-190 mode=2 from=-200 until=-101 spawners=1 delay=0.000 wait=0.003
+1887 rng src=g n=23 h=64344517
+1887 rng src=w n=2 h=a0d7a14c
+1888 spawn kind=fruit type=apple_red pos=(300.000,-143.000,0.000) vel=(-5.423,7.110) place=3
+1888 sfx name=Throw-fruit vol=1.000 gain=1.000 pitch=0.000
+1888 rng src=g n=92 h=2712a661
+1888 rng src=w n=14 h=c48cd5cb
+1889 rng src=g n=23 h=1f355be4
+1890 rng src=g n=92 h=ce65d1ac
+1891 input finger=0 act=down x=-220.000 y=-40.000
+1891 rng src=g n=23 h=a03982ea
+1892 input finger=0 act=move x=-183.333 y=-38.333
+1892 sfx name=Sword-swipe-3 vol=1.000 gain=1.000 pitch=0.000
+1892 rng src=g n=94 h=993b44ba
+1893 input finger=0 act=move x=-146.667 y=-36.667
+1893 rng src=g n=23 h=cd50207f
+1894 input finger=0 act=move x=-110.000 y=-35.000
+1894 rng src=g n=92 h=ff4b52a5
+1895 input finger=0 act=move x=-73.333 y=-33.333
+1895 rng src=g n=23 h=5a87585e
+1896 input finger=0 act=move x=-36.667 y=-31.667
+1896 sfx name=Pulp-drip-1 vol=1.000 gain=1.000 pitch=0.000
+1896 rng src=g n=93 h=a93ba9ca
+1897 input finger=0 act=move x=0.000 y=-30.000
+1897 rng src=g n=23 h=86864fe9
+1898 input finger=0 act=move x=36.667 y=-28.333
+1898 rng src=g n=92 h=c6039c4d
+1899 input finger=0 act=move x=73.333 y=-26.667
+1899 drop fruit=lemon
+1899 rng src=g n=23 h=094d7eda
+1900 input finger=0 act=move x=110.000 y=-25.000
+1900 rng src=g n=69 h=3773b5aa
+1901 input finger=0 act=move x=146.667 y=-23.333
+1901 rng src=g n=23 h=c5539db4
+1902 input finger=0 act=move x=183.333 y=-21.667
+1902 wave n=-189 mode=2 from=-200 until=-101 spawners=1 delay=0.000 wait=0.030
+1902 rng src=g n=92 h=826a3874
+1902 rng src=w n=2 h=22362c87
+1903 input finger=0 act=move x=220.000 y=-20.000
+1903 spawn kind=fruit type=pear pos=(-300.000,-120.000,0.000) vel=(5.393,7.431) place=2
+1903 sfx name=Throw-fruit vol=1.000 gain=1.000 pitch=0.000
+1903 rng src=g n=23 h=488dce69
+1903 rng src=w n=14 h=e834d819
+1904 input finger=0 act=up x=220.000 y=-20.000
+1904 rng src=g n=92 h=a60a6c12
+1905 rng src=g n=23 h=c952a68f
+1906 rng src=g n=92 h=e9d14b2d
+1907 rng src=g n=46 h=b3193b3b
+1908 rng src=g n=92 h=6a93fabd
+1909 rng src=g n=23 h=baf34e01
+1910 rng src=g n=92 h=f8c66812
+1911 rng src=g n=69 h=0edc477e
+1912 rng src=g n=46 h=b9ae8a87
+1913 rng src=g n=69 h=ede044bc
+1914 rng src=g n=46 h=b24fa8b1
+1915 wave n=5 mode=2 from=1 until=-2 spawners=1 delay=0.000 wait=1.200
+1915 rng src=g n=69 h=8233cfae
+1915 rng src=w n=2 h=4c59bbfa
+1916 rng src=g n=46 h=ff452481
+1917 rng src=g n=69 h=52d91d46
+1918 rng src=g n=46 h=1e9b133a
+1919 rng src=g n=69 h=d5411edf
+1920 rng src=g n=46 h=ab1d5913
+1921 input finger=0 act=down x=220.000 y=45.000
+1921 rng src=g n=69 h=52b682e7
+1922 input finger=0 act=move x=183.333 y=43.333
+1922 sfx name=Sword-swipe-6 vol=1.000 gain=1.000 pitch=0.000
+1922 rng src=g n=48 h=f2aafe5a
+1923 input finger=0 act=move x=146.667 y=41.667
+1923 rng src=g n=69 h=7aeae1fc
+1924 input finger=0 act=move x=110.000 y=40.000
+1924 rng src=g n=46 h=702e1255
+1925 input finger=0 act=move x=73.333 y=38.333
+1925 rng src=g n=69 h=444669be
+1926 input finger=0 act=move x=36.667 y=36.667
+1926 rng src=g n=46 h=988d103f
+1927 input finger=0 act=move x=0.000 y=35.000
+1927 slice fruit=pineapple crit=0 special=0 pos=(7.067,48.204) blade=36.705
+1927 sfx name=Impact-Pineapple vol=0.500 gain=1.000 pitch=0.000
+1927 score points=1 delta=1 score=61 src=0
+1927 state task=2 mode=2 paused=0 score=61 misses=0 main=17 pause=0 gameover=-1 screens=Main
+1927 rng src=g n=1459 h=568affae
+1927 rng src=w n=1 h=388d87b5
+1928 input finger=0 act=move x=-36.667 y=33.333
+1928 slice fruit=apple crit=0 special=0 pos=(-38.089,35.062) blade=36.705
+1928 sfx name=Impact-Apple vol=0.500 gain=1.000 pitch=0.000
+1928 score points=1 delta=1 score=62 src=0
+1928 state task=2 mode=2 paused=0 score=62 misses=0 main=17 pause=0 gameover=-1 screens=Main
+1928 rng src=g n=1114 h=6b09974b
+1928 rng src=w n=1 h=a2286a40
+1929 input finger=0 act=move x=-73.333 y=31.667
+1929 rng src=g n=23 h=7dd21e1b
+1930 input finger=0 act=move x=-110.000 y=30.000
+1930 sfx name=Splatter-Medium-2 vol=1.000 gain=1.000 pitch=0.000
+1930 sfx name=Clean-Slice-3 vol=1.000 gain=1.000 pitch=0.000
+1930 rng src=g n=92 h=1b498021
+1930 rng src=w n=10 h=fde061dd
+1931 input finger=0 act=move x=-146.667 y=28.333
+1931 sfx name=Clean-Slice-3 vol=1.000 gain=1.000 pitch=0.000
+1931 rng src=g n=57 h=4b33f8e0
+1931 rng src=w n=8 h=fd067d59
+1932 input finger=0 act=move x=-183.333 y=26.667
+1932 spawn kind=bomb pos=(-99.000,-215.000,32.000) vel=(-0.336,10.346)
+1932 spawn kind=fruit type=watermelon pos=(-45.000,-235.000,0.000) vel=(-0.932,11.456) place=0
+1932 spawn kind=fruit type=orange pos=(-7.000,-220.000,0.000) vel=(-1.680,11.407) place=0
+1932 sfx name=Throw-fruit vol=1.000 gain=1.000 pitch=0.000
+1932 sfx name=Throw-bomb vol=1.000 gain=1.000 pitch=0.000
+1932 rng src=g n=46 h=274f0341
+1932 rng src=w n=35 h=ba4916b8
+1933 input finger=0 act=move x=-220.000 y=25.000
+1933 rng src=g n=53 h=dcd56f45
+1934 input finger=0 act=up x=-220.000 y=25.000
+1934 rng src=g n=46 h=1edb80c9
+1935 rng src=g n=46 h=e60c4183
+1936 rng src=g n=23 h=f01f897f
+1937 rng src=g n=69 h=87e6e116
+1939 rng src=g n=69 h=b6251c8d
+1940 rng src=g n=23 h=d970b7db
+1941 rng src=g n=46 h=7fba0923
+1942 rng src=g n=23 h=c050ba6c
+1943 rng src=g n=46 h=95c3499f
+1944 rng src=g n=23 h=8cbc5dde
+1945 rng src=g n=46 h=fafa5bf4
+1946 rng src=g n=115 h=a0035ab2
+1947 rng src=g n=69 h=79a47556
+1948 rng src=g n=92 h=65ebfe91
+1949 rng src=g n=69 h=f9a5bf68
+1950 rng src=g n=115 h=f1b4385e
+1951 input finger=0 act=down x=-220.000 y=-10.000
+1951 drop fruit=apple
+1951 rng src=g n=69 h=364bb6c1
+1952 input finger=0 act=move x=-183.333 y=-8.333
+1952 drop fruit=apple
+1952 sfx name=Sword-swipe-3 vol=1.000 gain=1.000 pitch=0.000
+1952 rng src=g n=48 h=e412b0dc
+1953 input finger=0 act=move x=-146.667 y=-6.667
+1953 rng src=g n=69 h=359dcc71
+1954 input finger=0 act=move x=-110.000 y=-5.000
+1954 rng src=g n=69 h=1b177bfe
+1955 input finger=0 act=move x=-73.333 y=-3.333
+1955 rng src=g n=69 h=83c27160
+1956 input finger=0 act=move x=-36.667 y=-1.667
+1956 rng src=g n=69 h=a71ed560
+1957 input finger=0 act=move x=0.000 y=0.000
+1957 rng src=g n=46 h=07d72c70
+1958 input finger=0 act=move x=36.667 y=1.667
+1958 rng src=g n=92 h=bba9d9a4
+1959 input finger=0 act=move x=73.333 y=3.333
+1959 rng src=g n=46 h=ae7c7b89
+1960 input finger=0 act=move x=110.000 y=5.000
+1960 rng src=g n=92 h=bff5bcf3
+1961 input finger=0 act=move x=146.667 y=6.667
+1961 rng src=g n=46 h=544c9699
+1962 input finger=0 act=move x=183.333 y=8.333
+1962 rng src=g n=92 h=7b6cdbe8
+1963 input finger=0 act=move x=220.000 y=10.000
+1963 rng src=g n=46 h=e5339c07
+1964 input finger=0 act=up x=220.000 y=10.000
+1964 rng src=g n=69 h=9727bf4a
+1965 rng src=g n=46 h=6dd9676b
+1966 rng src=g n=115 h=d9469c55
+1967 rng src=g n=23 h=1e8602f2
+1968 rng src=g n=92 h=0f8af865
+1969 rng src=g n=23 h=e3c21db4
+1970 rng src=g n=115 h=88b78016
+1971 rng src=g n=92 h=12ec96ac
+1972 rng src=g n=23 h=1b7e927c
+1973 rng src=g n=92 h=aceb5a5a
+1974 rng src=g n=46 h=65a622e5
+1975 rng src=g n=69 h=d3c00ab8
+1976 rng src=g n=46 h=91b45945
+1977 rng src=g n=92 h=7c9b3255
+1978 rng src=g n=69 h=cbc29ad0
+1979 rng src=g n=46 h=2d381163
+1980 rng src=g n=69 h=5b11dfd6
+1981 input finger=0 act=down x=220.000 y=75.000
+1981 rng src=g n=69 h=203b542d
+1982 input finger=0 act=move x=183.333 y=73.333
+1982 sfx name=Sword-swipe-6 vol=1.000 gain=1.000 pitch=0.000
+1982 rng src=g n=71 h=672624d1
+1983 input finger=0 act=move x=146.667 y=71.667
+1983 rng src=g n=69 h=cd0df693
+1984 input finger=0 act=move x=110.000 y=70.000
+1984 rng src=g n=46 h=7844548f
+1985 input finger=0 act=move x=73.333 y=68.333
+1985 rng src=g n=92 h=6227ff9d
+1986 input finger=0 act=move x=36.667 y=66.667
+1986 rng src=g n=46 h=2e3df1d7
+1987 input finger=0 act=move x=0.000 y=65.000
+1987 drop fruit=apple_red
+1987 rng src=g n=69 h=e7ba5a2e
+1988 input finger=0 act=move x=-36.667 y=63.333
+1988 rng src=g n=46 h=0d952e31
+1989 input finger=0 act=move x=-73.333 y=61.667
+1989 slice fruit=watermelon crit=0 special=0 pos=(-82.326,63.401) blade=36.705
+1989 sfx name=Impact-Watermelon vol=0.500 gain=1.000 pitch=0.000
+1989 score points=1 delta=1 score=63 src=0
+1989 slice fruit=orange crit=0 special=0 pos=(-74.285,76.442) blade=36.705
+1989 sfx name=Impact-Orange vol=0.500 gain=1.000 pitch=0.000
+1989 score points=1 delta=1 score=64 src=0
+1989 state task=2 mode=2 paused=0 score=64 misses=0 main=17 pause=0 gameover=-1 screens=Main
+1989 rng src=g n=2839 h=f7ab72ed
+1989 rng src=w n=2 h=e12ad5d3
+1990 input finger=0 act=move x=-110.000 y=60.000
+1990 rng src=g n=54 h=16cf537f
+1991 input finger=0 act=move x=-146.667 y=58.333
+1992 input finger=0 act=move x=-183.333 y=56.667
+1992 sfx name=Clean-Slice-1 vol=1.000 gain=1.000 pitch=0.000
+1992 sfx name=Clean-Slice-2 vol=1.000 gain=1.000 pitch=0.000
+1992 rng src=g n=103 h=84d5331c
+1992 rng src=w n=18 h=dd1c2912
+1993 input finger=0 act=move x=-220.000 y=55.000
+1993 bombhit menu=0 blade=1 pos=(-211.050,42.121)
+1993 sfx name=menu-bomb vol=1.000 gain=1.000 pitch=0.000
+1993 score points=-10 delta=-10 score=54 src=0
+1993 state task=2 mode=2 paused=0 score=54 misses=0 main=17 pause=0 gameover=-1 screens=Main
+1993 rng src=g n=46 h=5784c8d5
+1994 input finger=0 act=up x=-220.000 y=55.000
+1994 sfx name=Splatter-Medium-2 vol=1.000 gain=1.000 pitch=0.000
+1994 rng src=g n=30 h=9c6785eb
+1995 rng src=g n=23 h=5ea9a34d
+1996 rng src=g n=46 h=51e932c7
+1997 rng src=g n=47 h=9f06e9f2
+1999 rng src=g n=46 h=b56fccaa
+2000 rng src=g n=23 h=cc150273
+2001 rng src=g n=23 h=0608741e
+2002 rng src=g n=47 h=0a9f56b7
+2003 rng src=g n=23 h=921167e0
+2004 rng src=g n=46 h=77db5b80
+2005 rng src=g n=1 h=b19bcf09
+2006 rng src=g n=46 h=f4e2d677
+2007 rng src=g n=23 h=6ce34d92
+2008 rng src=g n=24 h=a4083fc0
+2010 end ticks=2010 completed=1

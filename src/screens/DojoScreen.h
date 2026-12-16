@@ -219,6 +219,9 @@ public:
     bool TestTransitionFired() const { return m_pBackButton == nullptr; }
     // The AboutScreen child pushed during state-3 transition; null otherwise.
     AboutScreen* TestGetAboutScreen() const { return m_pAboutScreen; }
+    // The back bomb (tests/scenarios aim a real swipe at its entity). Null once
+    // the transition gate above has fired.
+    MenuButton* TestGetBackButton() const { return m_pBackButton; }
 private:
 #endif
 };
