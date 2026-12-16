@@ -15,6 +15,7 @@
 #include "audio/SoundManager.h"
 #include "audio/GameSound.h"
 #include "debug/Logger.h"
+#include "debug/Trace.h"   // Port specific: trace tap (tests only)
 #include <cmath>
 #include "game/GameWork.h"
 #include "screens/MainScreen.h"
@@ -278,6 +279,7 @@ void UpdateMusic(float dt) {
                 g_trackId = -2;                              // 0x1cc3b4
                 {
                     Mortar::SoundManager& sm = Mortar::SoundManager::GetInstance();
+                    FN_TRACE("music", "song=Music-Dojo");
                     sm.SongPlay("Music-Dojo");               // 0x1cc3c4: string @0x00283e1f
                 }
             } else {
@@ -298,6 +300,7 @@ void UpdateMusic(float dt) {
                 g_trackId = -1;                              // 0x0016a800: str r2,[r3]
                 {
                     Mortar::SoundManager& sm = Mortar::SoundManager::GetInstance();  // 0x0016a802
+                    FN_TRACE("music", "song=Music-menu");
                     sm.SongPlay("Music-menu");               // 0x0016a860: string at 0x001bc787
                 }
             }
@@ -343,6 +346,7 @@ void UpdateMusic(float dt) {
             g_trackId = 1;                               // 0x0016a858: str r2,[r3]
             {
                 Mortar::SoundManager& sm = Mortar::SoundManager::GetInstance();  // 0x0016a85a
+                FN_TRACE("music", "song=background");
                 sm.SongPlay("background");               // 0x0016a860: string at 0x001bc792
             }
         }

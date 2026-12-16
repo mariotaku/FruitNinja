@@ -16,6 +16,8 @@
 #include <ctime>
 #include <cstdio>     // snprintf -- explicit for Sourcery 4.4 newlib
 #include "game/GameWork.h"
+#include "platform/DayClock.h"
+#include "debug/Trace.h"   // Port specific: trace tap (tests only)
 
 #if defined(FN_BLOCK_PRELOAD)
 #include "resource/ResBlock.h"
@@ -39,6 +41,9 @@ void GameOver(int endReason, float endScore, int endParam) {
 #endif
 
     game_work.bM_bPaused = 1;
+    FN_TRACE("gameover", "reason=%d mode=%d score=%d misses=%d end=%.3f param=%d",
+             endReason, (int)game_work.gameMode, game_work.currentScore,
+             (int)game_work.missCount, endScore, endParam);
 
     WaveManager::GetInstance()->ClearUnspawned();
 
@@ -110,7 +115,8 @@ void GameOver(int endReason, float endScore, int endParam) {
         if (mode >= 0 && mode < 4) {
             // Compute days-since-1900 inline (same helper as FruitSaveData.cpp).
             static const int DAYS_FROM_1900_TO_EPOCH = 25569;
-            int today = (int)(time(nullptr) / 86400) + DAYS_FROM_1900_TO_EPOCH;
+            // Port specific: wall clock via FN::Platform_GetDayNumber (FN_FIXED_DAY test override).
+            int today = FN::Platform_GetDayNumber() + DAYS_FROM_1900_TO_EPOCH;
 
             // Build "<MODE>_today" key and hash it.
             char todayKey[32];
@@ -138,9 +144,12 @@ void AddToCurrentScore(int points, int param1, bool param2, bool /*param3*/) {
     int delta = g_ScoreDelegate(points * mult);
     game_work.currentScore += delta;
     if (game_work.currentScore < 0) game_work.currentScore = 0;
+    FN_TRACE("score", "points=%d delta=%d score=%d src=%d", points, delta,
+             game_work.currentScore, param1);
     // ASM-spec v1.6.1 AddToCurrentScore @0x0011a4c0: crossing a NEW_LIFE_AT(100) boundary restores one life.
     if (oldScore / Fruit::NEW_LIFE_AT < game_work.currentScore / Fruit::NEW_LIFE_AT && game_work.missCount > 0) {
         game_work.missCount--;
+        FN_TRACE("extralife", "misses=%d", (int)game_work.missCount);
         // v1.6.1 AddToCurrentScore @0x0011a4c0: `ldr r7,[r3,#0x18c]` at 0x0011a570 feeds
         // SFXPlay directly; the only gate is `missCount != 0` at 0x0011a558.
         game_work.mGameSound->SFXPlay("extra-life", 1.0f, 1.0f);
@@ -176,6 +185,7 @@ void AddToCurrentScore(int points, int param1, bool param2, bool /*param3*/) {
 //  `if (game) ...` guard being added, so it no longer described this body.)
 void SetScore(int score, int /*playerIdx*/) {
     game_work.currentScore = score;
+    FN_TRACE("setscore", "score=%d", score);
 }
 
 // ASM-spec v1.6.1 SetMissCount @ 0x0011a12c. Same 6-instruction shape as SetScore:
@@ -193,5 +203,6 @@ void SetScore(int score, int /*playerIdx*/) {
 // (FruitSaveData.cpp:671 mirrors game_work.missCount on save).
 void SetMissCount(int n, int /*playerIdx*/) {
     game_work.missCount = (uint8_t)n;
+    FN_TRACE("setmisses", "misses=%d", n);
 }
 

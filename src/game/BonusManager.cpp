@@ -13,6 +13,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include "debug/Trace.h"   // Port specific: trace tap (tests only)
 
 // ---------------------------------------------------------------------------
 // Singleton
@@ -176,6 +177,7 @@ void BonusManager::SetUpBonusScreen(BonusScreen* screen) {
 // ---------------------------------------------------------------------------
 void BonusManager::AddCombo(int comboLen) {
     if (comboLen < 3) return;
+    FN_TRACE("bonus", "kind=arcadecombo len=%d", comboLen);
 
     // ASM-spec v1.6.1 BonusManager::AddCombo @0x0012e570: entry is
     // `ldr r3,[r4,r3]; ldr r7,[r3,#0x50]` -- game_work from the GOT and m_SaveData

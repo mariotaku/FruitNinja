@@ -34,6 +34,7 @@
 #include <string>
 #include "game/GameWork.h"
 #include "game/GameTaskState.h"
+#include "debug/Trace.h"   // Port specific: trace tap (tests only)
 
 // --- Constants from binary ---
 static const float SPAWN_TIMER_INIT  = 0.6f;       // DAT_001726ac
@@ -571,6 +572,8 @@ int Bomb::CollisionResponse(Mortar::Entity* hitter,
                              _Vector3<float>* /*bladeVelocity*/) {
     // Guard: DO NOT set guard=1 here; Disable() sets it
     if (m_bCollisionGuard != 0) return 0;
+    FN_TRACE("bombhit", "menu=%d blade=%d pos=(%.3f,%.3f)", (int)m_bMenuBombHit,
+             hitter != nullptr ? 1 : 0, pos.x, pos.y);
 
     // v1.6.1 Bomb::CollisionResponse @0x001d5d4c gates the fresh-bomb-hit arm on
     // `param_1 != 0` -- the HITTER -- and never calls Game::GetInstance. The port
