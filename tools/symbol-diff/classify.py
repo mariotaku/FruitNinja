@@ -2,7 +2,7 @@
 # Classify the symbol-diff missing list into categories and write
 # tmp/symbol-diff/missing_organized.md.
 #
-# Categories (kept in sync with .claude/skills/symbol-diff.md):
+# Categories (kept in sync with .claude/skills/symbol-diff/SKILL.md):
 #   falsepos -- detection false positives (namespace mis-detected as class)
 #   bada     -- Bada platform classes (replaced by SDL2 / port equivalents)
 #   library  -- third-party tinyxml2 (linked separately)
