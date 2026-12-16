@@ -242,6 +242,10 @@ if(NOT FN_ASM_VERIFY)
     else()
         target_sources(mortar_engine PRIVATE ${CMAKE_CURRENT_LIST_DIR}/../debug/LoggerSDL.cpp)
     endif()
+    # Port specific: scenario trace recorder (src/debug/Trace.h). Compiled in
+    # every host build so the API links; FN_TRACE() tap points only record in
+    # the tests' FN_TRACE_ENABLED library clones (tests/scenarios/).
+    target_sources(mortar_engine PRIVATE ${CMAKE_CURRENT_LIST_DIR}/../debug/Trace.cpp)
 endif()
 target_include_directories(mortar_engine PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}
