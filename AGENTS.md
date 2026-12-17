@@ -49,7 +49,7 @@ When a deviation is intentional and binary fidelity is sacrificed (e.g. SDL2 rep
 
 ## Target Platform
 - SDL2 + OpenGL ES 2.0
-- Build: CMake. Windows: MSYS2/MinGW or MSVC (VS Build Tools 2022). Linux/webOS NDK: GCC.
+- Build: CMake (Ninja or Makefiles). Hosts: Linux (GCC/Clang), macOS (Apple Clang), Windows (MSVC / VS Build Tools 2022, or MSYS2/MinGW). webOS NDK: GCC.
 - Audio: SDL2 raw audio API (no SDL_mixer)
 - Language: C++11
 - Resolution: 480x320 landscape original, scaled to display
@@ -59,27 +59,25 @@ When a deviation is intentional and binary fidelity is sacrificed (e.g. SDL2 rep
 
 ## Building & Running
 
-`build/` is a gitignored CONTAINER holding all build trees — `build/host` (the single configured native host build), `build/web` (emscripten), `build/asan` (sanitizer), `build/bada-cross` (asm-verify cross-build). Configure the host build once with the toolchain you want, then build incrementally with:
+`build/` is a gitignored CONTAINER holding all build trees — `build/host` (the single configured native host build), `build/web` (emscripten), `build/asan` (sanitizer), `build/bada-cross` (asm-verify cross-build). Any host (Linux, macOS, Windows) configures once, then builds incrementally:
 
 ```
-cmake --build build/host -j$(nproc)
-./build/host/fruit-ninja.exe          # MSYS2/MinGW
-./build/host/Debug/fruit-ninja.exe    # MSVC
+cmake -B build/host                    # one-time configure (add -G Ninja if you prefer)
+cmake --build build/host -j            # incremental build
+ctest --test-dir build/host --output-on-failure
+./build/host/fruit-ninja               # fruit-ninja.exe on Windows; multi-config generators (MSVC) put it under build/host/Debug/
 ```
 
-Initial host configure — **CMake presets (vcpkg, MSVC/Ninja)** are the primary path and mirror the CLion "Debug-Visual Studio" profile (`build/host`):
+CMake falls back from `find_package` to `FetchContent` for any dep that is not installed. NOTE: never reconfigure a `build/host` that was generated with a *different* generator — delete it first (a stale `_deps/*-subbuild` cached with the old generator fails with `Error: generator : Ninja`). Per-host dependency setup (mirrors `.github/workflows/linux.yml` / `macos.yml`):
 
-- One-time: install deps into vcpkg, then point `VCPKG_ROOT` at it. The committed `CMakePresets.json` (`host` / `host-release`) references `$env{VCPKG_ROOT}`; the gitignored `CMakeUserPresets.json` sets the concrete machine path (`host-local`).
-  ```
-  vcpkg install sdl2 "sdl2-image[libjpeg-turbo]" freetype tinyxml2 --triplet x64-windows
-  cmake --preset host          # configure (run from a VS Developer prompt or CLion; needs ninja + MSVC env)
-  cmake --build --preset host
-  ctest --preset host
-  ```
-  In CLion: reload using profiles from `CMakePresets.json` and pick `host-local`. vcpkg supplies SDL2 / SDL2_image / FreeType / tinyxml2 (no FetchContent on Windows once installed); CMake falls back to `find_package`→`FetchContent` for any dep not vcpkg-installed and on non-vcpkg platforms. NOTE: never reconfigure a `build/host` that was generated with a *different* generator — delete it first (a stale `_deps/*-subbuild` cached with the old generator fails with `Error: generator : Ninja`).
-- Fallback **MSYS2 / MinGW** (no vcpkg): `cmake -G "MSYS Makefiles" -B build/host`
+- **Linux (Debian/Ubuntu)**: `sudo apt-get install cmake ninja-build g++ python3-venv libsdl2-dev libsdl2-image-dev libfreetype-dev libtinyxml2-dev libgl-dev libgl1-mesa-dri xvfb xauth mesa-utils`. Host asset staging runs `tools/assets/svg-to-webp.py` (Pillow + resvg-py); on a PEP 668 Python, make a venv with those two packages and pass `-DPython3_EXECUTABLE=<venv>/bin/python`. Linux install/package layout: `deploy/linux/README.md`.
+- **macOS**: `brew install ninja sdl2-compat sdl2_image freetype tinyxml2` (plus the same Python venv for asset staging), then `cmake --preset host-mac` / `cmake --build --preset host-mac` (tree: `build/mac`).
+- **Windows (MSVC + vcpkg)**: CMake presets `host` / `host-release` (Ninja, MSVC; mirror the CLion "Debug-Visual Studio" profile). One-time: `vcpkg install sdl2 "sdl2-image[libjpeg-turbo]" freetype tinyxml2 --triplet x64-windows`, point `VCPKG_ROOT` at it (the gitignored `CMakeUserPresets.json` sets the concrete machine path, `host-local`), then from a VS Developer prompt or CLion: `cmake --preset host`, `cmake --build --preset host`, `ctest --preset host`.
+- **Windows (MSYS2/MinGW, no vcpkg)**: `cmake -G "MSYS Makefiles" -B build/host`.
 
-Optional ASAN build setup (clang64 only) is documented in `.claude/agents/implementer.md`. Optional headless-rendering software-GL setup (Mesa llvmpipe) is documented in `tests/README.md`.
+Headless / CI test runs: on Linux, `xvfb-run -a ctest --test-dir build/host` (Xvfb + Mesa llvmpipe; `tests/CMakeLists.txt` sets the llvmpipe env itself). On macOS CI the GL tests are skipped: `ctest -LE '^(gl|category_rendering)$'`. Details for each host, and the Windows Mesa DLL setup, are in `tests/README.md`.
+
+Optional ASAN build setup (clang on any host) is documented in `.claude/agents/implementer.md`.
 
 ## Testing — unit-test new components with CTest
 
@@ -182,8 +180,8 @@ Specialised agents handle distinct phases of the RE+port workflow. **Each agent 
 
   **Tool output format (suggestion).** A tool's durable output should be a **machine-readable file** (JSON or similar) under `tmp/<tool>/` — that file is the single source of truth, queryable and consumable by other tools/agents. The **human/LLM-facing summary goes to stdout** as concise, ranked markdown/plaintext. Don't make markdown the data *product* (it isn't queryable and drifts); enrich/emit the structured file and render a short ranked summary to the terminal. (Pattern: `classify-divergences.py` enriches `report.json` with per-symbol `cause`/`likelihood` and prints the ranked shortlist to stdout — no markdown artifact.) Apply this when reworking any tool.
 
-  Do NOT commit these. The `docs/` tree is reserved for the small load-bearing reference docs (file formats, init order, coordinate convention, intentional-skip lists, toolchain provenance, this CLAUDE.md, plus `docs/port-plan.md` which captures port intent that survives across sessions). Anything else — drafts, working notes, handover/onboarding snapshots, gap surveys, audits, dispatch-shape proposals — belongs in `tmp/`. **Handover notes and TODO lists are volatile and never belong in the repo**, however tidy they look — they drift out of date and then mislead. Onboarding lives in the top-level `README.md`; policy lives here. **RE backlog lives in Claude tasks (`TaskCreate`/`TaskList`), NOT in any `docs/` file.** The intentional-skip list lives in `docs/engine/online-services-audit.md`.
-- **`printf` / log strings: ASCII only** — no emoji, no Unicode arrows (`→`/`←`/`↓`/`↑`), no fancy quotes, no en/em dashes, no box-drawing chars. The Windows console codepage mangles non-ASCII bytes regardless of toolchain. Use plain ASCII substitutes (`->`, `--`, `'`, etc.). Comments inside source files can use Unicode freely; this is a runtime-output rule.
+  Do NOT commit these. The `docs/` tree is reserved for the small load-bearing reference docs (file formats, init order, coordinate convention, intentional-skip lists, toolchain provenance, this AGENTS.md, plus `docs/port-plan.md` which captures port intent that survives across sessions). Anything else — drafts, working notes, handover/onboarding snapshots, gap surveys, audits, dispatch-shape proposals — belongs in `tmp/`. **Handover notes and TODO lists are volatile and never belong in the repo**, however tidy they look — they drift out of date and then mislead. Onboarding lives in the top-level `README.md`; policy lives here. **RE backlog lives in Claude tasks (`TaskCreate`/`TaskList`), NOT in any `docs/` file.** The intentional-skip list lives in `docs/engine/online-services-audit.md`.
+- **`printf` / log strings: ASCII only** — no emoji, no Unicode arrows (`→`/`←`/`↓`/`↑`), no fancy quotes, no en/em dashes, no box-drawing chars. Non-UTF-8 consoles (e.g. the Windows console codepage) mangle non-ASCII bytes regardless of toolchain. Use plain ASCII substitutes (`->`, `--`, `'`, etc.). Comments inside source files can use Unicode freely; this is a runtime-output rule.
 
 ## Key Files
 

@@ -9,7 +9,31 @@ subdir, since build type is already separated by the build dir
 
 ## Headless rendering (optional software GL)
 
-Render/screenshot tests need a real GL 2.0/GLSL context. On Windows, when no
+Render/screenshot tests need a real GL 2.0/GLSL context.
+
+### Linux (Xvfb + Mesa llvmpipe)
+
+No GPU or display needed: run under a virtual X server and Mesa's software rasteriser (`libgl1-mesa-dri`, `xvfb`, `xauth`):
+
+```
+xvfb-run -a ctest --test-dir build/host --output-on-failure -j"$(nproc)"
+```
+
+`tests/CMakeLists.txt` already sets `GALLIUM_DRIVER=llvmpipe`, `LIBGL_ALWAYS_SOFTWARE=1` and `MESA_GL_VERSION_OVERRIDE=2.1` on every GL test, so `ctest` needs nothing exported. Running a test exe directly needs those exported by hand. CI (`.github/workflows/linux.yml`) does exactly this.
+
+### macOS
+
+GitHub's macOS runners have no Metal/GL acceleration, so software rendering takes minutes per test and CI skips it. `gl` is stamped on every GL-context test and some entries carry `category_rendering` instead:
+
+```
+ctest --test-dir build/mac -LE '^(gl|category_rendering)$'
+```
+
+(anchored: an unanchored `gl` also matches `lang_english_us`). On a Mac with a real display, run the full set.
+
+### Windows (Mesa DLLs)
+
+On Windows, when no
 GPU/display is available (monitor asleep, CI, headless), WGL falls back to
 Microsoft's GDI generic OpenGL 1.1 (no shader support) and the renderer fails
 at init with:

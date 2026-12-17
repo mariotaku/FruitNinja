@@ -409,18 +409,23 @@ add_compile_options(
 # --- Sanitizers (opt-in) ---
 #
 # AddressSanitizer + UBSan. Caught a real bug already (HUD::RemoveControl
-# leak in commit 8ea6556). Only works with clang on Windows — the
-# MSYS2 ucrt64 GCC ships sanitizer codegen but not the libasan runtime.
-# MSYS2 clang64 ships libclang_rt.asan_dynamic-x86_64.dll which works.
+# leak in commit 8ea6556). Use clang on any host (Linux/macOS: the system
+# clang works). On Windows it only works with clang: the MSYS2 ucrt64 GCC
+# ships sanitizer codegen but not the libasan runtime, while MSYS2 clang64
+# ships libclang_rt.asan_dynamic-x86_64.dll which works.
 #
-# Build:
+# Build (Linux/macOS):
+#   cmake -B build/asan -DENABLE_ASAN=ON -DCMAKE_C_COMPILER=clang \
+#         -DCMAKE_CXX_COMPILER=clang++
+#   cmake --build build/asan -j
+# Build (Windows, MSYS2 clang64 shell):
 #   cmake -G "MSYS Makefiles" -B build/asan -DENABLE_ASAN=ON \
 #         -DCMAKE_C_COMPILER=/clang64/bin/clang.exe \
 #         -DCMAKE_CXX_COMPILER=/clang64/bin/clang++.exe
 #   cmake --build build/asan -j$(nproc)
 #
-# Run (the asan DLL must be on PATH — clang64/bin already has it
-# if you launch from the MSYS2 CLANG64 shell, otherwise prefix:):
+# Run: ./build/asan/fruit-ninja. On Windows the asan DLL must be on PATH
+# (clang64/bin already has it from the MSYS2 CLANG64 shell, otherwise prefix):
 #   PATH="/clang64/bin:$PATH" ./build/asan/fruit-ninja.exe
 #
 # Useful runtime flags:
