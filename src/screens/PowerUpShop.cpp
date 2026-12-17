@@ -7,7 +7,7 @@
 // ASM-spec v1.6.1 PowerUpShop -- DEAD CODE in this SKU: ctors @0x001a81f0/0x001a81a4 have
 //   zero call-site xrefs (EXTERNAL only); LoadContent @0x001a7fdc is empty; s_boardTexture
 //   @0x0031650c never loaded; GameModeScreen::CreateControls @0x001819bc doesn't create it;
-//   BuyNow @0x00181290 routes to GotoFruitNinjaPage. Per CLAUDE.md linked-but-unreferenced =
+//   BuyNow @0x00181290 routes to GotoFruitNinjaPage. Per AGENTS.md linked-but-unreferenced =
 //   dead code, do NOT instantiate. Class/vtable/bodies preserved for asm-verify coverage.
 
 #include "screens/PowerUpShop.h"

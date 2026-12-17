@@ -84,7 +84,7 @@
 //     is lifted while A is held).
 //
 // 4 Wiimotes = 4 simultaneous player pointers, the Wii analogue of the
-// binary's "multiplayer IS multi-finger slicing" model (see CLAUDE.md); the
+// binary's "multiplayer IS multi-finger slicing" model (see AGENTS.md); the
 // press fingers use channels 0-3 and the hover blades channels 12-15. Roles
 // are mutually exclusive per remote, so at most 4 of Mortar::Touch's 8 slots
 // are claimed at once and every blade gets one.

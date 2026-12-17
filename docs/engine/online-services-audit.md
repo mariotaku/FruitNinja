@@ -8,7 +8,7 @@ filter) in the port have no **live calls that block gameplay**. Every reference
 in `src/` either routes to an existing `// Defunct:` no-op stub or returns a
 safe default, and all offline/local paths remain intact.
 
-Per `CLAUDE.md`: "Defunct features are **stubbed**, never skipped." This audit
+Per `AGENTS.md`: "Defunct features are **stubbed**, never skipped." This audit
 inventories the ~20 network/online stubs in the current port (v1.6.1), confirms
 each has a safe default return or no-op body, and lists the live call sites to
 verify they are safe.

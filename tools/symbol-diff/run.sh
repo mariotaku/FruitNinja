@@ -19,7 +19,7 @@
 # Notes:
 #   - Filters platform-glue out: *SDL.cpp / *Posix.cpp / *Win32.cpp suffixes,
 #     src/platform/sdl/* directory, and src/main.cpp by name. See
-#     CLAUDE.md "Platform-specific files" for the exclusion convention.
+#     AGENTS.md "Platform-specific files" for the exclusion convention.
 #   - Defines __bada__ so port-side `#ifdef __bada__` static_asserts on
 #     binary-faithful struct layouts fire under cross-build too.
 #   - C++11 -> C++03 sed transforms applied: `explicit operator bool` -> drop
@@ -91,7 +91,7 @@ ok=0; fail=0
 > /tmp/compile_failures.txt
 cd /tmp/portsrc
 
-# Platform-glue exclusion (mirrors CLAUDE.md three-layered rule):
+# Platform-glue exclusion (mirrors AGENTS.md three-layered rule):
 #   1. *SDL.cpp / *Posix.cpp / *Win32.cpp suffixes
 #   2. src/platform/sdl/* directory
 #   3. Explicit-name list (src/main.cpp -- SDL entry point, never has portable symbols)
