@@ -730,7 +730,7 @@ during P2P online matches.
 
 ### 10.4 Port impact
 
-Since the port skips P2P/online multiplayer (per CLAUDE.md), the maps
+Since the port skips P2P/online multiplayer (per AGENTS.md), the maps
 are never populated. `WaveManager::Reset` still calls
 `ET_ClearKnownEntities(-1)` unconditionally, but clearing empty maps is
 a no-op.

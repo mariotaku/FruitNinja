@@ -33,7 +33,7 @@ VARS = {
 }
 
 # Files NOT expected in the list (platform glue + entry points + port-only).
-# Mirrors the symbol-diff exclusion convention documented in CLAUDE.md.
+# Mirrors the symbol-diff exclusion convention documented in AGENTS.md.
 EXCLUDE_SUFFIXES = ("SDL.cpp", "Posix.cpp", "Win32.cpp")
 EXCLUDE_DIRS = (
     PROJECT_ROOT / "src" / "platform" / "sdl",

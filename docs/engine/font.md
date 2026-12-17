@@ -180,7 +180,7 @@ math described below.
 
 > Address hygiene: addresses in this section that carry no `v1.6.1` prefix are
 > **unverified v1.5.1-era** and must be re-checked against v1.6.1 before use
-> (see CLAUDE.md "Source-side comment grammar"). The signature and per-glyph
+> (see AGENTS.md "Source-side comment grammar"). The signature and per-glyph
 > vertex maths below are believed still accurate; only the addresses are suspect.
 
 ### True Signature

@@ -19,7 +19,7 @@
 // callback pulls samples directly from a fully RAM-resident buffer). Adding
 // it to the shared class would be a Wii-only addition to a binary-faithful
 // vtable, which the "stub-don't-skip" / vtable-fidelity policy forbids
-// (CLAUDE.md "Binary fidelity for tooling" -- vtable slot count/order must
+// (AGENTS.md "Binary fidelity for tooling" -- vtable slot count/order must
 // match the binary). A free function in a Wii-only header has no such
 // constraint.
 //

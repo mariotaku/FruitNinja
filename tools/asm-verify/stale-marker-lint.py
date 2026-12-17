@@ -64,7 +64,7 @@ Verdicts per marker:
   OK-NO-SYM       -- has v1.6.1 but no symbol name in the marker (old 'binary @')
 
 Marker kinds recognised by _PATTERNS (task #139 widened this list): the five
-grammar forms defined in CLAUDE.md -- TODO / ASM-verified / ASM-spec / DIFFERS
+grammar forms defined in AGENTS.md -- TODO / ASM-verified / ASM-spec / DIFFERS
 / Defunct -- plus two informal-but-common bare citation forms that carry no
 prefix keyword at all and were previously invisible to this lint:
   Bare-v161    -- '// v1.6.1 <Symbol> @0x<addr>' or '// v1.6.1 @0x<addr>'
@@ -190,7 +190,7 @@ Additional audit checks (informational; do not gate --check by default):
       confirmations like the MenuButton::~MenuButton empty-dtor bug, where the
       marker claimed verification but the port body never called the real
       logic. Bodies following a '// Defunct:' comment are intentionally-empty
-      stubs and are skipped (see CLAUDE.md "Defunct features -- stub, never
+      stubs and are skipped (see AGENTS.md "Defunct features -- stub, never
       skip"). Only markers whose address is an EXACT binary symbol-table
       start are sized -- containment-fallback sizing was tried and produces
       false positives (a 4-byte unsymboled local stub can land inside an

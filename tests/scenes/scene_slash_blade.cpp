@@ -412,7 +412,7 @@ static bool RunSkin(fn::TestHarness& h, const SkinDef& skin) {
         //   but the distribution of frac(-383..)...frac(-6.7) hits mostly dark pixels.
         // For blade.tex: uniform grey -> any UV distribution gives avg grey (appears OK).
         // FIX NEEDED: RE binary UpdatePoints UV remap formula and port correctly.
-        // (Do not apply an empirical fix here -- RE first per CLAUDE.md policy.)
+        // (Do not apply an empirical fix here -- RE first per AGENTS.md policy.)
         bool isBlack = (domR < 16 && domG < 16 && domB < 16);
         if (isBlack) {
             fprintf(stderr,

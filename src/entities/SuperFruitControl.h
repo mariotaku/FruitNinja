@@ -17,7 +17,7 @@
 // sizeof(SuperFruitControl) = 0x108 (confirmed via operator new @ 0x001be630).
 //
 // Static map: std::map<Fruit*, SuperFruitControl*> SuperFruitControl::SuperFruitControls
-// (24-byte std::map per CLAUDE.md).
+// (24-byte std::map per AGENTS.md).
 //
 // Key field offsets (binary-confirmed from RE spec):
 //   +0x7c: Fruit*        m_pHostFruit      (host fruit entity)
@@ -111,7 +111,7 @@ public:
     // -----------------------------------------------------------------------
     // Static map: indexes all active super-fruit controllers by host fruit.
     // Binary: static std::map<Fruit*, SuperFruitControl*> SuperFruitControls.
-    // 24-byte std::map per CLAUDE.md (cached _M_node_count).
+    // 24-byte std::map per AGENTS.md (cached _M_node_count).
     // -----------------------------------------------------------------------
     static std::map<Fruit*, SuperFruitControl*> SuperFruitControls;
 

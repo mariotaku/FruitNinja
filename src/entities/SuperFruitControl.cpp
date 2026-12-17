@@ -50,7 +50,7 @@
 #include <cstdio>
 #include <cmath>
 
-// Static map definition (24-byte std::map per CLAUDE.md).
+// Static map definition (24-byte std::map per AGENTS.md).
 std::map<Fruit*, SuperFruitControl*> SuperFruitControl::SuperFruitControls;
 
 // Finale visuals loaded by LoadContent @0x001bda74 (file-static BSS SmartPtrs in

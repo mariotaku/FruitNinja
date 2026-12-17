@@ -1,6 +1,6 @@
 # Contributing
 
-This is a port of Fruit Ninja v1.6.1 (Samsung Bada build). The goal is to match the original binary, not to improve on it. Project policy in full lives in [CLAUDE.md](CLAUDE.md); this page is the short version for pull requests.
+This is a port of Fruit Ninja v1.6.1 (Samsung Bada build). The goal is to match the original binary, not to improve on it. Project policy in full lives in [AGENTS.md](AGENTS.md); this page is the short version for pull requests.
 
 ## One pull request, one issue
 

@@ -66,7 +66,7 @@ SRC_EXTS = ('.h', '.hpp', '.inl', '.cpp', '.c')
 
 # Files whose __bada__ guards are platform plumbing by construction.  These are
 # the *SDL / *Posix / *Win32 / platform-subtree / debug-OSD conventions from
-# CLAUDE.md -- excluded from the asm-verify sweep anyway, so a guard there can
+# AGENTS.md -- excluded from the asm-verify sweep anyway, so a guard there can
 # never gut a verified body.
 FILE_SKIP_RE = re.compile(
     r'(?:^|/)(?:'
