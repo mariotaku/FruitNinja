@@ -201,13 +201,13 @@ public:
 #endif
 
     // Body is `strb #1,[+0x04]`.
-    // ASM-verified: 2026-05-24 v1.6.1 HUDControl::SetSingular @ 0x0019a07c (re-analyst)
+    // ASM-spec v1.6.1 HUDControl::SetSingular @0x0019a07c: (was ASM-verified; not confirmed by the asm-verify sweep)
     void SetSingular() {
         m_Singular = 1;
     }
 
     // Body is `strb r1,[+0x30]`.
-    // ASM-verified: 2026-05-24 v1.6.1 HUDControl::SetActive @ 0x00178d54 (re-analyst)
+    // ASM-spec v1.6.1 HUDControl::SetActive @0x00178d54: (was ASM-verified; not confirmed by the asm-verify sweep)
     void SetActive(bool b) {
         m_Active = b ? 1 : 0;
     }

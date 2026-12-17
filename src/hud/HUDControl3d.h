@@ -13,7 +13,7 @@
 //                                                  Dtor D1 @0x0018b814 calls SmartPtr<Model>::~SmartPtr
 //                                                  on this+0x78 confirming the type.
 //
-// ASM-verified: 2026-05-24 v1.6.1 HUDControl3d C1 @0x0018b6dc / C2 @0x0018b72c (ctors),
+// ASM-spec (was ASM-verified; not checkable by markers.py): 2026-05-24 v1.6.1 HUDControl3d C1 @0x0018b6dc / C2 @0x0018b72c (ctors),
 //   D0 @0x0018b77c / D1 @0x0018b814 / D2 @0x0018b8a4 (dtors), Release @0x0018b134,
 //   PreDraw @0x0018b138, Update @0x0018b13c, Draw @0x0018b544 (re-analyst)
 // NOTE: the HUDControl BASE ctor is a separate symbol (C2 @0x0018b354 / C1 @0x0018b440)

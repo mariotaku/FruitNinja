@@ -182,7 +182,8 @@ void Bonus::Parse(TiXmlElement* e) {
 }
 
 // ---------------------------------------------------------------------------
-// ASM-verified: 2026-08-01T16:08Z v1.6.1 Bonus::IsAchieved @ 0x0012e708..0x0012e917 (asm-inspector)
+// ASM-spec v1.6.1 Bonus::IsAchieved @0x0012e708: (was ASM-verified; not confirmed by the asm-verify sweep)
+// (prior marker note: (range 0x0012e708..0x0012e917) (asm-inspector))
 //
 // Every comparison was operand-resolved against the binary. Note for future
 // sweeps: an asm-verify row here reports `blt` (binary) vs `bgt` (port) at the
@@ -360,7 +361,7 @@ void BonusType::Parse(TiXmlElement* e) {
 // Forward declaration (defined below). Binary: _Z13GetBonusTotalm @0x0012e4c4
 int GetBonusTotal(unsigned long hash);
 
-// ASM-verified: 2026-05-22 v1.6.1 BonusType::GetBest @ 0x0012e91c (re-analyst).
+// ASM-spec v1.6.1 BonusType::GetBest @0x0012e91c: (was ASM-verified; not confirmed by the asm-verify sweep)
 Bonus* BonusType::GetBest() {
     int totalAcrossFruits = 0;
     for (std::map<unsigned long, int>::iterator it = m_RequiredHashes.begin();
@@ -404,7 +405,7 @@ int GetBonusTotal(unsigned long hash) {
 
 // ---------------------------------------------------------------------------
 // BonusType::UnlockAchievements -- Binary @ 0x0012e9f4
-// ASM-verified: 2026-05-18 v1.6.1 BonusType::UnlockAchievements @ 0x0012e9f4 (re-analyst Claude #49)
+// ASM-spec v1.6.1 BonusType::UnlockAchievements @0x0012e9f4: (was ASM-verified; not confirmed by the asm-verify sweep)
 //
 // Pre-pass: refresh per-fruit totals into m_RequiredHashes values (the map
 // keys were populated by Parse from the "requires" CSV; values get overwritten

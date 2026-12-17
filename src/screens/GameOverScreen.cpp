@@ -1025,7 +1025,8 @@ const char* GetComboName(COMBO_TYPE starType) {
 
 // ---------------------------------------------------------------------------
 // Update (vtable slot 10, 0x00186c80)
-// ASM-verified: 2026-07-14T21:45Z v1.6.1 GameOverScreen::Update @ 0x00186c80..0x00187c8f (asm-inspector)
+// ASM-spec v1.6.1 GameOverScreen::Update @0x00186c80: (was ASM-verified; not confirmed by the asm-verify sweep)
+// (prior marker note: (range 0x00186c80..0x00187c8f) (asm-inspector))
 // ---------------------------------------------------------------------------
 
 void GameOverScreen::Update(float dt) {

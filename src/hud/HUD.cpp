@@ -82,7 +82,7 @@ void HUD::BeginDraw(float dt) {
     }
 }
 
-// ASM-verified: 2026-05-24 v1.6.1 HUD::Draw @ 0x0018bfc4 (re-analyst)
+// ASM-spec v1.6.1 HUD::Draw @0x0018bfc4: (was ASM-verified; not confirmed by the asm-verify sweep)
 // DIFFERS: binary leaves matrix discipline to each control. Port resets the
 //          world matrix between PreDrawOrder and DrawOrder of each control to
 //          guard against leftover transforms (e.g. ShopScreen 481x scale).
@@ -104,7 +104,7 @@ void HUD::Draw(long layerMask) {
     }
 }
 
-// ASM-verified: 2026-08-02T00:00Z v1.6.1 HUD::Update @ 0x0018c3c0 (asm-inspector)
+// ASM-spec v1.6.1 HUD::Update @0x0018c3c0: (was ASM-verified; not confirmed by the asm-verify sweep)
 // Binary body:
 //   MissControl::PreUpdate(dt); *(this+0x20) = 1.0f;
 //   for (it = controls.begin(); it != controls.end(); ) {

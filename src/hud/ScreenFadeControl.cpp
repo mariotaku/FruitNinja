@@ -24,7 +24,7 @@ ScreenFadeControl::ScreenFadeControl()
       _pad8F(0)
 {
     m_LayerFlags = Mortar::HUD_LAYER_FADE_MODAL;
-    // ASM-verified: 2026-05-18 v1.6.1 binary @ 0x0015AA1C (re-analyst)
+    // ASM-spec v1.6.1 binary @0x0015aa1c: (was ASM-verified; not confirmed by the asm-verify sweep)
     // Binary loads literal "loading.tex" (same GOT offset as SpeedControl).
     // Runtime TextureManager::LoadLocalisedTexture may remap to the actual fade asset.
     m_FadeTexture = Mortar::TextureManager::LoadLocalisedTexture("loading.tex");

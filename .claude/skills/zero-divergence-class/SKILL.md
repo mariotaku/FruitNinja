@@ -45,7 +45,7 @@ Do not touch the class while Phase 1 runs.
 Dispatch `implementer` with the saved spec. Brief:
 
 - Apply every fix from the spec mechanically, 1:1. No liberties.
-- Add `// ASM-spec v1.6.1 <Symbol> @ 0x<addr>: <behaviour>` per function. Do not write `ASM-verified` (Step 3 only).
+- Add `// ASM-spec v1.6.1 <Symbol> @ 0x<addr>: <behaviour>` per function. Never write `ASM-verified` (the orchestrator promotes in Step 3).
 - An unresolved spec item becomes `// TODO: v1.6.1 0x<addr> (<Symbol>) -- <gap>`, never a guess.
 - Edit only: no build, no tests, no commit. Report changed files, what to rebuild, which `ctest` cases to run, and any scenario trace you expect to move (behaviour freeze, see `implementer.md`).
 
@@ -58,7 +58,7 @@ rg -n "TODO: v1.6.1" src/<path>/<ClassName>.{cpp,h}       # only intentional def
 ```
 If a scenario trace changed, the fix changed gameplay: do not regenerate goldens; show the owner the diff and the binary evidence.
 
-Marker promotion: for each symbol whose `raw_verdict` in the scoped report is `MATCH` or `COSMETIC`, replace its `ASM-spec` marker with `// ASM-verified: <ISO-time UTC> v1.6.1 <Symbol> @ 0x<addr> (asm-inspector)`. Every other symbol keeps `ASM-spec`. An `ACCEPT-*` triage verdict is a human judgement, not a confirmation, and `stale-marker-lint.py` Check D reports an `ASM-verified` marker on a non-MATCH/COSMETIC symbol as an ERROR. Remaining SUSPICIOUS/DIVERGE rows go to `asm-triager`, or back to Phase 1 if they are real gaps.
+Marker promotion (orchestrator only): ingest the scoped report with `python3 tools/asm-verify/ledger.py update --report tmp/asm-verify/report.scoped.json`, change the `ASM-spec` marker of each symbol whose `raw_verdict` is `MATCH` or `COSMETIC` to `// ASM-verified: v1.6.1 <Symbol> @0x<addr>` (no hash), then run `python3 tools/asm-verify/markers.py stamp`, which fills the hash from the ledger and demotes anything the ledger does not back. Agents never write `ASM-verified`. Every other symbol keeps `ASM-spec`. An `ACCEPT-*` triage verdict is a human judgement, not a confirmation, and `markers.py check` fails an `ASM-verified` marker the ledger does not back. Remaining SUSPICIOUS/DIVERGE rows go to `asm-triager`, or back to Phase 1 if they are real gaps.
 
 Commit per logical fix with precise staging; keep an atomic group together when splitting would leave an inconsistent intermediate state (a field swap and all its readers).
 

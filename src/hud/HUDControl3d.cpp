@@ -72,7 +72,7 @@ void HUDControl3d::Draw(float* hudScaleRaw) {
     m_Texture->UnSet();
 }
 
-// ASM-verified: 2026-05-24 v1.6.1 HUDControl3d::HUDControl3d C1 @ 0x0018b6dc (re-analyst)
+// ASM-spec (was ASM-verified; not checkable by markers.py): 2026-05-24 v1.6.1 HUDControl3d::HUDControl3d C1 @ 0x0018b6dc (re-analyst)
 // (C2 variant @0x0018b72c; C1 is the one ScreenEffect::Activate and
 // MenuButton::AddPiece call.)
 // Structure: base ctor (implicit) → vtable (implicit) → SetNull(m_Texture) → SetNull(m_Model) → m_Timer = 0.
@@ -82,7 +82,7 @@ HUDControl3d::HUDControl3d() {
     m_Timer = 0.0f;
 }
 
-// ASM-verified: 2026-05-24 v1.6.1 HUDControl3d::~HUDControl3d D0 @ 0x0018b77c /
+// ASM-spec (was ASM-verified; not checkable by markers.py): 2026-05-24 v1.6.1 HUDControl3d::~HUDControl3d D0 @ 0x0018b77c /
 //   D1 @ 0x0018b814 / D2 @ 0x0018b8a4 (re-analyst)
 // Binary body: vtable<- HUDControl3d::vtable; Release(); ~SmartPtr(m_Model);
 // ~SmartPtr(m_Texture); ~HUDControl(); [operator delete for D0 variant].
@@ -92,17 +92,17 @@ HUDControl3d::HUDControl3d() {
 HUDControl3d::~HUDControl3d() {
 }
 
-// ASM-verified: 2026-05-24 v1.6.1 HUDControl3d::Release @ 0x0018b134 (re-analyst)
+// ASM-verified: v1.6.1 HUDControl3d::Release @0x0018b134 hash=d632d0e149c868f9
 // Single bx lr; does NOT chain to HUDControl::Release.
 void HUDControl3d::Release() {}
 
-// ASM-verified: 2026-05-24 v1.6.1 HUDControl3d::PreDraw @ 0x0018b138 (re-analyst)
+// ASM-verified: v1.6.1 HUDControl3d::PreDraw @0x0018b138 hash=d632d0e149c868f9
 // Single bx lr; no-op.
 void HUDControl3d::PreDraw(float* hudScale) {
     (void)hudScale;
 }
 
-// ASM-verified: 2026-05-24 v1.6.1 HUDControl3d::Update @ 0x0018b13c (re-analyst)
+// ASM-verified: v1.6.1 HUDControl3d::Update @0x0018b13c hash=3c1b1f9509ed36b8
 // Tail-calls HUDControl::Update(this, dt).
 void HUDControl3d::Update(float dt) {
     HUDControl::Update(dt);

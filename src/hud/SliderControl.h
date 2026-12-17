@@ -93,7 +93,7 @@ public:
     // Binary @ 0x001b7474 (C2) / 0x001b7594 (C1) -- Itanium ABI complete-object /
     // base-object constructor pair for a SINGLE user-declared signature:
     //   SliderControl(Vec3, Vec3, char const*, long, long, ushort, long)
-    // ASM-verified: 2026-07-11T00:00Z v1.6.1 SliderControl::SliderControl @ 0x001b7474 /
+    // ASM-spec (was ASM-verified; not checkable by markers.py): 2026-07-11T00:00Z v1.6.1 SliderControl::SliderControl @ 0x001b7474 /
     //   0x001b7594 (re-analyst) -- both bodies are logically identical (same field
     //   writes, same s_box/s_slider reads); NEITHER calls GETSTRING_CAST_0. Earlier
     //   port notes read this C1/C2 pair as two DISTINCT overloads (char* vs

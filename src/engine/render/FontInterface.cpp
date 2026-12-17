@@ -46,7 +46,7 @@ static const int    kAtlasBytesPerTexel = 4;
 static const GLenum kAtlasGLFormat      = GL_RGBA;
 #endif
 
-// ASM-verified: 2026-06-14T00:00Z v1.6.1 binary @ 0x0024f568,0x002502e0,0x00250470 (asm-inspector)
+// ASM-spec (was ASM-verified; not checkable by markers.py): 2026-06-14T00:00Z v1.6.1 binary @ 0x0024f568,0x002502e0,0x00250470 (asm-inspector)
 // ASM-spec v1.6.1 Mortar::FontInterface::FontInterface @0x002502e0: signature fixed to
 // no-arg ctor to match the binary (decompile: param_count=1, only `this`). The port's
 // atlasSize is hardcoded to 512 -- the only value the single call site ever passed.

@@ -64,7 +64,7 @@ int DefaultSoundRemovedCallback(Mortar::MortarSound* /*snd*/)
 // four bytes, one fewer call). Together those account for the whole 143p-vs-59b
 // instruction gap.
 //
-// ASM-verified: 2026-07-31T00:00Z v1.6.1 HUDControl::HUDControl C2 @ 0x0018b354 (re-analyst)
+// ASM-spec (was ASM-verified; not checkable by markers.py): 2026-07-31T00:00Z v1.6.1 HUDControl::HUDControl C2 @ 0x0018b354 (re-analyst)
 HUDControl::HUDControl()
     : m_Singular(0),                              // +0x04
       m_Timer(0.0f),                              // DIFFERS: see the ctor note above
@@ -99,7 +99,7 @@ HUDControl::~HUDControl()
 #endif
 }
 
-// ASM-verified: 2026-05-24 v1.6.1 HUDControl::Init @ 0x0018b100 (re-analyst)
+// ASM-verified: v1.6.1 HUDControl::Init @0x0018b100 hash=d632d0e149c868f9
 // Single `bx lr`. Sibling no-op slots: Release @0x0018b104, Reset @0x0018b108,
 // Draw @0x0018b10c, Update @0x0018b110.
 void HUDControl::Init()
@@ -124,7 +124,7 @@ bool HUDControl::SetToMultiplayerState()
         return true;
     }
     return false;
-    // ASM-verified: 2026-05-24 v1.6.1 HUDControl::SetToMultiplayerState @ 0x0018b114 (re-analyst)
+    // ASM-spec v1.6.1 HUDControl::SetToMultiplayerState @0x0018b114: (was ASM-verified; not confirmed by the asm-verify sweep)
 }
 
 // v1.6.1 HUDControl::GetAdjustedPos @0x00136c2c — DAT_00136c88={480.0f, 320.0f, 0.0f}

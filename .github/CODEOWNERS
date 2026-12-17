@@ -1,4 +1,5 @@
 # Changes to behaviour goldens, verification verdicts and CI need owner review.
 /tests/golden/                   @mariotaku
 /tools/asm-verify/triage.json    @mariotaku
+/tools/asm-verify/verified.json  @mariotaku
 /.github/                        @mariotaku

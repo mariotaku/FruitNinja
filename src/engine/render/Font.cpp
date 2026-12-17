@@ -746,7 +746,7 @@ float Font::MeasureWidth(float scale, Mortar::Utf8StringIterator iter) const {
 // Returns total advance in lineHeight-normalized units.
 // ---------------------------------------------------------------------------
 
-// ASM-verified: 2026-05-09 v1.6.1 binary @ 0x001988a8 (asm-inspector)
+// ASM-spec v1.6.1 binary @0x001988a8: (was ASM-verified; not confirmed by the asm-verify sweep)
 // Binary's MeasureString is a thunk that calls GetLineLength(iter, 0.0f, NULL).
 // Forward through to match exactly.
 float Font::MeasureString(const Mortar::Utf8StringIterator& iterIn) const {
@@ -1052,7 +1052,7 @@ static void DrawStringTTF(FontCacheObjectTTF* ttf, float scale,
 // DrawString (matches Font_DrawString 0x00198e44)
 // ---------------------------------------------------------------------------
 
-// ASM-verified: 2026-05-09 v1.6.1 binary @ 0x00198e44 (asm-inspector)
+// ASM-spec v1.6.1 binary @0x00198e44: (was ASM-verified; not confirmed by the asm-verify sweep)
 void Font::DrawString(float scale, float yLineFactor, float rotZ,
                       Mortar::Utf8StringIterator iter, const _Vector3<float>& pos, const Colour& colour,
                       _Vector2<float> maxWH, int alignment, float z,
@@ -1146,7 +1146,8 @@ void Font::DrawString(float scale, float yLineFactor, float rotZ,
     uint32_t origColour = curColour;
 
     // Horizontal alignment: compute offset for first line.
-    // ASM-verified: 2026-05-10T00:00Z v1.6.1 binary @ 0x00198e44 (re-analyst hand-
+    // ASM-spec v1.6.1 binary @0x00198e44: (was ASM-verified; not confirmed by the asm-verify sweep)
+    // (prior marker note: (re-analyst hand-)
     // disassembly @ 0x00198ef0..0x00198f80). Definitive alignment decode:
     //   alignment & 3 == 0 (LEFT):       lineOffset = 0
     //   alignment & 3 == 1 (CENTER):     lineOffset = 0  -- INERT for X
@@ -1169,7 +1170,8 @@ void Font::DrawString(float scale, float yLineFactor, float rotZ,
     // moved score digits leftward over the watermelon icon. The binary's
     // CENTER mode is intentionally inert; ScoreControl's 0x0d achieves
     // LEFT-anchor layout via this inert path, not via a real centring op.
-    // ASM-verified: 2026-05-11 v1.6.1 binary @ 0x00198eee..0x00198f7c (asm-inspector)
+    // ASM-spec v1.6.1 binary @0x00198eee: (was ASM-verified; not confirmed by the asm-verify sweep)
+    // (prior marker note: (range 0x00198eee..0x00198f7c) (asm-inspector))
     const int horizAlign = alignment & 0x3;
     float lineOffset = 0.0f;
     if (horizAlign >= 2) {
@@ -1390,7 +1392,8 @@ void Font::DrawString(float scale, float yLineFactor, float rotZ,
                 }
             }
 
-            // ASM-verified: 2026-05-09 v1.6.1 binary @ 0x00199576..0x00199836
+            // ASM-spec v1.6.1 binary @0x00199576: (was ASM-verified; not confirmed by the asm-verify sweep)
+            // (prior marker note: (range 0x00199576..0x00199836))
             // (asm-inspector). Per-glyph emit is 6 verts in GL_TRIANGLE_STRIP
             // order: LB, LT, RB, RT + 2 degenerate copies of RT.
             //   strip(LB,LT,RB,RT) = tris (LB,LT,RB) + (LT,RB,RT) = one quad
@@ -1461,7 +1464,7 @@ void Font::DrawString(float scale, float yLineFactor, float rotZ,
     // --- Bake text transform into vertex coords (binary-faithful, matches
     // 0x00199216..0x00199254 architecture) ---
     //
-    // ASM-verified: 2026-06-24 v1.6.1 Mortar::Font::DrawString @ 0x0024c7f0 (re-analyst)
+    // ASM-spec v1.6.1 Mortar::Font::DrawString @0x0024c7f0: (was ASM-verified; not confirmed by the asm-verify sweep)
     //   (10-param Vector3-pos overload; per-glyph scalar-bake vertex stores
     //    @ 0x0024d01c..0x0024d27c; matrix-stack flush transform @ 0x0024d36c..0x0024d384.
     //    v1.5.x 0x00101c58/0x00101964 were the stale equivalents; 0x0010671c is a thunk
@@ -1489,7 +1492,8 @@ void Font::DrawString(float scale, float yLineFactor, float rotZ,
         textM.RotZ44(sinf(rotZ), cosf(rotZ));
     }
 
-    // ASM-verified: 2026-05-11 v1.6.1 binary @ 0x00199920..0x00199964 (asm-inspector)
+    // ASM-spec v1.6.1 binary @0x00199920: (was ASM-verified; not confirmed by the asm-verify sweep)
+    // (prior marker note: (range 0x00199920..0x00199964) (asm-inspector))
     // Vertical alignment: LocalTranslate(0, alignY, 0). The Y-shift depends
     // on the final cursorY (== -(numLines - 1)) so it's known only after
     // the glyph loop above.

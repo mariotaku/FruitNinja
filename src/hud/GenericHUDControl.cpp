@@ -56,7 +56,7 @@ GenericHUDControl::GenericHUDControl(float fadeIn, float fadeOut,
         m_UVBottom = parentRect[1].y;   // max.y
     }
 
-    // ASM-verified: 2026-07-07T00:00Z v1.6.1 GenericHUDControl ctor @0x00189f60
+    // ASM-spec (was ASM-verified; not checkable by markers.py): 2026-07-07T00:00Z v1.6.1 GenericHUDControl ctor @0x00189f60
     //   (disasm 0x18a080-0x18a110, asm-inspector-equivalent RE):
     //   auto-scale = base * scale.z (uniform scalar multiply of the whole vector);
     //   scale.z forced to 1.0 when it is 0. Textured base.z = 0.0 (NOT scale.z) before
@@ -119,7 +119,7 @@ GenericHUDControl::~GenericHUDControl() {
 // Owns/deletes the BakedStringBox at +0x1d4.
 // ---------------------------------------------------------------------------
 
-// ASM-verified: 2026-06-13T03:20Z v1.6.1 binary @ 0x00189858 (asm-inspector)
+// ASM-spec v1.6.1 binary @0x00189858: (was ASM-verified; not confirmed by the asm-verify sweep)
 void GenericHUDControl::SetText(Mortar::BakedStringBox* box) {
     if (m_pLabel == box) return;
     if (m_pLabel) {
@@ -136,7 +136,7 @@ void GenericHUDControl::SetText(Mortar::BakedStringBox* box) {
 // Demangled: AddSound(const char* name, float startT, float endT)
 // ---------------------------------------------------------------------------
 
-// ASM-verified: 2026-06-13T03:20Z v1.6.1 binary @ 0x0018a4c4 (asm-inspector)
+// ASM-spec v1.6.1 binary @0x0018a4c4: (was ASM-verified; not confirmed by the asm-verify sweep)
 void GenericHUDControl::AddSound(const char* name, float startT, float endT) {
     GenericHUDControlSound s(m_FadeIn, -1.0f, startT, endT, name);
     m_Sounds.push_back(s);
@@ -151,7 +151,7 @@ void GenericHUDControl::AddSound(const char* name, float startT, float endT) {
 // Binary constant DAT_189a50 = 182.04445f = 65536/360 (deg-to-uint16 scaler)
 static const float kDegToIdx = 182.04445f;
 
-// ASM-verified: 2026-06-13T03:20Z v1.6.1 binary @ 0x001899a0 (asm-inspector)
+// ASM-spec v1.6.1 binary @0x001899a0: (was ASM-verified; not confirmed by the asm-verify sweep)
 void GenericHUDControl::SetAngle(float angleDeg, float radius) {
     m_Timer   = angleDeg;   // HUDControl base +0x2c (computed angle slot)
     m_BaseAngle = angleDeg;

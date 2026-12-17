@@ -97,7 +97,7 @@ bool FileManager::FileExists(const char* name, unsigned long idFilter) {
     return false;
 }
 
-// ASM-verified: 2026-07-04T00:00 v1.6.1 FileManager::FileSize @ 0x00250d98
+// ASM-spec v1.6.1 FileManager::FileSize @0x00250d98: (was ASM-verified; not confirmed by the asm-verify sweep)
 // Loop only returns early on success (result != 0xFFFFFFFF); a failing system falls
 // through to the next id-matching node instead of returning immediately (matches
 // FileExists/OpenFile above). ASM @0x00250dd8: cmn r0,#1 / ldmiane ... pc.

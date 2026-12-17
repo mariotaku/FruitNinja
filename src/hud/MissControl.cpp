@@ -255,7 +255,7 @@ _Vector3<float> MissControl::GetDrawPos() const
                            p.z);
 }
 
-// ASM-verified: 2026-05-24 v1.6.1 MissControl::Skip @ 0x0019de28 (re-analyst)
+// ASM-spec v1.6.1 MissControl::Skip @0x0019de28: (was ASM-verified; not confirmed by the asm-verify sweep)
 // vtable[15]
 void MissControl::Skip() {
     // Binary reads GameWork.missCount (+0x14) as the cap, not hardcoded 1.
@@ -557,7 +557,7 @@ void MissControl::MakeDisappear(_Vector3<float> inPos, int sizeMult,
         uint32_t w = (uint32_t)tex->GetWidth();
         uint32_t h = (uint32_t)tex->GetHeight();
         size = _Vector3<float>((float)(w + 1), (float)(h + 1), 0.0f);  // DAT_00151f44 = 0.0
-        // ASM-verified: 2026-05-24 v1.6.1 binary @ 0x00151e40 (re-analyst v2)
+        // ASM-spec v1.6.1 binary @0x00151e40: (was ASM-verified; not confirmed by the asm-verify sweep)
         // Binary: `mov r0,r4; mov r1,r7; blx 0x000f6c30` -- r7 was saved from
         // r2 = param_3 = sizeMult at function entry @ 0x00151db6.
         SetPlayer(sizeMult);
@@ -582,7 +582,7 @@ void MissControl::MakeDisappear(_Vector3<float> inPos, int sizeMult,
             const _Vector3<float>& pHudScale = _Vector3<float>::One();  // GOT+0x77CC == _Vector3<float>::One
             size = pHudScale * MISS_DISAPPEAR_SIZE;
         }
-        // ASM-verified: 2026-05-24 v1.6.1 binary @ 0x00151e94 (re-analyst v2)
+        // ASM-spec v1.6.1 binary @0x00151e94: (was ASM-verified; not confirmed by the asm-verify sweep)
         // Same pattern as path 1: r1 = r7 = sizeMult.
         SetPlayer(sizeMult);
         // Path 2 size is set again after SetPlayer (binary @ 0x00151e9a sets size
@@ -736,7 +736,7 @@ void MissControl::Update(float dt) {
     if (m_LifeTimer <= 0.0f) {
         // Binary fires m_RemoveCallback BEFORE writing m_Active = 0.
         // Binary does NOT clear m_LifeTimer or m_bComboActive here.
-        // ASM-verified: 2026-05-20 v1.6.1 binary @ 0x00151d0a (re-analyst)
+        // ASM-spec v1.6.1 binary @0x00151d0a: (was ASM-verified; not confirmed by the asm-verify sweep)
         m_RemoveCallback(this);
         m_Active = 0;
     }
@@ -806,7 +806,7 @@ void MissControl::Draw(float* hudScaleRaw) {
         //   if phase_f > 16380 && phase_f < 376740:
         //     if phase_f >= 32760 && phase_f <= 360360: pulseScale = 0.65 (forced)
         //     else                                    : pulseScale = max(pulseScale, 0.65)
-        // ASM-verified: 2026-05-24 v1.6.1 binary @ 0x00152034 (re-analyst)
+        // ASM-spec v1.6.1 binary @0x00152034: (was ASM-verified; not confirmed by the asm-verify sweep)
         // Outer band: strict > / < (bhi/blo). Inner band: inclusive >= / <= (bmi/ble).
         if (phase_f > MISS_PULSE_PHASE_LO && phase_f < MISS_PULSE_PHASE_HI) {
             if (phase_f >= MISS_PULSE_NARROW_LO && phase_f <= MISS_PULSE_NARROW_HI) {
@@ -843,7 +843,7 @@ void MissControl::Draw(float* hudScaleRaw) {
     }
     // Anchor offset (binary @ 0x00152140..0x00152186):
     //   final = drawPos + this->pos + Vec3(480, 320, 0) * m_HudScale  (Vec3*Vec3 componentwise)
-    // ASM-verified: 2026-05-24 v1.6.1 binary @ 0x00152140 (re-analyst)
+    // ASM-spec v1.6.1 binary @0x00152140: (was ASM-verified; not confirmed by the asm-verify sweep)
     (void)hudScale;  // per-frame hudScale arg is unused for MissControl
     _Vector3<float> t1 = drawPos + pos;
     _Vector3<float> anchor(480.0f, 320.0f, 0.0f);
@@ -859,7 +859,7 @@ void MissControl::Draw(float* hudScaleRaw) {
     // Binary @ 0x001521ac: scale alpha by game_work.mHud->m_DrawAlpha (HUD + 0x20).
     // Binary has NO Game::GetInstance gate here -- reads game_work.mHud directly.
     // Skips multiplier when ts >= 1.0 (bpl branch @ 0x001521aa -> 0x001521d8).
-    // ASM-verified: 2026-05-24 v1.6.1 binary @ 0x001520ec (re-analyst)
+    // ASM-spec v1.6.1 binary @0x001520ec: (was ASM-verified; not confirmed by the asm-verify sweep)
     Colour tint = m_DrawColour;
     {
         float ts = game_work.mHud->m_DrawAlpha;  // HUD + 0x20 (per-frame draw-alpha; v1.6.1 MissControl::Draw @0x0019f7e0)

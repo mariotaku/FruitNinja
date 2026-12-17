@@ -11,7 +11,7 @@
 #include <cstdio>
 #include <cstring>
 
-// ASM-verified: 2026-05-20 v1.6.1 ComboControl::ComboControl (re-analyst) -- format is "%i", not "x%d"
+// ASM-spec (was ASM-verified; not checkable by markers.py): 2026-05-20 v1.6.1 ComboControl::ComboControl (re-analyst) -- format is "%i", not "x%d"
 ComboControl::ComboControl(int comboCount)
     : m_Lifetime(1.0f), m_ComboCount(comboCount) {
     std::memset(m_Label, 0, sizeof(m_Label));
@@ -34,16 +34,20 @@ void ComboControl::Update(float dt) {
     }
 }
 
-// ASM-verified: 2026-05-20 v1.6.1 ComboControl::Init @ 0x00169370 (re-analyst) -- tail-calls Reset
+// ASM-spec v1.6.1 ComboControl::Init @0x00169370: (was ASM-verified; not confirmed by the asm-verify sweep)
+// (prior marker note: (re-analyst) -- tail-calls Reset)
 void ComboControl::Init() { Reset(); }
 
-// ASM-verified: 2026-05-20 v1.6.1 ComboControl::Release @ 0x00169388 (re-analyst) -- no-op
+// ASM-verified: v1.6.1 ComboControl::Release @0x00169388 hash=d632d0e149c868f9
+// (prior marker note: (re-analyst) -- no-op)
 void ComboControl::Release() {}
 
-// ASM-verified: 2026-05-20 v1.6.1 ComboControl::Skip @ 0x001693b0 (re-analyst) -- no-op
+// ASM-verified: v1.6.1 ComboControl::Skip @0x001693b0 hash=d632d0e149c868f9
+// (prior marker note: (re-analyst) -- no-op)
 void ComboControl::Skip() {}
 
-// ASM-verified: 2026-05-20 v1.6.1 ComboControl::PreDraw @ 0x001693ac (re-analyst) -- extra vtable slot, no-op
+// ASM-verified: v1.6.1 ComboControl::PreDraw @0x001693ac hash=d632d0e149c868f9
+// (prior marker note: (re-analyst) -- extra vtable slot, no-op)
 void ComboControl::PreDraw() {}
 
 // ASM-spec v1.6.1 ComboControl::Draw @0x001695b0 (re-analyst, no compile+diff)

@@ -1287,7 +1287,7 @@ void PSPParticleManager::Clear() {
 
 // v1.6.1 PSPParticleManager::ClearEmitters @0x0013c100 (thunk) — drain
 // m_pActiveEmitters to pool; rebuild free-list; zero every template's live-list head.
-// ASM-verified: ClearEmitters zeros per-template head at blob+0x04.
+// ASM-spec (was ASM-verified; not checkable by markers.py): ClearEmitters zeros per-template head at blob+0x04.
 void PSPParticleManager::ClearEmitters() {
     // Drain active emitter list to pool.
     while (m_pActiveEmitters) {

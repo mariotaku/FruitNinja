@@ -14,7 +14,7 @@
 //
 // The ctor int args headIdx / bodyIdx are consumed locally; they are NOT stored.
 //
-// ASM-verified: v1.6.1 FruitFactClassicFactPage @ 0x00174e30
+// ASM-spec v1.6.1 FruitFactClassicFactPage @0x00174e30: (was ASM-verified; not confirmed by the asm-verify sweep)
 //
 
 #include "FruitFactPage.h"
@@ -38,10 +38,10 @@ public:
 
 private:
     // +0x98: lazy-initialized title BakedStringBox pointer (init NULL)
-    // ASM-verified: v1.6.1 FruitFactClassicFactPage @ 0x00174e30
+    // ASM-spec v1.6.1 FruitFactClassicFactPage @0x00174e30: (was ASM-verified; not confirmed by the asm-verify sweep)
     Mortar::BakedStringBox* m_pTitleBox;   // @+0x98
     // +0x9C: lazy-initialized body BakedStringBox pointer (init NULL)
-    // ASM-verified: v1.6.1 FruitFactClassicFactPage @ 0x00174e30
+    // ASM-spec v1.6.1 FruitFactClassicFactPage @0x00174e30: (was ASM-verified; not confirmed by the asm-verify sweep)
     Mortar::BakedStringBox* m_pBodyBox;    // @+0x9C
 
 #ifdef __bada__

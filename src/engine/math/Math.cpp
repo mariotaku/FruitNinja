@@ -4,7 +4,8 @@
 
 namespace Math {
 
-// ASM-verified: 2026-08-06T05:16Z v1.6.1 Math::ClosestPointOnLine @ 0x0027542c..0x002754b7 (asm-inspector)
+// ASM-spec v1.6.1 Math::ClosestPointOnLine @0x0027542c: (was ASM-verified; not confirmed by the asm-verify sweep)
+// (prior marker note: (range 0x0027542c..0x002754b7) (asm-inspector))
 // Foot-of-perpendicular on the INFINITE line through A,B (not the segment --
 // despite the name there is no t-clamp). Special cases write only x,y; out.z
 // is left untouched (general path writes z=0). Branch order: A.y==B.y first.
@@ -42,7 +43,8 @@ void ClosestPointOnLine(_Vector3<float>& A, _Vector3<float>& B, _Vector3<float>&
     out.z = 0.0f;
 }
 
-// ASM-verified: 2026-07-31T00:40Z v1.6.1 Math::LineIntersect @ 0x002752cc..0x0027542b (asm-inspector)
+// ASM-spec v1.6.1 Math::LineIntersect @0x002752cc: (was ASM-verified; not confirmed by the asm-verify sweep)
+// (prior marker note: (range 0x002752cc..0x0027542b) (asm-inspector))
 // 2D segment-segment intersection via determinant + AABB containment.
 // Returns false if denom==0 OR the intersection point falls outside either
 // segment's XY bounding box. On success writes only out.x and out.y -- out.z
@@ -90,7 +92,7 @@ bool LineIntersect(_Vector3<float>& A1, _Vector3<float>& A2, _Vector3<float>& B1
     return true;
 }
 
-// ASM-verified: 2026-05-06T15:30 v1.6.1 binary @ 0x001b32d8 (re-analyst)
+// ASM-spec v1.6.1 binary @0x001b32d8: (was ASM-verified; not confirmed by the asm-verify sweep)
 // Signed distance from P to the infinite plane through B with normal N.
 // Param 3 is unused. N is NOT mutated. outSigned must be non-null --
 // binary stores unconditionally (no null guard).
@@ -101,7 +103,7 @@ bool PointOnLineSide(const _Vector3<float>* P, const _Vector3<float>* B, const _
     return signedDist > 0.0f;
 }
 
-// ASM-verified: 2026-05-06T15:30 v1.6.1 binary @ 0x001b3324 (asm-inspector)
+// ASM-spec v1.6.1 binary @0x001b3324: (was ASM-verified; not confirmed by the asm-verify sweep)
 // DEAD CODE in shipping binary. Standard Catmull-Rom spline:
 // 0.5 * (2*p1 + (-p0+p2)*t + (2*p0-5*p1+4*p2-p3)*t^2 + (-p0+3*p1-3*p2+p3)*t^3)
 // Same constants {2,3,4,5,0.5}, port inlines the Vec3 helper calls; cosmetic.

@@ -7,7 +7,7 @@
 #include "ItemParseUtil.h"
 #include "game/GameWork.h"
 
-// ASM-verified: 2026-06-20T00:00Z v1.6.1 TimeModifier::TimeModifier @ 0x143808 (asm-inspector)
+// ASM-spec v1.6.1 TimeModifier::TimeModifier @0x00143808: (was ASM-verified; not confirmed by the asm-verify sweep)
 TimeModifier::TimeModifier()
     : GameModifier()
     , m_DtScale(1.0f)
@@ -51,7 +51,8 @@ int TimeModifier::UpdateSpecific(float dt) {
         m_CurrentDtMod = m_DtScale;
     } else {
         if (m_TransitionRate < m_BonusAccum || m_Duration <= 0.0f) {
-            // ASM-verified: 2026-05-02 v1.6.1 binary @ 0x12003a -- STEADY-STATE: lots of time remaining
+            // ASM-spec v1.6.1 binary @0x0012003a: (was ASM-verified; not confirmed by the asm-verify sweep)
+            // (prior marker note: -- STEADY-STATE: lots of time remaining)
             float target = m_DtScale;
             if (target >= m_CurrentDtMod) {
                 m_CurrentDtMod += dt / m_TransitionRate;
@@ -78,7 +79,8 @@ int TimeModifier::UpdateSpecific(float dt) {
     return 0;
 }
 
-// ASM-verified: 2026-05-03 v1.6.1 binary @ 0x001200fc..0x00120188 (asm-inspector)
+// ASM-spec v1.6.1 binary @0x001200fc: (was ASM-verified; not confirmed by the asm-verify sweep)
+// (prior marker note: (range 0x001200fc..0x00120188) (asm-inspector))
 // @ 0x001200fc
 void TimeModifier::ParseSpecific(TiXmlElement* xml) {
     const char* stopAttr = xml->Attribute("stopClock");

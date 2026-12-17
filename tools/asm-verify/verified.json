@@ -1,0 +1,2719 @@
+{
+  "binary": "v1.6.1",
+  "entries": {
+    "_Z10IsLicensedv": {
+      "addr": "0x001ca830",
+      "asm_hash": "462039504a6b7597",
+      "name": "IsLicensed()",
+      "raw_verdict": "MATCH"
+    },
+    "_Z10SplashDrawfb": {
+      "addr": "0x001d2604",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "SplashDraw(float, bool)",
+      "raw_verdict": "MATCH"
+    },
+    "_Z10StringHashPKc": {
+      "addr": "0x00119328",
+      "asm_hash": "3b46f5b3e950f6ab",
+      "name": "StringHash(char const*)",
+      "raw_verdict": "MATCH"
+    },
+    "_Z11CoinArrivedP4Coin": {
+      "addr": "0x001d7a88",
+      "asm_hash": "0473c0a1ba9e3488",
+      "name": "CoinArrived(Coin*)",
+      "raw_verdict": "MATCH"
+    },
+    "_Z11SinInAndOutff": {
+      "addr": "0x0014ea8c",
+      "asm_hash": "d22d619caf60eb5f",
+      "name": "SinInAndOut(float, float)",
+      "raw_verdict": "MATCH"
+    },
+    "_Z12CoinsEnabledv": {
+      "addr": "0x0011a02c",
+      "asm_hash": "afa9d7fefdda6d14",
+      "name": "CoinsEnabled()",
+      "raw_verdict": "MATCH"
+    },
+    "_Z12FrontendDrawfb": {
+      "addr": "0x001d17d4",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "FrontendDraw(float, bool)",
+      "raw_verdict": "MATCH"
+    },
+    "_Z12GetComboName10COMBO_TYPE": {
+      "addr": "0x00132094",
+      "asm_hash": "ddc231f6227f99ac",
+      "name": "GetComboName(COMBO_TYPE)",
+      "raw_verdict": "MATCH"
+    },
+    "_Z12SetMissCountii": {
+      "addr": "0x0011a12c",
+      "asm_hash": "ce643e35a6ab513a",
+      "name": "SetMissCount(int, int)",
+      "raw_verdict": "MATCH"
+    },
+    "_Z13AddScoreNomali": {
+      "addr": "0x001478b4",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "AddScoreNomal(int)",
+      "raw_verdict": "MATCH"
+    },
+    "_Z13CombosEnabledv": {
+      "addr": "0x00119fd0",
+      "asm_hash": "a6e0ce799da933fa",
+      "name": "CombosEnabled()",
+      "raw_verdict": "MATCH"
+    },
+    "_Z13DisconnectP2Pb": {
+      "addr": "0x00157634",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "DisconnectP2P(bool)",
+      "raw_verdict": "MATCH"
+    },
+    "_Z13EmptyFunctionv": {
+      "addr": "0x001c3670",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "EmptyFunction()",
+      "raw_verdict": "MATCH"
+    },
+    "_Z13IsMultiplayerv": {
+      "addr": "0x0011a094",
+      "asm_hash": "afa9d7fefdda6d14",
+      "name": "IsMultiplayer()",
+      "raw_verdict": "MATCH"
+    },
+    "_Z13PowersEnabledv": {
+      "addr": "0x0011a034",
+      "asm_hash": "2ddd1adce4125378",
+      "name": "PowersEnabled()",
+      "raw_verdict": "MATCH"
+    },
+    "_Z13SendP2PPacketRN6Mortar13NetworkPacketEb": {
+      "addr": "0x00157630",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "SendP2PPacket(Mortar::NetworkPacket&, bool)",
+      "raw_verdict": "MATCH"
+    },
+    "_Z13SetupLightingRKN6Mortar8SmartPtrINS_5ModelEEE": {
+      "addr": "0x001da5e8",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "SetupLighting(Mortar::SmartPtr<Mortar::Model> const&)",
+      "raw_verdict": "MATCH"
+    },
+    "_Z14AddScoreNomalsi": {
+      "addr": "0x001adee0",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "AddScoreNomals(int)",
+      "raw_verdict": "MATCH"
+    },
+    "_Z14FullTransitionff": {
+      "addr": "0x0014e8e0",
+      "asm_hash": "36121b0412e32b90",
+      "name": "FullTransition(float, float)",
+      "raw_verdict": "MATCH"
+    },
+    "_Z14TransformInputP10InputEventRfS1_": {
+      "addr": "0x001a03ac",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "TransformInput(InputEvent*, float&, float&)",
+      "raw_verdict": "MATCH"
+    },
+    "_Z14TwitterPressedv": {
+      "addr": "0x00169f70",
+      "asm_hash": "aea1321392727dbd",
+      "name": "TwitterPressed()",
+      "raw_verdict": "MATCH"
+    },
+    "_Z15FacebookPressedv": {
+      "addr": "0x00169f40",
+      "asm_hash": "20d728a78a5cf784",
+      "name": "FacebookPressed()",
+      "raw_verdict": "MATCH"
+    },
+    "_Z15GetCurrentScorei": {
+      "addr": "0x0011a0cc",
+      "asm_hash": "a25697078b82c8be",
+      "name": "GetCurrentScore(int)",
+      "raw_verdict": "MATCH"
+    },
+    "_Z16AreFriendsLoadedv": {
+      "addr": "0x0011f4a0",
+      "asm_hash": "462039504a6b7597",
+      "name": "AreFriendsLoaded()",
+      "raw_verdict": "MATCH"
+    },
+    "_Z16DeviceUpsideDownv": {
+      "addr": "0x0011a14c",
+      "asm_hash": "afa9d7fefdda6d14",
+      "name": "DeviceUpsideDown()",
+      "raw_verdict": "MATCH"
+    },
+    "_Z16GETSTRING_CAST_015LocalizedString": {
+      "addr": "0x0011eb9c",
+      "asm_hash": "3616f75f173be3da",
+      "name": "GETSTRING_CAST_0(LocalizedString)",
+      "raw_verdict": "MATCH"
+    },
+    "_Z16ParseVersionInfoPKcP13FruitSaveData": {
+      "addr": "0x00152f30",
+      "asm_hash": "7719f1027aae5e26",
+      "name": "ParseVersionInfo(char const*, FruitSaveData*)",
+      "raw_verdict": "MATCH"
+    },
+    "_Z16SquareTransitionff": {
+      "addr": "0x0014e8c4",
+      "asm_hash": "ece2f5fcd91df9db",
+      "name": "SquareTransition(float, float)",
+      "raw_verdict": "MATCH"
+    },
+    "_Z18DefaultKeyCallbackPKc": {
+      "addr": "0x0018cd6c",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "DefaultKeyCallback(char const*)",
+      "raw_verdict": "MATCH"
+    },
+    "_Z18IsDeviceUpsideDownv": {
+      "addr": "0x0011a154",
+      "asm_hash": "12b632601b012cb5",
+      "name": "IsDeviceUpsideDown()",
+      "raw_verdict": "MATCH"
+    },
+    "_Z19GetCurrentMissCounti": {
+      "addr": "0x0011a10c",
+      "asm_hash": "3e3a46660759daee",
+      "name": "GetCurrentMissCount(int)",
+      "raw_verdict": "MATCH"
+    },
+    "_Z19GetLoadFileFullPathv": {
+      "addr": "0x0015262c",
+      "asm_hash": "37ec06b612f4ee5f",
+      "name": "GetLoadFileFullPath()",
+      "raw_verdict": "MATCH"
+    },
+    "_Z19GetSaveFileFullPathv": {
+      "addr": "0x00152610",
+      "asm_hash": "37ec06b612f4ee5f",
+      "name": "GetSaveFileFullPath()",
+      "raw_verdict": "MATCH"
+    },
+    "_Z19IsOnlineMultiplayerv": {
+      "addr": "0x0011a09c",
+      "asm_hash": "afa9d7fefdda6d14",
+      "name": "IsOnlineMultiplayer()",
+      "raw_verdict": "MATCH"
+    },
+    "_Z19LaunchP2PMatchMakerv": {
+      "addr": "0x00157628",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "LaunchP2PMatchMaker()",
+      "raw_verdict": "MATCH"
+    },
+    "_Z19MenuCallbackClickedv": {
+      "addr": "0x0019a620",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "MenuCallbackClicked()",
+      "raw_verdict": "MATCH"
+    },
+    "_Z19StringTableUtilInitv": {
+      "addr": "0x0014c980",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "StringTableUtilInit()",
+      "raw_verdict": "MATCH"
+    },
+    "_Z20GETSTRING_CAST_0_STRPKc": {
+      "addr": "0x001195f4",
+      "asm_hash": "3616f75f173be3da",
+      "name": "GETSTRING_CAST_0_STR(char const*)",
+      "raw_verdict": "MATCH"
+    },
+    "_Z20PrepareForLevelStartv": {
+      "addr": "0x001cb3e8",
+      "asm_hash": "1df18ed0627e249c",
+      "name": "PrepareForLevelStart()",
+      "raw_verdict": "MATCH"
+    },
+    "_Z21DefaultDeleteCallbackP10HUDControl": {
+      "addr": "0x0018b0fc",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "DefaultDeleteCallback(HUDControl*)",
+      "raw_verdict": "MATCH"
+    },
+    "_Z21StringTableUtilLoadedv": {
+      "addr": "0x0014c984",
+      "asm_hash": "c4d755cae8a1b546",
+      "name": "StringTableUtilLoaded()",
+      "raw_verdict": "MATCH"
+    },
+    "_Z21StringTableUtilUnloadv": {
+      "addr": "0x0014ca24",
+      "asm_hash": "e75cdd2b90bcf304",
+      "name": "StringTableUtilUnload()",
+      "raw_verdict": "MATCH"
+    },
+    "_Z23GlobalP2PMessageHandlerN6Mortar10P2PMessageEPNS_13NetworkPacketE": {
+      "addr": "0x0015761c",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "GlobalP2PMessageHandler(Mortar::P2PMessage, Mortar::NetworkPacket*)",
+      "raw_verdict": "MATCH"
+    },
+    "_Z23InverseSquareTransitionff": {
+      "addr": "0x0014e8cc",
+      "asm_hash": "25430941fe14bb19",
+      "name": "InverseSquareTransition(float, float)",
+      "raw_verdict": "MATCH"
+    },
+    "_Z23SetupP2PMessageHandlingv": {
+      "addr": "0x0015762c",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "SetupP2PMessageHandling()",
+      "raw_verdict": "MATCH"
+    },
+    "_Z26CleanupAndReturnToMainMenuv": {
+      "addr": "0x00157620",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "CleanupAndReturnToMainMenu()",
+      "raw_verdict": "MATCH"
+    },
+    "_Z26RetryOnlineMultiplayerGamev": {
+      "addr": "0x00157624",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "RetryOnlineMultiplayerGame()",
+      "raw_verdict": "MATCH"
+    },
+    "_Z27DefaultCreateButtonDelegatef": {
+      "addr": "0x0015f52c",
+      "asm_hash": "462039504a6b7597",
+      "name": "DefaultCreateButtonDelegate(float)",
+      "raw_verdict": "MATCH"
+    },
+    "_Z27DefaultSoundRemovedCallbackPN6Mortar11MortarSoundE": {
+      "addr": "0x00151a74",
+      "asm_hash": "afa9d7fefdda6d14",
+      "name": "DefaultSoundRemovedCallback(Mortar::MortarSound*)",
+      "raw_verdict": "MATCH"
+    },
+    "_Z30DefaultClickedMenuItemCallbackP17ScrollingMenuItem": {
+      "addr": "0x001af5f4",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "DefaultClickedMenuItemCallback(ScrollingMenuItem*)",
+      "raw_verdict": "MATCH"
+    },
+    "_Z33DefaultScreenFadeCompleteCallbackv": {
+      "addr": "0x001aec48",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "DefaultScreenFadeCompleteCallback()",
+      "raw_verdict": "MATCH"
+    },
+    "_Z8AddCoinsi": {
+      "addr": "0x00119f78",
+      "asm_hash": "c288164078bf2646",
+      "name": "AddCoins(int)",
+      "raw_verdict": "MATCH"
+    },
+    "_Z8SetScoreii": {
+      "addr": "0x0011a0ec",
+      "asm_hash": "310a0211708ba6af",
+      "name": "SetScore(int, int)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN10DojoScreen13ButtonDeletedEP10HUDControl": {
+      "addr": "0x00169e94",
+      "asm_hash": "808a375a494385b2",
+      "name": "DojoScreen::ButtonDeleted(HUDControl*)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN10DojoScreen5ResetEv": {
+      "addr": "0x0016b568",
+      "asm_hash": "39172db9072a5168",
+      "name": "DojoScreen::Reset()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN10HUDControl4DrawEPf": {
+      "addr": "0x0018b10c",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "HUDControl::Draw(float*)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN10HUDControl4InitEv": {
+      "addr": "0x0018b100",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "HUDControl::Init()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN10HUDControl4SaveEv": {
+      "addr": "0x0018be44",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "HUDControl::Save()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN10HUDControl4SkipEv": {
+      "addr": "0x0018be40",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "HUDControl::Skip()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN10HUDControl5ResetEv": {
+      "addr": "0x0018b108",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "HUDControl::Reset()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN10HUDControl6UpdateEf": {
+      "addr": "0x0018b110",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "HUDControl::Update(float)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN10HUDControl7GetTypeEv": {
+      "addr": "0x0018be38",
+      "asm_hash": "afa9d7fefdda6d14",
+      "name": "HUDControl::GetType()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN10HUDControl7PreDrawEPf": {
+      "addr": "0x0018be0c",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "HUDControl::PreDraw(float*)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN10HUDControl7ReleaseEv": {
+      "addr": "0x0018b104",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "HUDControl::Release()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN10HUDControl9BeginDrawEf": {
+      "addr": "0x0018be08",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "HUDControl::BeginDraw(float)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN10LinkedHeap13AllocateFixedEjPKc": {
+      "addr": "0x00241900",
+      "asm_hash": "ea73fdaca563596e",
+      "name": "LinkedHeap::AllocateFixed(unsigned int, char const*)",
+      "port_name": "Mortar::LinkedHeap::AllocateFixed(unsigned int, char const*)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN10LinkedHeap8AllocateEjPKc": {
+      "addr": "0x00241910",
+      "asm_hash": "299b9a4c687a211f",
+      "name": "LinkedHeap::Allocate(unsigned int, char const*)",
+      "port_name": "Mortar::LinkedHeap::Allocate(unsigned int, char const*)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN10MainScreen13MusicCallbackEv": {
+      "addr": "0x00195988",
+      "asm_hash": "c45310b8af8bba59",
+      "name": "MainScreen::MusicCallback()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN10MainScreen15DrawPostEffectsEv": {
+      "addr": "0x00195980",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "MainScreen::DrawPostEffects()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN10MainScreen17MoreGamesCallbackEv": {
+      "addr": "0x00195dd8",
+      "asm_hash": "e8bcc1a497092e9c",
+      "name": "MainScreen::MoreGamesCallback()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN10MainScreen18ClearNetworkButtonEv": {
+      "addr": "0x00195a04",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "MainScreen::ClearNetworkButton()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN10MainScreen18OnMenuItemsClearedEv": {
+      "addr": "0x00195984",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "MainScreen::OnMenuItemsCleared()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN10MainScreen20LeaderboardsCallbackEv": {
+      "addr": "0x00195df0",
+      "asm_hash": "3c6b7ae80c348cc6",
+      "name": "MainScreen::LeaderboardsCallback()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN10MainScreen29CreateNormalLeaderboardButtonEf": {
+      "addr": "0x00195a08",
+      "asm_hash": "afa9d7fefdda6d14",
+      "name": "MainScreen::CreateNormalLeaderboardButton(float)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN10MainScreen5ResetEv": {
+      "addr": "0x00195978",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "MainScreen::Reset()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN10MainScreen7PreDrawEPf": {
+      "addr": "0x0019597c",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "MainScreen::PreDraw(float*)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN10MenuButton12HasNewSymbolEv": {
+      "addr": "0x0019a5a0",
+      "asm_hash": "e22ecb89413f1a17",
+      "name": "MenuButton::HasNewSymbol()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN10MenuButton15IsLoadingSymbolEv": {
+      "addr": "0x0019a608",
+      "asm_hash": "516e023bf5231c7b",
+      "name": "MenuButton::IsLoadingSymbol()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN10MenuButton5ResetEv": {
+      "addr": "0x0019a50c",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "MenuButton::Reset()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN10MenuButton5ShakeEf": {
+      "addr": "0x0019a510",
+      "asm_hash": "f14871f0000226ae",
+      "name": "MenuButton::Shake(float)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN10MenuButton7ClickedEv": {
+      "addr": "0x0019d870",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "MenuButton::Clicked()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN10MenuButton7GetTypeEv": {
+      "addr": "0x0019d874",
+      "asm_hash": "ae29f3a429bc3574",
+      "name": "MenuButton::GetType()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN10MenuButton7PreDrawEPf": {
+      "addr": "0x0019a5b8",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "MenuButton::PreDraw(float*)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN10MenuButton9BeginDrawEf": {
+      "addr": "0x0019a5bc",
+      "asm_hash": "419141265b2cbdb4",
+      "name": "MenuButton::BeginDraw(float)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN10ShopScreen5ResetEv": {
+      "addr": "0x001b179c",
+      "asm_hash": "16111c3b01a491f4",
+      "name": "ShopScreen::Reset()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN11BonusScreen11LoadContentEv": {
+      "addr": "0x00162008",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "BonusScreen::LoadContent()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN11BonusScreen13UnLoadContentEv": {
+      "addr": "0x0016200c",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "BonusScreen::UnLoadContent()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN11BonusScreen5ResetEv": {
+      "addr": "0x00162050",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "BonusScreen::Reset()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN11CoinCounter4InitEv": {
+      "addr": "0x00167570",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "CoinCounter::Init()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN11CoinCounter4SkipEv": {
+      "addr": "0x001675b4",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "CoinCounter::Skip()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN11CoinCounter6UpdateEf": {
+      "addr": "0x001675ac",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "CoinCounter::Update(float)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN11CoinCounter7GetTypeEv": {
+      "addr": "0x00167d18",
+      "asm_hash": "ba0f08370c06fa11",
+      "name": "CoinCounter::GetType()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN11CoinCounter7PreDrawEPf": {
+      "addr": "0x001675b0",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "CoinCounter::PreDraw(float*)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN11CoinCounter7ReleaseEv": {
+      "addr": "0x001675a8",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "CoinCounter::Release()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN11CoinCounterD0Ev": {
+      "addr": "0x001675b8",
+      "asm_hash": "b9d01e65bdec67e5",
+      "name": "CoinCounter::~CoinCounter()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN11CoinCounterD1Ev": {
+      "addr": "0x001675f4",
+      "asm_hash": "db4dcd529776d3bc",
+      "name": "CoinCounter::~CoinCounter()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN11CoinCounterD2Ev": {
+      "addr": "0x00167628",
+      "asm_hash": "db4dcd529776d3bc",
+      "name": "CoinCounter::~CoinCounter()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN11EffectImage12LoadTexturesEv": {
+      "addr": "0x001481d0",
+      "asm_hash": "3c1b1f9509ed36b8",
+      "name": "EffectImage::LoadTextures()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN11FileManager10FindSystemEj": {
+      "addr": "0x00250d04",
+      "asm_hash": "4c8c9608a394439e",
+      "name": "FileManager::FindSystem(unsigned int)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN11FileManager20GetSaveRootDirectoryEPcPKcbb": {
+      "addr": "0x00250ed4",
+      "asm_hash": "afa9d7fefdda6d14",
+      "name": "FileManager::GetSaveRootDirectory(char*, char const*, bool, bool)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN11FruitCamera10IdleCameraEv": {
+      "addr": "0x001ed77c",
+      "asm_hash": "ab6e00d57c14a102",
+      "name": "FruitCamera::IdleCamera()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN11FruitCamera10UpdateIdleEf": {
+      "addr": "0x001ed764",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "FruitCamera::UpdateIdle(float)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN11FruitCamera12ViewIsNormalEv": {
+      "addr": "0x001d0098",
+      "asm_hash": "5545b37f59a7baa3",
+      "name": "FruitCamera::ViewIsNormal()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN11FruitCamera15GetFollowEntityEv": {
+      "addr": "0x001ed768",
+      "asm_hash": "265d63ee246b11b8",
+      "name": "FruitCamera::GetFollowEntity()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN11ItemManager10IsEquippedEP8ItemInfo": {
+      "addr": "0x001b69c4",
+      "asm_hash": "715a25ad9e640a2f",
+      "name": "ItemManager::IsEquipped(ItemInfo*)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN11ItemManager15SetSwipeLoodVolEf": {
+      "addr": "0x0013830c",
+      "asm_hash": "241517c5be9e7402",
+      "name": "ItemManager::SetSwipeLoodVol(float)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN11ItemManager23PlayAlternateComboSoundEi": {
+      "addr": "0x00139ad0",
+      "asm_hash": "331b4e644e15ef5d",
+      "name": "ItemManager::PlayAlternateComboSound(int)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN11ItemManager23PlayAlternateSwipeSoundEff": {
+      "addr": "0x00139b04",
+      "asm_hash": "9d67a01d1fd4003f",
+      "name": "ItemManager::PlayAlternateSwipeSound(float, float)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN11ItemManager24PlayAlternateImpactSoundEff": {
+      "addr": "0x00139aec",
+      "asm_hash": "7176992e8948a0e4",
+      "name": "ItemManager::PlayAlternateImpactSound(float, float)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN11ItemManager6UpdateEf": {
+      "addr": "0x00139a34",
+      "asm_hash": "b32b78737c013aca",
+      "name": "ItemManager::Update(float)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN11MissControl7GetTypeEv": {
+      "addr": "0x0019fe24",
+      "asm_hash": "e09d6ee87cd96a3f",
+      "name": "MissControl::GetType()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN11MissControl7PreDrawEPf": {
+      "addr": "0x0019dd70",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "MissControl::PreDraw(float*)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN11PauseScreen6SkipToEv": {
+      "addr": "0x001a5568",
+      "asm_hash": "b558863da76a83d0",
+      "name": "PauseScreen::SkipTo()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN11PauseScreen7GetTimeEv": {
+      "addr": "0x001d00ec",
+      "asm_hash": "2a622372fa03749e",
+      "name": "PauseScreen::GetTime()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN11PauseScreen9BeginDrawEf": {
+      "addr": "0x001a557c",
+      "asm_hash": "d69ebe0029db1986",
+      "name": "PauseScreen::BeginDraw(float)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN11PowerUpShop11LoadContentEv": {
+      "addr": "0x001a7fdc",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "PowerUpShop::LoadContent()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN11PowerUpShop5ResetEv": {
+      "addr": "0x001a7fe0",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "PowerUpShop::Reset()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN11PowerUpShop7PreDrawEPf": {
+      "addr": "0x001a7fe4",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "PowerUpShop::PreDraw(float*)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN11SlashEntity17CollisionResponseEPN6Mortar6EntityEmmP8_Vector3IfE": {
+      "addr": "0x001e616c",
+      "asm_hash": "afa9d7fefdda6d14",
+      "name": "SlashEntity::CollisionResponse(Mortar::Entity*, unsigned long, unsigned long, _Vector3<float>*)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN11SlashEntity19UpdateCollisionLineEl": {
+      "addr": "0x001e6174",
+      "asm_hash": "afa9d7fefdda6d14",
+      "name": "SlashEntity::UpdateCollisionLine(long)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN11SlashEntity4DrawEv": {
+      "addr": "0x001e6168",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "SlashEntity::Draw()",
+      "port_name": "SlashEntity::Draw(Renderer&)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN11SplatEntity10DrawUpdateEf": {
+      "addr": "0x001eb2f4",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "SplatEntity::DrawUpdate(float)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN11SplatEntity15NumActiveSplatsEv": {
+      "addr": "0x001eb2fc",
+      "asm_hash": "fedab3325a03d09f",
+      "name": "SplatEntity::NumActiveSplats()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN11SplatEntity4DrawEv": {
+      "addr": "0x001eb2f8",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "SplatEntity::Draw()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN11SplatEntity7DestroyEv": {
+      "addr": "0x001ecfa8",
+      "asm_hash": "3876418123bd466b",
+      "name": "SplatEntity::Destroy()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN11SplatEntity7ReleaseEv": {
+      "addr": "0x001eb278",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "SplatEntity::Release()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN11TimeControl7AddTimeEf": {
+      "addr": "0x0014d9d8",
+      "asm_hash": "713ca8d921463934",
+      "name": "TimeControl::AddTime(float)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN11TimeControl7GetTypeEv": {
+      "addr": "0x001c19d4",
+      "asm_hash": "068fdd10dc377115",
+      "name": "TimeControl::GetType()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN11TimeControl9CountDownEf": {
+      "addr": "0x001c0890",
+      "asm_hash": "130680e6654ec17d",
+      "name": "TimeControl::CountDown(float)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN11WaveManager12CriticalModeEi": {
+      "addr": "0x00123194",
+      "asm_hash": "8dcf002aa90e3604",
+      "name": "WaveManager::CriticalMode(int)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN11WaveManager14ClearUnspawnedEv": {
+      "addr": "0x0012339c",
+      "asm_hash": "91fd434a7c4c1bc8",
+      "name": "WaveManager::ClearUnspawned()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN11WaveManager15FruitMultiplyerEf": {
+      "addr": "0x00150d20",
+      "asm_hash": "1320a964dea9352a",
+      "name": "WaveManager::FruitMultiplyer(float)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN11WaveManager16SetAbsoluteDtModEf": {
+      "addr": "0x001bee08",
+      "asm_hash": "43082a7f3037c376",
+      "name": "WaveManager::SetAbsoluteDtMod(float)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN11WaveManager16UpdateNetworkingEfi": {
+      "addr": "0x00123108",
+      "asm_hash": "afa9d7fefdda6d14",
+      "name": "WaveManager::UpdateNetworking(float, int)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN11WaveManager17CriticalChanceModEf": {
+      "addr": "0x00150d30",
+      "asm_hash": "a199fd7509ef007c",
+      "name": "WaveManager::CriticalChanceMod(float)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN11WaveManager17GetCriticalChanceEi": {
+      "addr": "0x00123174",
+      "asm_hash": "be6ef3cdb3afc49b",
+      "name": "WaveManager::GetCriticalChance(int)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN11WaveManager18DeleteSpeedControlEP10HUDControl": {
+      "addr": "0x001231dc",
+      "asm_hash": "db05a4a96d86a448",
+      "name": "WaveManager::DeleteSpeedControl(HUDControl*)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN11WaveManager18SendWaveSyncPacketEv": {
+      "addr": "0x00123110",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "WaveManager::SendWaveSyncPacket()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN11WaveManager4DrawEi": {
+      "addr": "0x00123b00",
+      "asm_hash": "b48d1098f21e08f4",
+      "name": "WaveManager::Draw(int)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN11WaveManager7NewGameEv": {
+      "addr": "0x0012b860",
+      "asm_hash": "1ff37e4b1a851d81",
+      "name": "WaveManager::NewGame()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN11WaveManager8GameOverEv": {
+      "addr": "0x0012b838",
+      "asm_hash": "b66fee63a57694d2",
+      "name": "WaveManager::GameOver()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN12ComboControl4SkipEv": {
+      "addr": "0x001693b0",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "ComboControl::Skip()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN12ComboControl5ResetEv": {
+      "addr": "0x00169384",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "ComboControl::Reset()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN12ComboControl6UpdateEf": {
+      "addr": "0x0016938c",
+      "asm_hash": "212ee9b83cd4ad6b",
+      "name": "ComboControl::Update(float)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN12ComboControl7GetTypeEv": {
+      "addr": "0x00169aa8",
+      "asm_hash": "a1a4d05c284348af",
+      "name": "ComboControl::GetType()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN12ComboControl7PreDrawEv": {
+      "addr": "0x001693ac",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "ComboControl::PreDraw()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN12ComboControl7ReleaseEv": {
+      "addr": "0x00169388",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "ComboControl::Release()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN12GameModifier14RemoveModifierEv": {
+      "addr": "0x00143784",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "GameModifier::RemoveModifier()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN12GameModifier7GetTypeEv": {
+      "addr": "0x00143788",
+      "asm_hash": "67a02caece1f57d0",
+      "name": "GameModifier::GetType()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN12GameModifierD0Ev": {
+      "addr": "0x00144ac4",
+      "asm_hash": "7ad882fa50ca93c0",
+      "name": "GameModifier::~GameModifier()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN12GameModifierD1Ev": {
+      "addr": "0x00143760",
+      "asm_hash": "7fde21cb3a4097e7",
+      "name": "GameModifier::~GameModifier()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN12GameModifierD2Ev": {
+      "addr": "0x001333cc",
+      "asm_hash": "7fde21cb3a4097e7",
+      "name": "GameModifier::~GameModifier()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN12HUDControl3d6UpdateEf": {
+      "addr": "0x0018b13c",
+      "asm_hash": "3c1b1f9509ed36b8",
+      "name": "HUDControl3d::Update(float)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN12HUDControl3d7GetTypeEv": {
+      "addr": "0x00136088",
+      "asm_hash": "462039504a6b7597",
+      "name": "HUDControl3d::GetType()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN12HUDControl3d7PreDrawEPf": {
+      "addr": "0x0018b138",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "HUDControl3d::PreDraw(float*)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN12HUDControl3d7ReleaseEv": {
+      "addr": "0x0018b134",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "HUDControl3d::Release()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN12PowerManager6UpdateEv": {
+      "addr": "0x0022e2b8",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "PowerManager::Update()",
+      "port_name": "Mortar::PowerManager::Update()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN12SPAWNER_INFO10ResetDelayEf": {
+      "addr": "0x0012dfa0",
+      "asm_hash": "7c0aa80f93149112",
+      "name": "SPAWNER_INFO::ResetDelay(float)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN12ScoreControl7GetTypeEv": {
+      "addr": "0x001aded8",
+      "asm_hash": "ba0f08370c06fa11",
+      "name": "ScoreControl::GetType()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN12ShopListItem13ButtonClickedEv": {
+      "addr": "0x001b27dc",
+      "asm_hash": "232152f48fffe22a",
+      "name": "ShopListItem::ButtonClicked()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN12ShopListItem21DrawInAppPurchaseTagsEv": {
+      "addr": "0x001b1798",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "ShopListItem::DrawInAppPurchaseTags()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN12SlashModInfo12LoopingSound17SetLoopDesiredVolEf": {
+      "addr": "0x001382fc",
+      "asm_hash": "b3e1e78dd0354d51",
+      "name": "SlashModInfo::LoopingSound::SetLoopDesiredVol(float)",
+      "port_name": "LoopingSound::SetLoopDesiredVol(float)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN12SlashModInfo12UpdateSoundsEf": {
+      "addr": "0x001399f0",
+      "asm_hash": "896e7ac471d34953",
+      "name": "SlashModInfo::UpdateSounds(float)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN12SlashModInfo7UnEquipEv": {
+      "addr": "0x0013893c",
+      "asm_hash": "627892bd8d05d632",
+      "name": "SlashModInfo::UnEquip()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN12SpeedControl4InitEv": {
+      "addr": "0x001b8154",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "SpeedControl::Init()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN12SpeedControl4SkipEv": {
+      "addr": "0x001b8158",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "SpeedControl::Skip()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN12SpeedControl5ResetEv": {
+      "addr": "0x001b8150",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "SpeedControl::Reset()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN12SpeedControl7PreDrawEPf": {
+      "addr": "0x001b815c",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "SpeedControl::PreDraw(float*)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN12TimeModifier13ResetSpecificEv": {
+      "addr": "0x0014d27c",
+      "asm_hash": "c074a953f5c331c9",
+      "name": "TimeModifier::ResetSpecific()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN12TimeModifier7GetTypeEv": {
+      "addr": "0x0014d9d0",
+      "asm_hash": "afa9d7fefdda6d14",
+      "name": "TimeModifier::GetType()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN12TimeModifierD0Ev": {
+      "addr": "0x0014d28c",
+      "asm_hash": "c41ad2ed868806f6",
+      "name": "TimeModifier::~TimeModifier()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN12TimeModifierD1Ev": {
+      "addr": "0x0014d248",
+      "asm_hash": "acce694e8ddea224",
+      "name": "TimeModifier::~TimeModifier()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN12WaveModifier13ResetSpecificEv": {
+      "addr": "0x00150374",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "WaveModifier::ResetSpecific()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN12WaveModifier7GetTypeEv": {
+      "addr": "0x00150d40",
+      "asm_hash": "ba0f08370c06fa11",
+      "name": "WaveModifier::GetType()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN13ComboModifier13ParseSpecificEP12TiXmlElement": {
+      "addr": "0x00132b78",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "ComboModifier::ParseSpecific(TiXmlElement*)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN13ComboModifier7GetTypeEv": {
+      "addr": "0x001333f0",
+      "asm_hash": "80e714508ca1f3d3",
+      "name": "ComboModifier::GetType()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN13FruitFactPage14HideSubObjectsEv": {
+      "addr": "0x0017375c",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "FruitFactPage::HideSubObjects()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN13FruitFactPage14ShowSubObjectsEv": {
+      "addr": "0x00173760",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "FruitFactPage::ShowSubObjects()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN13FruitFactPage6UpdateEf": {
+      "addr": "0x0017c19c",
+      "asm_hash": "875e8dd338d51d31",
+      "name": "FruitFactPage::Update(float)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN13FruitFactPageD0Ev": {
+      "addr": "0x0017d030",
+      "asm_hash": "28080a56264bcce6",
+      "name": "FruitFactPage::~FruitFactPage()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN13FruitFactPageD1Ev": {
+      "addr": "0x0017d06c",
+      "asm_hash": "4ced743bd483743a",
+      "name": "FruitFactPage::~FruitFactPage()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN13FruitFactPageD2Ev": {
+      "addr": "0x00173764",
+      "asm_hash": "4ced743bd483743a",
+      "name": "FruitFactPage::~FruitFactPage()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN13FruitSaveData14DownloadTweaksEv": {
+      "addr": "0x001526e4",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "FruitSaveData::DownloadTweaks()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN13ScoreModifier11DeferPointsEi": {
+      "addr": "0x001478b8",
+      "asm_hash": "491ffbd69fa09412",
+      "name": "ScoreModifier::DeferPoints(int)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN13ScoreModifier13ResetSpecificEv": {
+      "addr": "0x00147898",
+      "asm_hash": "8bd611129317244a",
+      "name": "ScoreModifier::ResetSpecific()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN13ScoreModifier7GetTypeEv": {
+      "addr": "0x001480e0",
+      "asm_hash": "e09d6ee87cd96a3f",
+      "name": "ScoreModifier::GetType()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN13ScoreModifierD0Ev": {
+      "addr": "0x00147950",
+      "asm_hash": "6c3128a021268ce5",
+      "name": "ScoreModifier::~ScoreModifier()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN13ScoreModifierD1Ev": {
+      "addr": "0x00147864",
+      "asm_hash": "841cd9c80efdcace",
+      "name": "ScoreModifier::~ScoreModifier()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN13ScrollingMenu23GetItemClosestToZeroIdxEv": {
+      "addr": "0x00191250",
+      "asm_hash": "e10409632a25e675",
+      "name": "ScrollingMenu::GetItemClosestToZeroIdx()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN13ScrollingMenu4SkipEv": {
+      "addr": "0x001af6a4",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "ScrollingMenu::Skip()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN13ScrollingMenu7GetTypeEv": {
+      "addr": "0x00191248",
+      "asm_hash": "cf33a72971b00fa8",
+      "name": "ScrollingMenu::GetType()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN13ScrollingMenu7PreDrawEPf": {
+      "addr": "0x001af6a0",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "ScrollingMenu::PreDraw(float*)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN13ScrollingMenu7ReleaseEv": {
+      "addr": "0x001af838",
+      "asm_hash": "3c1b1f9509ed36b8",
+      "name": "ScrollingMenu::Release()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN13SlashModifier13ResetSpecificEv": {
+      "addr": "0x0014afe4",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "SlashModifier::ResetSpecific()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN13SliderControl18UpdateFromGameWorkEv": {
+      "addr": "0x001b7138",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "SliderControl::UpdateFromGameWork()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN13SliderControl4InitEv": {
+      "addr": "0x001b712c",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "SliderControl::Init()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN13SliderControl7GetTypeEv": {
+      "addr": "0x001b8148",
+      "asm_hash": "ae29f3a429bc3574",
+      "name": "SliderControl::GetType()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN13SliderControl7PreDrawEPf": {
+      "addr": "0x001b7134",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "SliderControl::PreDraw(float*)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN13SliderControl7ReleaseEv": {
+      "addr": "0x001b7130",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "SliderControl::Release()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN13SpawnModifier13ApplyModifierEbPf": {
+      "addr": "0x0014bb3c",
+      "asm_hash": "3c1b1f9509ed36b8",
+      "name": "SpawnModifier::ApplyModifier(bool, float*)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN13SpawnModifier7GetTypeEv": {
+      "addr": "0x0014c380",
+      "asm_hash": "ae29f3a429bc3574",
+      "name": "SpawnModifier::GetType()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN14GameModeScreen10SetupLevelEv": {
+      "addr": "0x00181428",
+      "asm_hash": "3c1b1f9509ed36b8",
+      "name": "GameModeScreen::SetupLevel()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN14GameModeScreen14UpdateSpecificEf": {
+      "addr": "0x001810ac",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "GameModeScreen::UpdateSpecific(float)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN14GameModeScreen18P2PConnectCallbackEv": {
+      "addr": "0x001810dc",
+      "asm_hash": "2693f21aea019cb0",
+      "name": "GameModeScreen::P2PConnectCallback()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN14GameModeScreen18VersusModeCallbackEv": {
+      "addr": "0x00181140",
+      "asm_hash": "92d3674c07763544",
+      "name": "GameModeScreen::VersusModeCallback()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN14GameModeScreen5ResetEv": {
+      "addr": "0x00181074",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "GameModeScreen::Reset()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN14GameOverScreen15IsAllowedToExitEv": {
+      "addr": "0x00184d64",
+      "asm_hash": "462039504a6b7597",
+      "name": "GameOverScreen::IsAllowedToExit()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN14GameOverScreen15TwitterCallbackEv": {
+      "addr": "0x00184d44",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "GameOverScreen::TwitterCallback()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN14GameOverScreen20LeaderboardsCallbackEv": {
+      "addr": "0x00184cd8",
+      "asm_hash": "22b610edf8449a7b",
+      "name": "GameOverScreen::LeaderboardsCallback()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN14GameOverScreen20OnProgressionTimerUpEv": {
+      "addr": "0x00184d5c",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "GameOverScreen::OnProgressionTimerUp()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN14GameOverScreen21StartProgressionTimerEv": {
+      "addr": "0x00184d48",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "GameOverScreen::StartProgressionTimer()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN14GameOverScreen25CancelHUDProgressionTimerEv": {
+      "addr": "0x00184d4c",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "GameOverScreen::CancelHUDProgressionTimer()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN14GameOverScreen32HandleProgressionTimerExpirationEv": {
+      "addr": "0x00184d60",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "GameOverScreen::HandleProgressionTimerExpiration()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN14GameOverScreen5ResetEv": {
+      "addr": "0x00184c3c",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "GameOverScreen::Reset()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN14PowerUpManager9StopClockEf": {
+      "addr": "0x0013fea8",
+      "asm_hash": "87b779f672560cf7",
+      "name": "PowerUpManager::StopClock(float)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN14SuperFruitGlow21SetToMultiplayerStateEv": {
+      "addr": "0x001bffb8",
+      "asm_hash": "c7802a93f7d77fee",
+      "name": "SuperFruitGlow::SetToMultiplayerState()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN15TimeSinkControlD0Ev": {
+      "addr": "0x001c2534",
+      "asm_hash": "a15ebacdcb6608c3",
+      "name": "TimeSinkControl::~TimeSinkControl()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN15TimeSinkControlD1Ev": {
+      "addr": "0x001c2500",
+      "asm_hash": "5a3928ec75c61ae5",
+      "name": "TimeSinkControl::~TimeSinkControl()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN15TutorialControl5ResetEv": {
+      "addr": "0x001c2590",
+      "asm_hash": "910f0806fa5c8db2",
+      "name": "TutorialControl::Reset()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN15TutorialControl7ReleaseEv": {
+      "addr": "0x001c258c",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "TutorialControl::Release()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN16FruitFactControl5ResetEv": {
+      "addr": "0x00170800",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "FruitFactControl::Reset()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN16FruitFactControl7GetTypeEv": {
+      "addr": "0x001720dc",
+      "asm_hash": "7bd1dfb6cb28b26f",
+      "name": "FruitFactControl::GetType()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN16FruitFactControl9BeginDrawEf": {
+      "addr": "0x00170804",
+      "asm_hash": "9e20956ccac4e290",
+      "name": "FruitFactControl::BeginDraw(float)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN16FruitFactControl9DrawOrderEPfi": {
+      "addr": "0x00170810",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "FruitFactControl::DrawOrder(float*, int)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN16TimeSinkModifier14UpdateSpecificEf": {
+      "addr": "0x0014db0c",
+      "asm_hash": "afa9d7fefdda6d14",
+      "name": "TimeSinkModifier::UpdateSpecific(float)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN16TimeSinkModifier7GetTypeEv": {
+      "addr": "0x0014e1b8",
+      "asm_hash": "068fdd10dc377115",
+      "name": "TimeSinkModifier::GetType()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN16TimeSinkModifierD0Ev": {
+      "addr": "0x0014e610",
+      "asm_hash": "a8a6e4b584d7707d",
+      "name": "TimeSinkModifier::~TimeSinkModifier()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN16TimeSinkModifierD1Ev": {
+      "addr": "0x0014e48c",
+      "asm_hash": "bfc5d81fee2a4356",
+      "name": "TimeSinkModifier::~TimeSinkModifier()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN16VerticalScroller13AdjustByWidthEv": {
+      "addr": "0x001954b0",
+      "asm_hash": "7d0431fc78fe0ec8",
+      "name": "VerticalScroller::AdjustByWidth()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN16VerticalScroller18UpdateFromGameWorkEv": {
+      "addr": "0x001c8f94",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "VerticalScroller::UpdateFromGameWork()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN16VerticalScroller4InitEv": {
+      "addr": "0x001c8e0c",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "VerticalScroller::Init()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN16VerticalScroller7GetTypeEv": {
+      "addr": "0x001c9ec0",
+      "asm_hash": "ae29f3a429bc3574",
+      "name": "VerticalScroller::GetType()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN16VerticalScroller7PreDrawEPf": {
+      "addr": "0x001c8f90",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "VerticalScroller::PreDraw(float*)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN16VerticalScroller7ReleaseEv": {
+      "addr": "0x001c917c",
+      "asm_hash": "3c1b1f9509ed36b8",
+      "name": "VerticalScroller::Release()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN17ScreenFadeControl10CancelFadeEv": {
+      "addr": "0x001aec4c",
+      "asm_hash": "6588f4e27a17391e",
+      "name": "ScreenFadeControl::CancelFade()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN17ScreenFadeControl5ResetEv": {
+      "addr": "0x001aec0c",
+      "asm_hash": "dc3d1ddef33dab2e",
+      "name": "ScreenFadeControl::Reset()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN17ScreenFadeControl7PreDrawEPf": {
+      "addr": "0x001aec2c",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "ScreenFadeControl::PreDraw(float*)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN17ScreenFadeControl7ReleaseEv": {
+      "addr": "0x001aec08",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "ScreenFadeControl::Release()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN17ScrollingMenuItem11SetOnscreenEb": {
+      "addr": "0x00178da8",
+      "asm_hash": "f3aea39ced6303bc",
+      "name": "ScrollingMenuItem::SetOnscreen(bool)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN17ScrollingMenuItem6UpdateEf": {
+      "addr": "0x00178db0",
+      "asm_hash": "462039504a6b7597",
+      "name": "ScrollingMenuItem::Update(float)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN17ScrollingMenuItem8GetWidthEv": {
+      "addr": "0x00178d90",
+      "asm_hash": "652a0c4772255fef",
+      "name": "ScrollingMenuItem::GetWidth()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN17ScrollingMenuItem8SetWidthEf": {
+      "addr": "0x00178da0",
+      "asm_hash": "f3379e5556dd0a00",
+      "name": "ScrollingMenuItem::SetWidth(float)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN17ScrollingMenuItem9GetHeightEv": {
+      "addr": "0x00178d88",
+      "asm_hash": "c7aa66cac78f4bed",
+      "name": "ScrollingMenuItem::GetHeight()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN17ScrollingMenuItem9SetHeightEf": {
+      "addr": "0x00178d98",
+      "asm_hash": "b1cf8bd6465aec6f",
+      "name": "ScrollingMenuItem::SetHeight(float)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN17ScrollingMenuItem9SetParentEP13ScrollingMenu": {
+      "addr": "0x001af608",
+      "asm_hash": "a16296718411059f",
+      "name": "ScrollingMenuItem::SetParent(ScrollingMenu*)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN17SuperFruitControl11ComboCancelEP11SlashEntity": {
+      "addr": "0x001b9850",
+      "asm_hash": "011d7f99adfd7bb0",
+      "name": "SuperFruitControl::ComboCancel(SlashEntity*)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN17SuperFruitControl19IsInSuperFruitStateEv": {
+      "addr": "0x001b9828",
+      "asm_hash": "67073e4baf3d936f",
+      "name": "SuperFruitControl::IsInSuperFruitState()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN17SuperFruitControl24CanSpawnFinalPomegranateEv": {
+      "addr": "0x001b99d4",
+      "asm_hash": "4134fe6f6a528311",
+      "name": "SuperFruitControl::CanSpawnFinalPomegranate()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN18LeaderboardManagerD1Ev": {
+      "addr": "0x00136d04",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "LeaderboardManager::~LeaderboardManager()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN19NotificationControl5ResetEv": {
+      "addr": "0x001a3c58",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "NotificationControl::Reset()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN19NotificationControl7PreDrawEPf": {
+      "addr": "0x001a3c5c",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "NotificationControl::PreDraw(float*)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN19NotificationControl7ReleaseEv": {
+      "addr": "0x001a46d8",
+      "asm_hash": "5a2b7bacc48e92d9",
+      "name": "NotificationControl::Release()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN20ExplodyFruitModifier13FruitSplosion14FruitWasKilledEP5Fruit": {
+      "addr": "0x00134dec",
+      "asm_hash": "4302102f2ff0264d",
+      "name": "ExplodyFruitModifier::FruitSplosion::FruitWasKilled(Fruit*)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN20ExplodyFruitModifier14UpdateSpecificEf": {
+      "addr": "0x00134de0",
+      "asm_hash": "afa9d7fefdda6d14",
+      "name": "ExplodyFruitModifier::UpdateSpecific(float)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN20ExplodyFruitModifier7GetTypeEv": {
+      "addr": "0x001360c4",
+      "asm_hash": "a1a4d05c284348af",
+      "name": "ExplodyFruitModifier::GetType()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN20ExplodyFruitModifierD0Ev": {
+      "addr": "0x00134e84",
+      "asm_hash": "c05738ca00fe2bdf",
+      "name": "ExplodyFruitModifier::~ExplodyFruitModifier()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN20ExplodyFruitModifierD1Ev": {
+      "addr": "0x00134dac",
+      "asm_hash": "cf59beec025b88df",
+      "name": "ExplodyFruitModifier::~ExplodyFruitModifier()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN20ExplodyFruitModifierD2Ev": {
+      "addr": "0x00134d78",
+      "asm_hash": "cf59beec025b88df",
+      "name": "ExplodyFruitModifier::~ExplodyFruitModifier()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN20ScoreMultiplyerBoardD0Ev": {
+      "addr": "0x001aebb8",
+      "asm_hash": "a38c0853b70b318a",
+      "name": "ScoreMultiplyerBoard::~ScoreMultiplyerBoard()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN20ScoreMultiplyerBoardD1Ev": {
+      "addr": "0x001aeb84",
+      "asm_hash": "89e7f2036afebf51",
+      "name": "ScoreMultiplyerBoard::~ScoreMultiplyerBoard()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN21FruitNinjaNewsControl14InputSinkMoveXEP10InputEventRK8_Vector3IfE": {
+      "addr": "0x001a03b0",
+      "asm_hash": "462039504a6b7597",
+      "name": "FruitNinjaNewsControl::InputSinkMoveX(InputEvent*, _Vector3<float> const&)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN21FruitNinjaNewsControl14InputSinkMoveYEP10InputEventRK8_Vector3IfE": {
+      "addr": "0x001a03b8",
+      "asm_hash": "462039504a6b7597",
+      "name": "FruitNinjaNewsControl::InputSinkMoveY(InputEvent*, _Vector3<float> const&)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN22FruitFactBonusFactPageD0Ev": {
+      "addr": "0x00174b5c",
+      "asm_hash": "5664b0cda1e7ffc5",
+      "name": "FruitFactBonusFactPage::~FruitFactBonusFactPage()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN22FruitFactBonusFactPageD1Ev": {
+      "addr": "0x00174b98",
+      "asm_hash": "4498f97511f9fa33",
+      "name": "FruitFactBonusFactPage::~FruitFactBonusFactPage()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN23ProgressionTimerControl10ResetTimerEv": {
+      "addr": "0x001aa494",
+      "asm_hash": "68957e42b3ab3636",
+      "name": "ProgressionTimerControl::ResetTimer()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN23ProgressionTimerControl13StopCountdownEv": {
+      "addr": "0x001aa474",
+      "asm_hash": "8e9b8509e3ebc24f",
+      "name": "ProgressionTimerControl::StopCountdown()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN23ProgressionTimerControl4InitEv": {
+      "addr": "0x001aa424",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "ProgressionTimerControl::Init()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN23ProgressionTimerControl7GetTypeEv": {
+      "addr": "0x001aaed8",
+      "asm_hash": "068fdd10dc377115",
+      "name": "ProgressionTimerControl::GetType()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN23ProgressionTimerControl7PreDrawEPf": {
+      "addr": "0x001aa450",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "ProgressionTimerControl::PreDraw(float*)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN23ProgressionTimerControl7ReleaseEv": {
+      "addr": "0x001aa428",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "ProgressionTimerControl::Release()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN24GlobalProbabilityOveride13ParseSpecificEP12TiXmlElement": {
+      "addr": "0x00121c78",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "GlobalProbabilityOveride::ParseSpecific(TiXmlElement*)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN24GlobalProbabilityOveride14FruitWasThrownEP5Fruit": {
+      "addr": "0x00120dc4",
+      "asm_hash": "b5944bda90ee2ee8",
+      "name": "GlobalProbabilityOveride::FruitWasThrown(Fruit*)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN24GlobalProbabilityOveride14NewGameStartedEv": {
+      "addr": "0x00121c7c",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "GlobalProbabilityOveride::NewGameStarted()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN29GlobalProbabilityOverideTimed13ParseSpecificEP12TiXmlElement": {
+      "addr": "0x00120aac",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "GlobalProbabilityOverideTimed::ParseSpecific(TiXmlElement*)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN29GlobalProbabilityOverideTimedC1Ev": {
+      "addr": "0x0012ac64",
+      "asm_hash": "46ea7a4024bf14e4",
+      "name": "GlobalProbabilityOverideTimed::GlobalProbabilityOverideTimed()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN30ScrollingMenuItemRemoveAnimateD0Ev": {
+      "addr": "0x001b1574",
+      "asm_hash": "91b57f5a9514119b",
+      "name": "ScrollingMenuItemRemoveAnimate::~ScrollingMenuItemRemoveAnimate()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN30ScrollingMenuItemRemoveAnimateD1Ev": {
+      "addr": "0x001b14e0",
+      "asm_hash": "ae5f643374a0cd40",
+      "name": "ScrollingMenuItemRemoveAnimate::~ScrollingMenuItemRemoveAnimate()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN3ColD1Ev": {
+      "addr": "0x0025cf30",
+      "asm_hash": "15b316c7e15536f1",
+      "name": "Col::~Col()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN4Bomb12SetForPlayerEi": {
+      "addr": "0x0012702c",
+      "asm_hash": "24937889eaf54a11",
+      "name": "Bomb::SetForPlayer(int)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN4Bomb5ChuckEf": {
+      "addr": "0x001d4ca4",
+      "asm_hash": "72d1c39f4c5c6cb9",
+      "name": "Bomb::Chuck(float)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN4Bomb6SetHitEf": {
+      "addr": "0x0012c9e4",
+      "asm_hash": "b8f5e23a0d0a7d34",
+      "name": "Bomb::SetHit(float)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN4Coin10DrawUpdateEf": {
+      "addr": "0x001d79b8",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "Coin::DrawUpdate(float)",
+      "port_name": "Coin::PostUpdate(float)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN4Game10SaveOnExitEv": {
+      "addr": "0x0012026c",
+      "asm_hash": "3c1b1f9509ed36b8",
+      "name": "Game::SaveOnExit()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN4Game11SelfVersionEv": {
+      "addr": "0x0011fbd8",
+      "asm_hash": "37ec06b612f4ee5f",
+      "name": "Game::SelfVersion()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN4Game15TellGameToStartEi": {
+      "addr": "0x001206c8",
+      "asm_hash": "13ef345afaeb85b8",
+      "name": "Game::TellGameToStart(int)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN4Game17GetPlayhavenTokenEv": {
+      "addr": "0x0011fc48",
+      "asm_hash": "37ec06b612f4ee5f",
+      "name": "Game::GetPlayhavenToken()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN4Game18GetOpenDisplayNameEv": {
+      "addr": "0x0011fc2c",
+      "asm_hash": "37ec06b612f4ee5f",
+      "name": "Game::GetOpenDisplayName()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN4Game18GetOpenFeintSecretEv": {
+      "addr": "0x0011fc10",
+      "asm_hash": "37ec06b612f4ee5f",
+      "name": "Game::GetOpenFeintSecret()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN4Game19GetAppLicensedStateEv": {
+      "addr": "0x0011fcbc",
+      "asm_hash": "aacc05c328b11c52",
+      "name": "Game::GetAppLicensedState()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN4Game22GetHighResolutionScaleEv": {
+      "addr": "0x0011fbd0",
+      "asm_hash": "d527cce7e712b3c0",
+      "name": "Game::GetHighResolutionScale()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN4Game22GetOpenFeintProductKeyEv": {
+      "addr": "0x0011fbf4",
+      "asm_hash": "37ec06b612f4ee5f",
+      "name": "Game::GetOpenFeintProductKey()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN4Game4DrawEf": {
+      "addr": "0x001206c0",
+      "asm_hash": "3c1b1f9509ed36b8",
+      "name": "Game::Draw(float)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN4Game6UpdateEf": {
+      "addr": "0x001206c4",
+      "asm_hash": "3c1b1f9509ed36b8",
+      "name": "Game::Update(float)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN4Math7AcosIdxEf": {
+      "addr": "0x0024214c",
+      "asm_hash": "afa9d7fefdda6d14",
+      "name": "Math::AcosIdx(float)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN4Math7AsinIdxEf": {
+      "addr": "0x00242144",
+      "asm_hash": "afa9d7fefdda6d14",
+      "name": "Math::AsinIdx(float)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN5Fruit7DisableEv": {
+      "addr": "0x0012c9cc",
+      "asm_hash": "908879aa8902c4c1",
+      "name": "Fruit::Disable()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6ColourD1Ev": {
+      "addr": "0x00118da8",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "Colour::~Colour()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Jiblet10DrawUpdateEf": {
+      "addr": "0x001e5c04",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "Jiblet::DrawUpdate(float)",
+      "port_name": "Jiblet::PostUpdate(float)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar10DefragVRamEv": {
+      "addr": "0x00229a70",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "Mortar::DefragVRam()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar10MortarGame10SaveOnExitEv": {
+      "addr": "0x0022de98",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "Mortar::MortarGame::SaveOnExit()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar10MortarGame11SelfVersionEv": {
+      "addr": "0x0022de9c",
+      "asm_hash": "37ec06b612f4ee5f",
+      "name": "Mortar::MortarGame::SelfVersion()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar10MortarGame14IsFastHardwareEv": {
+      "addr": "0x0011fb88",
+      "asm_hash": "07f20481c89d1357",
+      "name": "Mortar::MortarGame::IsFastHardware()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar10MortarGame15TellGameToStartEi": {
+      "addr": "0x0022de8c",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "Mortar::MortarGame::TellGameToStart(int)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar10MortarGame17CreateFileSystemsEPKcS2_": {
+      "addr": "0x0022e1bc",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "Mortar::MortarGame::CreateFileSystems(char const*, char const*)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar10MortarGame18DefaultOrientationEv": {
+      "addr": "0x0011fba8",
+      "asm_hash": "ba0f08370c06fa11",
+      "name": "Mortar::MortarGame::DefaultOrientation()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar10MortarGame19GetAppLicensedStateEv": {
+      "addr": "0x0022dedc",
+      "asm_hash": "3765a7cf7e69fca8",
+      "name": "Mortar::MortarGame::GetAppLicensedState()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar10MortarGame19GetCacheDataArchiveEv": {
+      "addr": "0x0011fba0",
+      "asm_hash": "afa9d7fefdda6d14",
+      "name": "Mortar::MortarGame::GetCacheDataArchive()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar10MortarGame19KeyboardProcessDoneEv": {
+      "addr": "0x0011fbc4",
+      "asm_hash": "afa9d7fefdda6d14",
+      "name": "Mortar::MortarGame::KeyboardProcessDone()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar10MortarGame20OrientationDidChangeEi": {
+      "addr": "0x0011fbb8",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "Mortar::MortarGame::OrientationDidChange(int)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar10MortarGame21KeyboardProcessDeleteEv": {
+      "addr": "0x0011fbc0",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "Mortar::MortarGame::KeyboardProcessDelete()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar10MortarGame22AllowOrientationChangeEi": {
+      "addr": "0x0011fbb0",
+      "asm_hash": "afa9d7fefdda6d14",
+      "name": "Mortar::MortarGame::AllowOrientationChange(int)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar10MortarGame22GetHighResolutionScaleEv": {
+      "addr": "0x0022e194",
+      "asm_hash": "36121b0412e32b90",
+      "name": "Mortar::MortarGame::GetHighResolutionScale()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar10MortarGame24KeyboardProcessCancelledEv": {
+      "addr": "0x0011fbcc",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "Mortar::MortarGame::KeyboardProcessCancelled()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar10MortarGame24KeyboardProcessCharacterEi": {
+      "addr": "0x0011fbbc",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "Mortar::MortarGame::KeyboardProcessCharacter(int)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar10MortarGame3EndEv": {
+      "addr": "0x0022de88",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "Mortar::MortarGame::End()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar10MortarGame4DrawEf": {
+      "addr": "0x0022de7c",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "Mortar::MortarGame::Draw(float)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar10MortarGame4InitEiPPKc": {
+      "addr": "0x0022de84",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "Mortar::MortarGame::Init(int, char const**)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar10MortarGame6PausedEv": {
+      "addr": "0x0022de90",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "Mortar::MortarGame::Paused()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar10MortarGame6UpdateEf": {
+      "addr": "0x0022de80",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "Mortar::MortarGame::Update(float)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar10MortarGame8UnPausedEv": {
+      "addr": "0x0022de94",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "Mortar::MortarGame::UnPaused()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar11IFileSystem13RegisterIFileEPNS_5IFileE": {
+      "addr": "0x00251b50",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "Mortar::IFileSystem::RegisterIFile(Mortar::IFile*)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar11IFileSystem15DeregisterIFileEPNS_5IFileE": {
+      "addr": "0x00251b94",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "Mortar::IFileSystem::DeregisterIFile(Mortar::IFile*)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar11IFileSystemD1Ev": {
+      "addr": "0x00251ae0",
+      "asm_hash": "8acbf299f74c42a3",
+      "name": "Mortar::IFileSystem::~IFileSystem()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar11IFileSystemD2Ev": {
+      "addr": "0x00251ae0",
+      "asm_hash": "8acbf299f74c42a3",
+      "name": "Mortar::IFileSystem::~IFileSystem()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar11MeshManager18InitialiseInternalEv": {
+      "addr": "0x00238198",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "Mortar::MeshManager::InitialiseInternal()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar11MeshManager7DestroyEv": {
+      "addr": "0x002368a0",
+      "asm_hash": "3c1b1f9509ed36b8",
+      "name": "Mortar::MeshManager::Destroy()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar11MortarSound4LoadEPKc": {
+      "addr": "0x00230068",
+      "asm_hash": "3c1b1f9509ed36b8",
+      "name": "Mortar::MortarSound::Load(char const*)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar11MortarSound7DestroyEv": {
+      "addr": "0x00230064",
+      "asm_hash": "3c1b1f9509ed36b8",
+      "name": "Mortar::MortarSound::Destroy()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar11MortarSound7IsReadyEv": {
+      "addr": "0x002302bc",
+      "asm_hash": "f7e4e67847e0867a",
+      "name": "Mortar::MortarSound::IsReady()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar11MortarSound8SetPitchEf": {
+      "addr": "0x00230218",
+      "asm_hash": "70b304948c0dbc90",
+      "name": "Mortar::MortarSound::SetPitch(float)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar12IFile_Direct4SizeEv": {
+      "addr": "0x002550f4",
+      "asm_hash": "684968465963ce26",
+      "name": "Mortar::IFile_Direct::Size()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar12MortarCamera12UpdateCameraEf": {
+      "addr": "0x00257f78",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "Mortar::MortarCamera::UpdateCamera(float)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar12MortarCamera4InitEffff": {
+      "addr": "0x00257720",
+      "asm_hash": "d500cde5c2d3ebf0",
+      "name": "Mortar::MortarCamera::Init(float, float, float, float)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar12MortarCameraD1Ev": {
+      "addr": "0x002576fc",
+      "asm_hash": "1d516bb0e843d589",
+      "name": "Mortar::MortarCamera::~MortarCamera()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar14AnimationState11PlayAnimIdxEmfb": {
+      "addr": "0x0026f374",
+      "asm_hash": "aa002af1e117189f",
+      "name": "Mortar::AnimationState::PlayAnimIdx(unsigned long, float, bool)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar14AnimationState8PlayAnimERKNS_11AsciiStringEfb": {
+      "addr": "0x0026f3a8",
+      "asm_hash": "13039dbd383406cb",
+      "name": "Mortar::AnimationState::PlayAnim(Mortar::AsciiString const&, float, bool)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar14AnimationState8StopAnimEv": {
+      "addr": "0x0026ec4c",
+      "asm_hash": "50803f7cd0ed86f0",
+      "name": "Mortar::AnimationState::StopAnim()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar14BakedStringBox24SetHorizontalLineSpacingEi": {
+      "addr": "0x0024565c",
+      "asm_hash": "37c5f80bd436a558",
+      "name": "Mortar::BakedStringBox::SetHorizontalLineSpacing(int)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar14BakedStringTTF10ApplyAlphaEh": {
+      "addr": "0x00247dc4",
+      "asm_hash": "8b4e95a9f9fd0dc3",
+      "name": "Mortar::BakedStringTTF::ApplyAlpha(unsigned char)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar14BakedStringTTF19FullInternalRebuildEv": {
+      "addr": "0x00249780",
+      "asm_hash": "3700a016ee084ac5",
+      "name": "Mortar::BakedStringTTF::FullInternalRebuild()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar14BakedStringTTF22ApplyFormatting_CircleEf": {
+      "addr": "0x00248dd0",
+      "asm_hash": "2dd327b84a1046e7",
+      "name": "Mortar::BakedStringTTF::ApplyFormatting_Circle(float)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar14DisplayManager13GetWindowSizeEv": {
+      "addr": "0x00256944",
+      "asm_hash": "a653d887b8aa3d81",
+      "name": "Mortar::DisplayManager::GetWindowSize()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar14DisplayManager13SetWindowSizeEllllb": {
+      "addr": "0x00256940",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "Mortar::DisplayManager::SetWindowSize(long, long, long, long, bool)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar14DisplayManager7DestroyEv": {
+      "addr": "0x002566e4",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "Mortar::DisplayManager::Destroy()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar14RegisterSocialEv": {
+      "addr": "0x0011efbc",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "Mortar::RegisterSocial()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar14TextureManager10InitialiseEi": {
+      "addr": "0x0022721c",
+      "asm_hash": "3c1b1f9509ed36b8",
+      "name": "Mortar::TextureManager::Initialise(int)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar14TextureManager18InitialiseInternalEv": {
+      "addr": "0x0026bd04",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "Mortar::TextureManager::InitialiseInternal()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar15InputDeviceBada7DestroyEv": {
+      "addr": "0x0024278c",
+      "asm_hash": "3c1b1f9509ed36b8",
+      "name": "Mortar::InputDeviceBada::Destroy()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar15Utf8StringProxyD1Ev": {
+      "addr": "0x0015e344",
+      "asm_hash": "81e7b1811090c877",
+      "name": "Mortar::Utf8StringProxy::~Utf8StringProxy()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar15Utf8StringProxyD2Ev": {
+      "addr": "0x0021ec74",
+      "asm_hash": "81e7b1811090c877",
+      "name": "Mortar::Utf8StringProxy::~Utf8StringProxy()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar16DataStreamReaderC1EPKvmNS_6Endian10EndiannessE": {
+      "addr": "0x00250bf4",
+      "asm_hash": "67bc0f8fff350811",
+      "name": "Mortar::DataStreamReader::DataStreamReader(void const*, unsigned long, Mortar::Endian::Endianness)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar16DataStreamReaderC2EPKvmNS_6Endian10EndiannessE": {
+      "addr": "0x00250bf4",
+      "asm_hash": "67bc0f8fff350811",
+      "name": "Mortar::DataStreamReader::DataStreamReader(void const*, unsigned long, Mortar::Endian::Endianness)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar16DefragVRamNeededEv": {
+      "addr": "0x00229a68",
+      "asm_hash": "afa9d7fefdda6d14",
+      "name": "Mortar::DefragVRamNeeded()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar16FancyBakedStringD1Ev": {
+      "addr": "0x0024b81c",
+      "asm_hash": "d88b07f0bf0cd351",
+      "name": "Mortar::FancyBakedString::~FancyBakedString()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar16FancyBakedStringD2Ev": {
+      "addr": "0x0024b81c",
+      "asm_hash": "d88b07f0bf0cd351",
+      "name": "Mortar::FancyBakedString::~FancyBakedString()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar21DefaultButtonCallbackEv": {
+      "addr": "0x00231084",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "Mortar::DefaultButtonCallback()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar22BakedStringTTF_Surface10ClearVertsEv": {
+      "addr": "0x00247774",
+      "asm_hash": "573f6a17590bb8f3",
+      "name": "Mortar::BakedStringTTF_Surface::ClearVerts()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar22DefaultP2PErrorHandlerENS_10P2PMessageE": {
+      "addr": "0x0023109c",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "Mortar::DefaultP2PErrorHandler(Mortar::P2PMessage)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar24DefaultP2PMessageHandlerENS_10P2PMessageEPNS_13NetworkPacketE": {
+      "addr": "0x002310a0",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "Mortar::DefaultP2PMessageHandler(Mortar::P2PMessage, Mortar::NetworkPacket*)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar26DefaultPublishTextCallbackEi": {
+      "addr": "0x00231070",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "Mortar::DefaultPublishTextCallback(int)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar27DefaultNotificationCallbackEPKcii": {
+      "addr": "0x00231078",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "Mortar::DefaultNotificationCallback(char const*, int, int)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar28PlatformSpecificRemoveFolderEPKc": {
+      "addr": "0x00251598",
+      "asm_hash": "afa9d7fefdda6d14",
+      "name": "Mortar::PlatformSpecificRemoveFolder(char const*)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar31DefaultDownloadUserDataCallbackEPKcPvi": {
+      "addr": "0x00231074",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "Mortar::DefaultDownloadUserDataCallback(char const*, void*, int)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar31DefaultP2PInitializationHandlerEbb": {
+      "addr": "0x002310a4",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "Mortar::DefaultP2PInitializationHandler(bool, bool)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar35SubstituteApparentSizeTextureSource12UnlockLayersEPKNS_13TextureSource4DataE": {
+      "addr": "0x0022579c",
+      "asm_hash": "33c977d201b6e3fa",
+      "name": "Mortar::SubstituteApparentSizeTextureSource::UnlockLayers(Mortar::TextureSource::Data const*)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar43DefaultP2PVoiceChatOpponentSpeakingCallbackEb": {
+      "addr": "0x002310a8",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "Mortar::DefaultP2PVoiceChatOpponentSpeakingCallback(bool)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar4File4LockEb": {
+      "addr": "0x002517e8",
+      "asm_hash": "acc96cace96a6ef6",
+      "name": "Mortar::File::Lock(bool)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar4File5WriteEPKc": {
+      "addr": "0x002224ac",
+      "asm_hash": "d3e51ae62db39c54",
+      "name": "Mortar::File::Write(char const*)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar4Mesh10DrawSphereEf6ColourPNS_19DrawEffectContainerE": {
+      "addr": "0x00240c2c",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "Mortar::Mesh::DrawSphere(float, Colour, Mortar::DrawEffectContainer*)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar4Mesh16GenerateBindingsERKNS_11AsciiStringES3_RSt6vectorINS_12AnimBindings4Bone7BindingESaIS7_EE": {
+      "addr": "0x0027385c",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "Mortar::Mesh::GenerateBindings(Mortar::AsciiString const&, Mortar::AsciiString const&, std::vector<Mortar::AnimBindings::Bone::Binding, std::allocator<Mortar::AnimBindings::Bone::Binding> >&)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar4Mesh8DrawCubeEfff6ColourPNS_19DrawEffectContainerE": {
+      "addr": "0x00240a6c",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "Mortar::Mesh::DrawCube(float, float, float, Colour, Mortar::DrawEffectContainer*)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar4Mesh8DrawLineERK8_Vector3IfES4_RKfRK6ColourS4_PNS_19DrawEffectContainerE": {
+      "addr": "0x00240c28",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "Mortar::Mesh::DrawLine(_Vector3<float> const&, _Vector3<float> const&, float const&, Colour const&, _Vector3<float> const&, Mortar::DrawEffectContainer*)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar4ReadERNS_16DataStreamReaderERNS_11TextureInfo11PixelFormatE": {
+      "addr": "0x0026bbc0",
+      "asm_hash": "0e54051c296f34c9",
+      "name": "Mortar::Read(Mortar::DataStreamReader&, Mortar::TextureInfo::PixelFormat&)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar6Entity16ListenerCallbackEPS0_S1_PNS_7MessageE": {
+      "addr": "0x001d7738",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "Mortar::Entity::ListenerCallback(Mortar::Entity*, Mortar::Entity*, Mortar::Message*)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar6Entity17CollisionResponseEPS0_mmP8_Vector3IfE": {
+      "addr": "0x00256244",
+      "asm_hash": "afa9d7fefdda6d14",
+      "name": "Mortar::Entity::CollisionResponse(Mortar::Entity*, unsigned long, unsigned long, _Vector3<float>*)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar6Entity4InitEPvlP8_Vector3IfE": {
+      "addr": "0x0025623c",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "Mortar::Entity::Init(void*, long, _Vector3<float>*)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar6Entity7ReleaseEv": {
+      "addr": "0x00256210",
+      "asm_hash": "0641c82a64f47866",
+      "name": "Mortar::Entity::Release()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar6Entity8PostLoadEv": {
+      "addr": "0x00256240",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "Mortar::Entity::PostLoad()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar6EntityD1Ev": {
+      "addr": "0x002561ec",
+      "asm_hash": "3f390a468b09b935",
+      "name": "Mortar::Entity::~Entity()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar6EntityD2Ev": {
+      "addr": "0x002561ec",
+      "asm_hash": "3f390a468b09b935",
+      "name": "Mortar::Entity::~Entity()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar6EntitynwEjPv": {
+      "addr": "0x0025640c",
+      "asm_hash": "c1074d9420be29e2",
+      "name": "Mortar::Entity::operator new(unsigned int, void*)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6Mortar9ReadFloatEPPh": {
+      "addr": "0x00238250",
+      "asm_hash": "497f17716184b013",
+      "name": "Mortar::ReadFloat(unsigned char**)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6MortarL16CorrectHalfTexelEfRfS0_": {
+      "addr": "0x0025805c",
+      "asm_hash": "6e48a161b579be34",
+      "name": "Mortar::CorrectHalfTexel(float, float&, float&)",
+      "port_name": "Mortar::CorrectHalfTexel(float, float&, float&)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN6MortarltERKNS_8SmartPtrINS_6EffectEEEPKc": {
+      "addr": "0x0025f3f8",
+      "asm_hash": "8af3f932f1784cfe",
+      "name": "Mortar::operator<(Mortar::SmartPtr<Mortar::Effect> const&, char const*)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN7ColAABB7GetTypeEv": {
+      "addr": "0x002769ac",
+      "asm_hash": "afa9d7fefdda6d14",
+      "name": "ColAABB::GetType()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN7ColAABBD1Ev": {
+      "addr": "0x00275ca8",
+      "asm_hash": "15b316c7e15536f1",
+      "name": "ColAABB::~ColAABB()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN7ColLine7GetTypeEv": {
+      "addr": "0x0025cf54",
+      "asm_hash": "e09d6ee87cd96a3f",
+      "name": "ColLine::GetType()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN7ColLineD1Ev": {
+      "addr": "0x0025c918",
+      "asm_hash": "15b316c7e15536f1",
+      "name": "ColLine::~ColLine()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN7ListBox11GetSelectedEv": {
+      "addr": "0x00169104",
+      "asm_hash": "c87f4504f578cb34",
+      "name": "ListBox::GetSelected()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN7ListBox18UpdateFromGameWorkEv": {
+      "addr": "0x00194200",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "ListBox::UpdateFromGameWork()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN7ListBox4InitEv": {
+      "addr": "0x001941b8",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "ListBox::Init()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN7ListBox7GetTypeEv": {
+      "addr": "0x001954a8",
+      "asm_hash": "ae29f3a429bc3574",
+      "name": "ListBox::GetType()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN7ListBox7PreDrawEPf": {
+      "addr": "0x001941fc",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "ListBox::PreDraw(float*)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN7ListBox7SetFontEPN6Mortar4FontE": {
+      "addr": "0x00194204",
+      "asm_hash": "dc30531043bac6a2",
+      "name": "ListBox::SetFont(Mortar::Font*)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN7PowerUp12LoadTexturesEv": {
+      "addr": "0x00140bd8",
+      "asm_hash": "c06ecbd0228bf106",
+      "name": "PowerUp::LoadTextures()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN7PowerUp12PurchaseableEv": {
+      "addr": "0x0013fe74",
+      "asm_hash": "a16911883322fbd2",
+      "name": "PowerUp::Purchaseable()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN7PowerUp14UnloadTexturesEv": {
+      "addr": "0x00140ae4",
+      "asm_hash": "13f77b7711ba42a6",
+      "name": "PowerUp::UnloadTextures()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN8BSButton10SetVisibleEb": {
+      "addr": "0x0015f3ec",
+      "asm_hash": "b03e28d6db8811d5",
+      "name": "BSButton::SetVisible(bool)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN8BSButton11SetPositionERK8_Vector3IfE": {
+      "addr": "0x0016c9f4",
+      "asm_hash": "7b6ab7435a49ea69",
+      "name": "BSButton::SetPosition(_Vector3<float> const&)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN8BSButton12SetDrawOrderEi": {
+      "addr": "0x0015f3f4",
+      "asm_hash": "a03a2815f19ecbc2",
+      "name": "BSButton::SetDrawOrder(int)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN8BSButton7GetTypeEv": {
+      "addr": "0x0015f3e4",
+      "asm_hash": "ae29f3a429bc3574",
+      "name": "BSButton::GetType()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN8BSButton7PreDrawEPf": {
+      "addr": "0x0015e468",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "BSButton::PreDraw(float*)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN8BSButton7ReleaseEv": {
+      "addr": "0x0015e5c0",
+      "asm_hash": "7167bf401056a19c",
+      "name": "BSButton::Release()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN8CheckBox18UpdateFromGameWorkEv": {
+      "addr": "0x001667fc",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "CheckBox::UpdateFromGameWork()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN8CheckBox4InitEv": {
+      "addr": "0x001667b0",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "CheckBox::Init()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN8CheckBox7GetTypeEv": {
+      "addr": "0x001674d8",
+      "asm_hash": "ae29f3a429bc3574",
+      "name": "CheckBox::GetType()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN8CheckBox7PreDrawEPf": {
+      "addr": "0x001667f8",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "CheckBox::PreDraw(float*)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN8CheckBox7ReleaseEv": {
+      "addr": "0x001667b4",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "CheckBox::Release()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN8ComboBox13ListBoxClosedEv": {
+      "addr": "0x00167de0",
+      "asm_hash": "69278adfc42c1ad0",
+      "name": "ComboBox::ListBoxClosed()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN8ComboBox18UpdateFromGameWorkEv": {
+      "addr": "0x00167e44",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "ComboBox::UpdateFromGameWork()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN8ComboBox4InitEv": {
+      "addr": "0x00167ddc",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "ComboBox::Init()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN8ComboBox7GetTypeEv": {
+      "addr": "0x001690fc",
+      "asm_hash": "ae29f3a429bc3574",
+      "name": "ComboBox::GetType()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN8ComboBox7PreDrawEPf": {
+      "addr": "0x00167e40",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "ComboBox::PreDraw(float*)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN8ComboBox7ReleaseEv": {
+      "addr": "0x001681b8",
+      "asm_hash": "c6fb91b6ac728f71",
+      "name": "ComboBox::Release()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN8FruitRay10DrawUpdateEf": {
+      "addr": "0x001e4fd8",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "FruitRay::DrawUpdate(float)",
+      "port_name": "FruitRay::PostUpdate(float)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN8FruitRay4DrawEv": {
+      "addr": "0x001e4fd4",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "FruitRay::Draw()",
+      "port_name": "FruitRay::Draw(Renderer&)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN8FruitRayD0Ev": {
+      "addr": "0x001e5010",
+      "asm_hash": "7eb219a2a4e6f72a",
+      "name": "FruitRay::~FruitRay()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN8FruitRayD1Ev": {
+      "addr": "0x001e4fdc",
+      "asm_hash": "00007e8258c75c6c",
+      "name": "FruitRay::~FruitRay()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN8ItemInfo11SetEquippedEv": {
+      "addr": "0x0013a860",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "ItemInfo::SetEquipped()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN8ItemInfo7UnEquipEv": {
+      "addr": "0x0013a85c",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "ItemInfo::UnEquip()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN8ItemInfo8IsLockedEv": {
+      "addr": "0x001b69b0",
+      "asm_hash": "ec642425db1ecb06",
+      "name": "ItemInfo::IsLocked()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN9BombBlast10DrawUpdateEf": {
+      "addr": "0x001d4dcc",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "BombBlast::DrawUpdate(float)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN9BombBlast4DrawEv": {
+      "addr": "0x001d4dd0",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "BombBlast::Draw()",
+      "port_name": "BombBlast::Draw(Renderer&)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN9BombBlastD0Ev": {
+      "addr": "0x001d54fc",
+      "asm_hash": "39a80b00ae66f0e7",
+      "name": "BombBlast::~BombBlast()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN9BombBlastD1Ev": {
+      "addr": "0x001d5494",
+      "asm_hash": "f30b76c8129b12dd",
+      "name": "BombBlast::~BombBlast()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN9BombBlastD2Ev": {
+      "addr": "0x001d54c8",
+      "asm_hash": "f30b76c8129b12dd",
+      "name": "BombBlast::~BombBlast()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN9BombFlash10DrawUpdateEf": {
+      "addr": "0x001d4dc0",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "BombFlash::DrawUpdate(float)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN9BombFlash17DrawActiveFlashesEv": {
+      "addr": "0x001d4dc8",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "BombFlash::DrawActiveFlashes()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN9BombFlash19UpdateActiveFlashesEf": {
+      "addr": "0x001d4dc4",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "BombFlash::UpdateActiveFlashes(float)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN9BombFlash4InitEPvlP8_Vector3IfE": {
+      "addr": "0x001d4dbc",
+      "asm_hash": "d632d0e149c868f9",
+      "name": "BombFlash::Init(void*, long, _Vector3<float>*)",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN9ColSphere7GetTypeEv": {
+      "addr": "0x0025d530",
+      "asm_hash": "462039504a6b7597",
+      "name": "ColSphere::GetType()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZN9ColSphereD1Ev": {
+      "addr": "0x0025cf90",
+      "asm_hash": "15b316c7e15536f1",
+      "name": "ColSphere::~ColSphere()",
+      "raw_verdict": "MATCH"
+    },
+    "_ZNK10LinkedHeap18GetTotalFreeMemoryEv": {
+      "addr": "0x0024122c",
+      "asm_hash": "51107e50fb3a40a4",
+      "name": "LinkedHeap::GetTotalFreeMemory() const",
+      "port_name": "Mortar::LinkedHeap::GetTotalFreeMemory() const",
+      "raw_verdict": "MATCH"
+    },
+    "_ZNK10MainScreen16IsDisplayingNewsEv": {
+      "addr": "0x001d00d8",
+      "asm_hash": "6d308a5f43298ef8",
+      "name": "MainScreen::IsDisplayingNews() const",
+      "raw_verdict": "MATCH"
+    },
+    "_ZNK13SpecificOrder21GetFirstFruitTypeHashEv": {
+      "addr": "0x00116d18",
+      "asm_hash": "684968465963ce26",
+      "name": "SpecificOrder::GetFirstFruitTypeHash() const",
+      "raw_verdict": "MATCH"
+    },
+    "_ZNK6Mortar12ActorManager11GetHeapSizeEv": {
+      "addr": "0x001d2e80",
+      "asm_hash": "ec0108ea73c06441",
+      "name": "Mortar::ActorManager::GetHeapSize() const",
+      "raw_verdict": "MATCH"
+    },
+    "_ZNK6Mortar12InputManager14ValidCharacterEh": {
+      "addr": "0x002441c8",
+      "asm_hash": "06387e1e9adebe30",
+      "name": "Mortar::InputManager::ValidCharacter(unsigned char) const",
+      "raw_verdict": "MATCH"
+    },
+    "_ZNK6Mortar13TextureLoader7GetHashEv": {
+      "addr": "0x00227154",
+      "asm_hash": "ac02bb85fa16c683",
+      "name": "Mortar::TextureLoader::GetHash() const",
+      "raw_verdict": "MATCH"
+    },
+    "_ZNK6Mortar14AnimationState12GetAnimationERKNS_11AsciiStringE": {
+      "addr": "0x0026ed68",
+      "asm_hash": "113dbf01a7b7a4df",
+      "name": "Mortar::AnimationState::GetAnimation(Mortar::AsciiString const&) const",
+      "raw_verdict": "MATCH"
+    },
+    "_ZNK6Mortar18EffectPropertyList11GetPropertyEPKc": {
+      "addr": "0x0025d6c0",
+      "asm_hash": "3c1b1f9509ed36b8",
+      "name": "Mortar::EffectPropertyList::GetProperty(char const*) const",
+      "raw_verdict": "MATCH"
+    },
+    "_ZNK6Mortar4File4DataEv": {
+      "addr": "0x002517f8",
+      "asm_hash": "c0d1f0bb1339f19d",
+      "name": "Mortar::File::Data() const",
+      "raw_verdict": "MATCH"
+    },
+    "_ZNK6Mortar4File4HashEv": {
+      "addr": "0x00251808",
+      "asm_hash": "848af877ee6a0e72",
+      "name": "Mortar::File::Hash() const",
+      "raw_verdict": "MATCH"
+    },
+    "_ZNK6Mortar4File4SizeEv": {
+      "addr": "0x002517f0",
+      "asm_hash": "d83605efdb464da7",
+      "name": "Mortar::File::Size() const",
+      "raw_verdict": "MATCH"
+    },
+    "_ZNK6Mortar4File6IsOpenEv": {
+      "addr": "0x00251ab4",
+      "asm_hash": "7dfee7304c3f8eb2",
+      "name": "Mortar::File::IsOpen() const",
+      "raw_verdict": "MATCH"
+    },
+    "_ZNK6Mortar4File8CanWriteEv": {
+      "addr": "0x00251abc",
+      "asm_hash": "f5dde020e6afdcfe",
+      "name": "Mortar::File::CanWrite() const",
+      "raw_verdict": "MATCH"
+    },
+    "_ZNK6Mortar4File8FileNameEv": {
+      "addr": "0x00251800",
+      "asm_hash": "baf7c08a9a0d4dc2",
+      "name": "Mortar::File::FileName() const",
+      "raw_verdict": "MATCH"
+    },
+    "_ZNK6Mortar4File8IsLoadedEv": {
+      "addr": "0x00251aa4",
+      "asm_hash": "5ab465aa4b80fa3f",
+      "name": "Mortar::File::IsLoaded() const",
+      "raw_verdict": "MATCH"
+    },
+    "_ZNK6Mortar4File8IsLockedEv": {
+      "addr": "0x00251aac",
+      "asm_hash": "69f50ff5bc91ac36",
+      "name": "Mortar::File::IsLocked() const",
+      "raw_verdict": "MATCH"
+    },
+    "_ZNK6Mortar4Mesh7GetNameEv": {
+      "addr": "0x00273840",
+      "asm_hash": "0941a3b478fe8dd1",
+      "name": "Mortar::Mesh::GetName() const",
+      "raw_verdict": "MATCH"
+    }
+  },
+  "schema": 1,
+  "scripts": {
+    "asm-verify.py": "3c2865c2fcae",
+    "forwarder_rule.py": "b4ba5628a010",
+    "operand_resolve.py": "429391e72694",
+    "verdict_rule.py": "923a96d3c9fe"
+  },
+  "sweep": "92c73eec6329df23"
+}

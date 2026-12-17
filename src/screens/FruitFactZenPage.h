@@ -23,7 +23,7 @@
 //   +0xd4 : uint8 m_ComboLevel        (strb [r5,#0xd4] = 0xff; ldrsb [r5,#0xd4])
 //   total: 0xF0 (sizeof with trailing padding after m_ComboLevel)
 //
-// ASM-verified: v1.6.1 FruitFactZenPage @ 0x0017fcd4
+// ASM-spec v1.6.1 FruitFactZenPage @0x0017fcd4: (was ASM-verified; not confirmed by the asm-verify sweep)
 //
 
 #include "FruitFactPage.h"
@@ -47,30 +47,30 @@ public:
 
 public:
     // +0x98: whether this session had a combo (fruitCount > 2)
-    // ASM-verified: v1.6.1 FruitFactZenPage @ 0x0017fcd4
+    // ASM-spec v1.6.1 FruitFactZenPage @0x0017fcd4: (was ASM-verified; not confirmed by the asm-verify sweep)
     uint8_t m_HasUnlockedFacts;   // @+0x98
     uint8_t _pad99[3];
 
     // +0x9c: per-combo fruit-info id array (int[11], spans +0x9c..+0xc7)
     // CheckCombo(this+0x9c, m_NumFacts, &outDominant) reads this array.
     // Elements written by Init loop: *(int*)(this+0x9c+i*4) = fruitInfoId[i].
-    // ASM-verified: v1.6.1 FruitFactZenPage @ 0x0017fcd4
+    // ASM-spec v1.6.1 FruitFactZenPage @0x0017fcd4: (was ASM-verified; not confirmed by the asm-verify sweep)
     int m_Facts[11];              // @+0x9c..+0xc7
 
     // +0xc8: how many fruits in the best combo this session
-    // ASM-verified: v1.6.1 FruitFactZenPage @ 0x0017fcd4
+    // ASM-spec v1.6.1 FruitFactZenPage @0x0017fcd4: (was ASM-verified; not confirmed by the asm-verify sweep)
     int   m_NumFacts;             // @+0xc8
 
     // +0xcc: animation accumulator / star bias (init -0.5f)
-    // ASM-verified: v1.6.1 FruitFactZenPage @ 0x0017fcd4
+    // ASM-spec v1.6.1 FruitFactZenPage @0x0017fcd4: (was ASM-verified; not confirmed by the asm-verify sweep)
     float m_StarBias;             // @+0xcc
 
     // +0xd0: zen-page combo-star texture SmartPtr (4-byte raw-ptr form; ctor/Release operate on [r0,#0xd0])
-    // ASM-verified: v1.6.1 FruitFactZenPage @ 0x0017fcd4
+    // ASM-spec v1.6.1 FruitFactZenPage @0x0017fcd4: (was ASM-verified; not confirmed by the asm-verify sweep)
     Mortar::SmartPtr<Mortar::Texture> m_pComboStarTexture;  // @+0xd0
 
     // +0xd4: combo level byte (0xff = no combo; set by CheckCombo; read as signed byte)
-    // ASM-verified: v1.6.1 FruitFactZenPage @ 0x0017fcd4
+    // ASM-spec v1.6.1 FruitFactZenPage @0x0017fcd4: (was ASM-verified; not confirmed by the asm-verify sweep)
     uint8_t m_ComboLevel;         // @+0xd4
 
     // +0xd5..+0xef: reserved trailing storage that restores the binary's sizeof 0xF0.

@@ -126,7 +126,7 @@ public:
     virtual int Update(float /*dt*/) { return 1; }
 
     // vtable +0x2C (slot 11): SetText(char const*)
-    // ASM-verified: 2026-07-04T00:00Z v1.6.1 ScrollingMenuItem::SetText @ 0x001afb14 (asm-inspector)
+    // ASM-spec v1.6.1 ScrollingMenuItem::SetText @0x001afb14: (was ASM-verified; not confirmed by the asm-verify sweep)
     // Binary owns the string: delete[] any existing m_pText, then (if text != nullptr)
     // new char[strlen(text)+1] + strcpy into m_pText. Caller's buffer is copied, not
     // aliased -- safe to pass a transient (e.g. stack snprintf) buffer.

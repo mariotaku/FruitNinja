@@ -1069,7 +1069,7 @@ void MainScreen::Draw(float* hudScaleRaw) {
     }
 }
 
-// ASM-verified: v1.6.1 MainScreen::UpdateScreenElements @0x00195a58
+// ASM-spec v1.6.1 MainScreen::UpdateScreenElements @0x00195a58: (was ASM-verified; not confirmed by the asm-verify sweep)
 //
 // Binary signature: (float dt, float stateVar)
 //   dt       = frame delta (used for bounce physics integration and tute gate).
@@ -1423,7 +1423,7 @@ void MainScreen::MoreGamesCallback() {
     m_State = STATE_MORE_GAMES;
 }
 
-// ASM-verified: v1.6.1 MainScreen::QuitGamesCallback @0x00196008 (re-analyst).
+// ASM-spec v1.6.1 MainScreen::QuitGamesCallback @0x00196008: (was ASM-verified; not confirmed by the asm-verify sweep)
 void MainScreen::QuitGamesCallback() {
     SystemManager::GetInstance().RequestQuit();
 

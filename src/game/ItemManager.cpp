@@ -412,7 +412,7 @@ ItemInfo* ItemManager::GetEquipped(int type) const {
 // EquipItem @ 0x00139ccc
 // Equip item by hash. Returns 1 on success, 0 if not found or not purchased.
 // Binary: lookup m_ByHash; gate on m_Cost < 0; UnEquip current slot; SetEquippedItem.
-// ASM-verified: 2026-05-23 v1.6.1 ItemManager::EquipItem @ 0x00139ccc (re-analyst)
+// ASM-spec v1.6.1 ItemManager::EquipItem @0x00139ccc: (was ASM-verified; not confirmed by the asm-verify sweep)
 // -----------------------------------------------------------------------
 int ItemManager::EquipItem(unsigned long hash) {
     std::map<uint32_t, ItemInfo*>::iterator it = m_ByHash.find((uint32_t)hash);
@@ -433,7 +433,7 @@ int ItemManager::EquipItem(unsigned long hash) {
 // UnequipItem @ 0x00139c4c
 // Unequip item by hash. Returns true if item was found.
 // Binary: lookup m_ByHash; if found, UnEquip() + SetEquippedItem(type, nullptr).
-// ASM-verified: 2026-05-23 v1.6.1 ItemManager::UnequipItem @ 0x00139c4c (re-analyst)
+// ASM-spec v1.6.1 ItemManager::UnequipItem @0x00139c4c: (was ASM-verified; not confirmed by the asm-verify sweep)
 // -----------------------------------------------------------------------
 bool ItemManager::UnequipItem(unsigned long hash) {
     std::map<uint32_t, ItemInfo*>::iterator it = m_ByHash.find((uint32_t)hash);
@@ -454,7 +454,7 @@ bool ItemManager::PlayAlternateComboSound(int comboIdx) {
 // PlayAlternateImpactSound @ v1.6.1 0x00139aec
 // Binary: *(int*)this == m_DefaultItems[0] (first field = blade slot pointer).
 // Dereferences to SlashModInfo, calls m_ImpactSounds.PlaySound(-1, vol, pitch).
-// ASM-verified: 2026-05-23 v1.6.1 ItemManager::PlayAlternateImpactSound @ 0x00139aec (re-analyst)
+// ASM-verified: v1.6.1 ItemManager::PlayAlternateImpactSound @0x00139aec hash=7176992e8948a0e4
 // -----------------------------------------------------------------------
 bool ItemManager::PlayAlternateImpactSound(float volume, float pitch) {
     SlashModInfo* mod = static_cast<SlashModInfo*>(m_DefaultItems[0]);

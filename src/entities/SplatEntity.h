@@ -87,14 +87,14 @@ public:
     // Non-virtual. Binary body is `mov r3,#0; strb r3,[r0,#0x75]; bx lr` --
     // it only clears m_bAlive. Called from Update's life-expiry branch
     // (bl @0x001ec59c through the PLT stub at 0x00105040).
-    // ASM-verified: 2026-07-31T00:00Z v1.6.1 SplatEntity::Destroy @ 0x001ecfa8 (re-analyst)
+    // ASM-verified: v1.6.1 SplatEntity::Destroy @0x001ecfa8 hash=3876418123bd466b
     void Destroy();
 
     // --- Vtable slot 4: DrawSplat (binary @ 0x001eb5d8) ---
     // Pure thiscall -- pulls vertex cursor from s_NumActiveSplats and writes
     // into s_pSplatVertexBuffer. Tint read from s_CurrentTintRGB (set by
     // DrawActiveSplats before dispatch).
-    // ASM-verified: 2026-05-18 v1.6.1 SplatEntity::DrawSplat @ 0x001eb5d8 (re-analyst)
+    // ASM-spec v1.6.1 SplatEntity::DrawSplat @0x001eb5d8: (was ASM-verified; not confirmed by the asm-verify sweep)
     virtual void DrawSplat();
 
     // --- Vtable slot 5: Update (v1.6.1 SplatEntity::Update @0x001ebee0) ---
@@ -112,7 +112,7 @@ public:
     // Destructor pair (vtable slots 0 and 1)
     virtual ~SplatEntity();
 
-    // ASM-verified: 2026-07-15T00:00Z v1.6.1 SplatEntity::MakeSplat @ 0x001eb910 (asm-inspector)
+    // ASM-spec v1.6.1 SplatEntity::MakeSplat @0x001eb910: (was ASM-verified; not confirmed by the asm-verify sweep)
     //   Signature: (Vec3 pos, Vec3 vel, bool param3, bool mute, long fruitType).
     //   Always spawns AIRBORNE (m_SplatType=-1) with the real launch velocity;
     //   there is no immediate-landing path in the binary. Splats land via

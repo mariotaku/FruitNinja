@@ -41,7 +41,8 @@ int ScoreModifier::UpdateSpecific(float /*dt*/) {
     return 0;
 }
 
-// ASM-verified: 2026-06-20T00:00Z v1.6.1 ScoreModifier::ApplyModifier @ 0x0014798c (asm-inspector/re-analyst) -- increments m_ApplyCount@+0x30
+// ASM-spec v1.6.1 ScoreModifier::ApplyModifier @0x0014798c: (was ASM-verified; not confirmed by the asm-verify sweep)
+// (prior marker note: (asm-inspector/re-analyst) -- increments m_ApplyCount@+0x30)
 // @ 0x0014798c
 void ScoreModifier::ApplyModifier(bool isPurchased, float* extra) {
     GameModifier::ApplyModifier(isPurchased, extra);
@@ -63,7 +64,7 @@ void ScoreModifier::RemoveModifier() {
     }
 }
 
-// ASM-verified: 2026-06-20T00:00Z v1.6.1 ScoreModifier::ParseSpecific @ 0x00147abc (re-analyst)
+// ASM-spec v1.6.1 ScoreModifier::ParseSpecific @0x00147abc: (was ASM-verified; not confirmed by the asm-verify sweep)
 void ScoreModifier::ParseSpecific(TiXmlElement* xml) {
     TiXmlElement mult = xml->FirstChildElement("multiplier");
     ResetSpecific();
@@ -85,7 +86,8 @@ GameModifier* ScoreModifier::Clone() {
     return c;
 }
 
-// ASM-verified: 2026-06-20T00:00Z v1.6.1 ScoreModifier::DeferPoints @ 0x001478b8 (re-analyst) -- accumulates into m_DeferAccum@+0x38
+// ASM-verified: v1.6.1 ScoreModifier::DeferPoints @0x001478b8 hash=491ffbd69fa09412
+// (prior marker note: (re-analyst) -- accumulates into m_DeferAccum@+0x38)
 // @ 0x001478b8
 int ScoreModifier::DeferPoints(int points) {
     static_cast<PowerUp*>(m_pDeferInfo)->AddDeferedPoints(points);

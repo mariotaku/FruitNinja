@@ -204,7 +204,7 @@ public:
     // On the 64-bit host a pointer is 8 bytes, so the overlap cannot be modelled
     // at all -- host uses four separate fields, which is why the arrays must never
     // be indexed past [0] in shared code.
-    // ASM-verified: 2026-08-03T00:00Z v1.6.1 WaveManager ctor @ 0x00123ef8 (re-analyst)
+    // ASM-spec (was ASM-verified; not checkable by markers.py): 2026-08-03T00:00Z v1.6.1 WaveManager ctor @ 0x00123ef8 (re-analyst)
 #if defined(__bada__)
     union {
         WAVE_INFO* m_pCurrentWave[2];             // +0x234, +0x238

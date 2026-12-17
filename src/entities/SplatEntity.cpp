@@ -32,18 +32,19 @@
 // Binary constants (resolved from Ghidra; all addresses in ARM32 .text/.rodata)
 // ---------------------------------------------------------------------
 
-// ASM-verified: 2026-04-29T03:09Z v1.6.1 binary @ 0x001bd08c (asm-inspector)
+// ASM-spec v1.6.1 binary @0x001bd08c: (was ASM-verified; not confirmed by the asm-verify sweep)
 // Per-splat-type slide-rate table. Indexed by m_SplatType (0..5).
 static const float kSlideRate[6] = { 2.5f, 2.5f, 2.5f, 2.9f, 0.0f, 0.0f };
 
-// ASM-verified: 2026-04-29T03:09Z v1.6.1 binary @ 0x001bd074 (asm-inspector)
+// ASM-spec v1.6.1 binary @0x001bd074: (was ASM-verified; not confirmed by the asm-verify sweep)
 // Per-type post-landing scale multiplier. Applied as: m_Scale *= kLandScale[type] * 2.5f.
 static const float kLandScale[6] = { 1.6f, 1.6f, 1.6f, 1.6f, 2.9f, 2.9f };
 
 // MakeSplat -- v1.6.1 SplatEntity::MakeSplat @0x001eb910
 static const float MS_Z_ZERO          = 0.0f;     // DAT_0017f564 = 0x00000000
 static const float MS_Z_BIAS          = 150.0f;   // DAT_0017f568 = 0x43160000
-// ASM-verified: 2026-07-07T00:00Z v1.6.1 SplatEntity::MakeSplat @0x001eb910 (implementer)
+// ASM-spec v1.6.1 SplatEntity::MakeSplat @0x001eb910: (was ASM-verified; not confirmed by the asm-verify sweep)
+// (prior marker note: (implementer))
 static const float MS_COL_PHASE_DEF   = 1.5f;     // fruitType >= MAX_FRUIT_TYPES path
 static const float MS_VEL_FINAL_MULT  = 6.0f;
 static const float MS_VEL_Y_STRETCH   = 1.5f;
@@ -258,7 +259,7 @@ void SplatEntity::Release() {
 // Binary body: `mov r3,#0; strb r3,[r0,#0x75]; bx lr`.
 // Kept as its own function because Update calls it through the PLT rather than
 // clearing m_bAlive inline (bl @0x001ec59c -> stub 0x00105040 -> 0x001ecfa8).
-// ASM-verified: 2026-07-31T00:00Z v1.6.1 SplatEntity::Destroy @ 0x001ecfa8 (re-analyst)
+// ASM-verified: v1.6.1 SplatEntity::Destroy @0x001ecfa8 hash=3876418123bd466b
 void SplatEntity::Destroy() {
     m_bAlive = 0;
 }
@@ -305,7 +306,7 @@ bool SplatEntity::s_RandKillEnabled = true;
 //
 // Bugfix #6: m_ScaleSpawn snapshot added after m_Scale is set.
 //
-// ASM-verified: 2026-07-15T00:00Z v1.6.1 SplatEntity::MakeSplat @ 0x001eb910 (asm-inspector)
+// ASM-spec v1.6.1 SplatEntity::MakeSplat @0x001eb910: (was ASM-verified; not confirmed by the asm-verify sweep)
 // 5-param binary signature; always spawns airborne (m_SplatType=-1) with the
 // real launch velocity. There is no immediate-landing branch in the binary --
 // splats land via normal Update physics. mute maps to the binary's 4th bool arg.
@@ -343,7 +344,8 @@ void SplatEntity::MakeSplat(_Vector3<float> p, _Vector3<float> v, bool param3, b
         m_ColB = info->m_FruitColour[0];
         m_ColG = info->m_FruitColour[1];
         m_ColR = info->m_FruitColour[2];
-        // ASM-verified: 2026-05-16 v1.6.1 binary @ 0x0016f342 — FruitTypeColour
+        // ASM-spec v1.6.1 binary @0x0016f342: (was ASM-verified; not confirmed by the asm-verify sweep)
+        // (prior marker note: — FruitTypeColour)
         // helper fills all 4 bytes (B, G, R, A) from FruitInfo, including
         // the alpha. The next suppression block (binary @ 0x0016f45e:
         // `ldrb r3,[r4,#11]; cbz r3, exit`) then exits if m_ColA == 0 so
@@ -442,7 +444,7 @@ void SplatEntity::MakeSplat(_Vector3<float> p, _Vector3<float> v, bool param3, b
     // Axis vectors @0x001ebb3c -- computed even for a suppressed splat.
     // Binary @ 0x0017f1cc: axisA = (cos, sin) * 0.5 and
     // axisB = perp * 0.5 (local_44 = 0x3f000000 = 0.5f).
-    // ASM-verified: 2026-04-29T03:09Z v1.6.1 binary @ 0x0017f1cc (asm-inspector)
+    // ASM-spec v1.6.1 binary @0x0017f1cc: (was ASM-verified; not confirmed by the asm-verify sweep)
     const float angleRad  = m_Angle * (3.1415926f / 180.0f);
     const float axPerpRad = angleRad + 1.5707963f;  // +90 deg
     m_AxisA = _Vector3<float>(cosf(angleRad),  sinf(angleRad),  0.0f) * 0.5f;
@@ -467,7 +469,7 @@ void SplatEntity::MakeSplat(_Vector3<float> p, _Vector3<float> v, bool param3, b
 // unreachable here; they are ported for call-shape parity per the stub-don't-
 // skip policy.
 //
-// ASM-verified: 2026-07-31T00:00Z v1.6.1 SplatEntity::Update @ 0x001ebee0 (re-analyst)
+// ASM-spec v1.6.1 SplatEntity::Update @0x001ebee0: (was ASM-verified; not confirmed by the asm-verify sweep)
 void SplatEntity::UpdateSplat(float dt) {
     // NO m_bAlive guard at entry -- the binary has none. The only caller,
     // v1.6.1 SplatEntity::UpdateActiveSplats @0x001ec5d8, tests slot+0x75
@@ -605,7 +607,7 @@ void SplatEntity::UpdateSplat(float dt) {
             // gate has soaked past -0.5 (i.e. the post-fire cooldown is over
             // and we're free to rearm). Binary uses `vcmpe gate, -0.5; it mi`
             // -> N flag set when gate + 0.5 < 0, i.e., gate < -0.5.
-            // ASM-verified: 2026-05-06T17:00 v1.6.1 binary @ 0x0017fa56 (asm-inspector)
+            // ASM-spec v1.6.1 binary @0x0017fa56: (was ASM-verified; not confirmed by the asm-verify sweep)
             // (Earlier port had `>= -0.5f` -- inverted comparator; rearmed
             //  while still in cooldown soak instead of after it.)
             if (Math::g_Random.Rand32(10) == 0 && s_PulpDripGate < -0.5f) {
@@ -681,7 +683,7 @@ void SplatEntity::UpdateSplat(float dt) {
     // and BEFORE the life-decay/m_ColA computation below (binary order:
     // colour -> life -> m_ColA), so the alpha calc reads the freshly
     // updated m_AlphaBase.
-    // ASM-verified: 2026-07-08T00:00Z v1.6.1 SplatEntity::Update critical-flash @ 0x001ebee0 (asm-inspector)
+    // ASM-spec (was ASM-verified; not checkable by markers.py): 2026-07-08T00:00Z v1.6.1 SplatEntity::Update critical-flash @ 0x001ebee0 (asm-inspector)
     // Block @0x001ec448-0x001ec570: lerp CRITICAL_COLOUR->fresh FruitTypeColour,
     // w=clamp(1-2*m_ColourPhase,0,1); updates m_AlphaBase.
     if (m_ColourPhase > 0.0f) {
@@ -742,7 +744,7 @@ void SplatEntity::UpdateSplat(float dt) {
 // pulls the next sound forward instead of being swallowed by a pure time gate
 // -- an earlier port read the gate without debiting it, which suppressed every
 // impact inside the 0.5s window no matter how many splats landed.
-// ASM-verified: 2026-07-31T00:00Z v1.6.1 PlaySplat @ 0x001ebca0 (re-analyst)
+// ASM-spec v1.6.1 PlaySplat @0x001ebca0: (was ASM-verified; not confirmed by the asm-verify sweep)
 // ---------------------------------------------------------------------
 void PlaySplat(int splatSize) {
     // Binary: `if (1 < (int)sz) sz = 2;` then `sz & ~(sz >> 31)` for the floor.
@@ -850,14 +852,14 @@ static int s_NumActiveSplats = 0;
 // Points into HUD::scales[3..5] (world tint) for the duration of the batch pass.
 static const float* s_CurrentTintRGB = 0;
 
-// ASM-verified: 2026-05-06T17:00 v1.6.1 binary @ 0x0017ee34 (asm-inspector)
+// ASM-spec v1.6.1 binary @0x0017ee34: (was ASM-verified; not confirmed by the asm-verify sweep)
 // Returns the cached counter; binary does NOT iterate the pool here.
 // The cache is refreshed at the end of UpdateActiveSplats's pool loop.
 int SplatEntity::NumActiveSplats() {
     return s_NumActiveSplats;
 }
 
-// ASM-verified: 2026-07-31T00:00Z v1.6.1 SplatEntity::UpdateActiveSplats @ 0x001ec5d8 (re-analyst)
+// ASM-spec v1.6.1 SplatEntity::UpdateActiveSplats @0x001ec5d8: (was ASM-verified; not confirmed by the asm-verify sweep)
 // Body order:
 //   (a) Per-impact splat-SFX gate ticks (3-iter loop @0x001ec5f4).
 //   (b) Pulp-drip-gate timer + positive->non-positive fire edge (@0x001ec630).
@@ -955,7 +957,7 @@ void SplatEntity::ForEachInPool(PoolVisitor fn, void* user) {
 // ---------------------------------------------------------------------
 // SplatEntity::DrawSplat (0x001eb5d8) -- virtual per-instance render
 // Vtable slot 4.
-// ASM-verified: 2026-05-18 v1.6.1 SplatEntity::DrawSplat @ 0x001eb5d8 (re-analyst)
+// ASM-spec v1.6.1 SplatEntity::DrawSplat @0x001eb5d8: (was ASM-verified; not confirmed by the asm-verify sweep)
 // ---------------------------------------------------------------------
 // Writes 6 QUADCUSTOMVERTEX entries into s_SplatVerts at the cursor
 // position given by s_NumActiveSplats. Tint read from s_CurrentTintRGB.
@@ -983,7 +985,7 @@ void SplatEntity::DrawSplat() {
 
     // Colour pre-computed in UpdateSplat each frame.
     // Apply per-channel tint from &pHUD->scales[3] -- world tint window.
-    // ASM-verified: 2026-04-29T03:29Z v1.6.1 binary @ 0x0017f1ec (asm-inspector)
+    // ASM-spec v1.6.1 binary @0x0017f1ec: (was ASM-verified; not confirmed by the asm-verify sweep)
     Colour splatColour(m_ColR, m_ColG, m_ColB, m_ColA);
     Colour tinted = Colour::TintColour(splatColour, tintRGB);
     const uint32_t col =

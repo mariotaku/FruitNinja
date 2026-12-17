@@ -32,7 +32,7 @@ struct Colour {
     Colour(uint8_t r, uint8_t g, uint8_t b, uint8_t a = 255)
         : b(b), g(g), r(r), a(a) {}
 
-    // ASM-verified: 2026-08-03T13:40Z v1.6.1 Colour::~Colour @ 0x0021eadc (asm-inspector)
+    // ASM-spec v1.6.1 Colour::~Colour @0x0021eadc: (was ASM-verified; not confirmed by the asm-verify sweep)
     //   The binary's dtor is a bare `bx lr`, but it is USER-DECLARED, which
     //   makes Colour non-trivial for the purposes of calls: every `Colour`
     //   parameter goes by invisible reference and every `Colour` return uses

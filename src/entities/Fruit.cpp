@@ -311,7 +311,7 @@ void Fruit::Init(void* /*p1*/, long fruitType, _Vector3<float>* /*scaleOrNull*/)
     m_Rot2 = m_Rot1;
 
     // ASM-spec v1.6.1 Fruit::Init super-fruit override @0x001e2898 (rng=Math::g_Random; z=GetRandBetween(3,5,0.5))
-    // ASM-verified: 2026-07-15T00:00Z v1.6.1 Fruit::Init super-fruit override @ 0x001e2c94..0x001e2cf8 (asm-inspector)
+    // ASM-spec (was ASM-verified; not checkable by markers.py): 2026-07-15T00:00Z v1.6.1 Fruit::Init super-fruit override @ 0x001e2c94..0x001e2cf8 (asm-inspector)
     {
         const ::FruitInfo* info = Fruit::FruitInfo((long)m_FruitType);
         if (info->m_bIsSuperFruit) {
@@ -1426,7 +1426,7 @@ int Fruit::CollisionResponse(Mortar::Entity* hitter,
     //                                                   cinematic window
     // The bomb-hit window: (gameMode - 2u) < 2u && m_PauseAmount < 0.95f && m_PauseAmount > -0.1f.
     // Binary field gameMode (+0x04) for window, bM_bPaused (+0x05) for outer gate.
-    // ASM-verified: 2026-06-07 v1.6.1 Fruit::CollisionResponse @0x001dd500 (re-analyst).
+    // ASM-spec v1.6.1 Fruit::CollisionResponse @0x001dd500: (was ASM-verified; not confirmed by the asm-verify sweep)
     int g_FruitWasSliced_points = 0; // carries score out of the gate for event fire at 0x1de5a0
 
     // v1.6.1 Fruit::CollisionResponse @0x001dd500:
@@ -1452,7 +1452,7 @@ int Fruit::CollisionResponse(Mortar::Entity* hitter,
             && !m_bNoPowerUp
             && (game_work.bM_bPaused == 0 || bombHitWindowGate)) {
         // Matches CollisionResponse score+save dispatch (binary @ 0x001de40c, inside 0x001dd500).
-        // ASM-verified: 2026-05-10 v1.6.1 binary @ 0x001dd500 (re-analyst).
+        // ASM-spec v1.6.1 binary @0x001dd500: (was ASM-verified; not confirmed by the asm-verify sweep)
         // Formula:
         //   score = info->m_Score                               // FRUIT_INFO+0x314
         //   if (critical) score += CRITICAL_SCORE               // @ 0x002d8d48 (fruitlist.xml "score" attr = 10)
@@ -1551,10 +1551,11 @@ int Fruit::CollisionResponse(Mortar::Entity* hitter,
             }
         }
 
-        // ASM-verified: 2026-05-22 v1.6.1 binary @ 0x001dd500 ~+0x360 (re-analyst).
+        // ASM-spec v1.6.1 binary @0x001dd500: (was ASM-verified; not confirmed by the asm-verify sweep)
+        // (prior marker note: ~+0x360 (re-analyst).)
         // Powerup-fruit slice activates the modifier polymorphism chain. Without
         // this call, no Freeze/Frenzy/x2/Blitz effects ever fire in Arcade.
-        // ASM-verified: 2026-05-22 v1.6.1 binary @ 0x001dd500 (re-analyst).
+        // ASM-spec v1.6.1 binary @0x001dd500: (was ASM-verified; not confirmed by the asm-verify sweep)
         // Powerup-fruit slice fires either during normal gameplay (bM_bPaused==0) OR
         // inside the bomb-hit cinematic window (gameMode in {2,3} = timed-game modes
         // AND m_PauseAmount in (-0.1f, 0.95f)). Binary field: gameMode (+0x04) for window,
@@ -1577,7 +1578,8 @@ int Fruit::CollisionResponse(Mortar::Entity* hitter,
 
         // Combo streak: same fruit TYPE continues it, a different type breaks and
         // cashes it out. g_ComboFruitType == Fruit::s_consecutiveType.
-        // ASM-verified: 2026-08-06T00:00Z v1.6.1 Fruit::CollisionResponse @ 0x001ddde4..0x001ddf0c (asm-inspector)
+        // ASM-spec v1.6.1 Fruit::CollisionResponse @0x001ddde4: (was ASM-verified; not confirmed by the asm-verify sweep)
+        // (prior marker note: (range 0x001ddde4..0x001ddf0c) (asm-inspector))
         if (g_ComboFruitType == (int)m_FruitType && info->m_bIsSuperFruit == 0) {
             // Continue the streak. Combo mode plays a "combo-N" cue; no score yet.
             if (g_ComboCount > 0 && game_work.gameMode == GAME_MODE_COMBO) {
@@ -1616,7 +1618,8 @@ int Fruit::CollisionResponse(Mortar::Entity* hitter,
         //   no-op stubs at their real defunct call sites. Replaying the exact block here would only chase
         //   the asm-verify LCS for zero gameplay value and requires restructuring the merged score path.
 
-        // ASM-verified: 2026-07-04 v1.6.1 Fruit::CollisionResponse @0x001dd500 (call at
+        // ASM-spec v1.6.1 Fruit::CollisionResponse @0x001dd500: (was ASM-verified; not confirmed by the asm-verify sweep)
+        // (prior marker note: (call at)
         // 0x001ddcf0). Binary control flow converges here regardless of the hitter/paused
         // branch above; the ONLY gate on this specific call is retryFlag==0 (game_work+0x6),
         // NOT the stricter hitter/paused/critical compound gate at line 1344-1347.
@@ -1625,7 +1628,7 @@ int Fruit::CollisionResponse(Mortar::Entity* hitter,
         }
     }
 
-    // ASM-verified: 2026-07-05T09:06:43Z v1.6.1 Fruit::CollisionResponse gated tail @0x001dea10 (asm-inspector)
+    // ASM-spec (was ASM-verified; not checkable by markers.py): 2026-07-05T09:06:43Z v1.6.1 Fruit::CollisionResponse gated tail @0x001dea10 (asm-inspector)
     // Gated early-return path (binary two-paths the tail at 0x001ddcf4 -> 0x001dea10 -> 0x001de99c):
     // only a super fruit (FruitInfo+0x330 m_bIsSuperFruit) still notifies, and only when
     // hitter != 0; it fires the real FruitSliced/m_OnSliced Event3s with points=0
@@ -1716,7 +1719,8 @@ void Fruit::Slice() {
     if (info->m_bIsSuperFruit) {
         flipSide = true;
     } else if (fabsf(slicePlane.x) + fabsf(slicePlane.y) > 0.0f) {
-        // ASM-verified: 2026-07-26T02:01Z v1.6.1 Fruit::Slice @ 0x001dcc84..0x001dcd2c (asm-inspector)
+        // ASM-spec v1.6.1 Fruit::Slice @0x001dcc84: (was ASM-verified; not confirmed by the asm-verify sweep)
+        // (prior marker note: (range 0x001dcc84..0x001dcd2c) (asm-inspector))
         // Literal binary math -- offsets 0x3FFC / 0x7FF8 and divisor 182.0 are
         // exact instruction-level constants, NOT 0x4000/0x8000/65536-per-360.
         // The (uint16_t) cast around Atan2Idx restores the binary's mod-65536

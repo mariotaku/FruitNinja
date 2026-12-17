@@ -79,7 +79,7 @@ bool ColSphere::Contains(const _Vector3<float>& p) const {
     return (d.x*d.x + d.y*d.y + d.z*d.z) <= radius * radius;
 }
 
-// ASM-verified: 2026-06-26 v1.6.1 ColSphere::ColSphereLine @ 0x0025d114 (asm-inspector)
+// ASM-spec v1.6.1 ColSphere::ColSphereLine @0x0025d114: (was ASM-verified; not confirmed by the asm-verify sweep)
 // sphere-vs-line penetration. Infinite-line (no t-clamp): calls Math::ClosestPointOnLine.
 //   closest = ClosestPointOnLine(l.a, l.b, this.center); delta = closest - center;
 //   if MagnitudeSqr(delta) < radius^2: mag = Magnitude(delta); normalise(delta);

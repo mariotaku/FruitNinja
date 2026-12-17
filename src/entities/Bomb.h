@@ -166,11 +166,11 @@ public:
     void SetCallback(Mortar::Delegate0<void> cb, MenuButton* button = nullptr);
 
     // v1.6.1 @ 0x19d87c — returns !m_bCollisionGuard
-    // ASM-verified: 2026-04-28T00:00 v1.6.1 binary @ 0x001507e0 (asm-inspector)
+    // ASM-spec v1.6.1 binary @0x001507e0: (was ASM-verified; not confirmed by the asm-verify sweep)
     bool Enabled() const { return m_bCollisionGuard == 0; }
 
     // v1.6.1 @ 0x12c9d8 — sets m_bCollisionGuard=1
-    // ASM-verified: 2026-04-28T00:00 v1.6.1 binary @ 0x0012637c (asm-inspector)
+    // ASM-spec v1.6.1 binary @0x0012637c: (was ASM-verified; not confirmed by the asm-verify sweep)
     void Disable() { m_bCollisionGuard = 1; }
 
     // v1.6.1 Bomb::IsActive @0x001e2ec0: m_Countdown <= 0
@@ -204,7 +204,7 @@ public:
     // ASM-spec v1.6.1 Bomb::SetHit @0x0012c9e4
     void SetHit(float speed);
 
-    // ASM-verified: 2026-06-18 v1.6.1 Bomb::GetHeighestBomb @ 0x001d5138 (asm-verify)
+    // ASM-spec v1.6.1 Bomb::GetHeighestBomb @0x001d5138: (was ASM-verified; not confirmed by the asm-verify sweep)
     static float GetHeighestBomb();
 
     // v1.6.1 Bomb::GetWait @0x00155e68 -- thunk returning the chuck/fuse delay

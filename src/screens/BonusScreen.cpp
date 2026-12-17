@@ -269,12 +269,12 @@ void BonusScreen::AwardScores() {
         Coin::MakeCoins(6, 6, base, 0, 0xff3a,
                          /*target=*/nullptr, -0.05f, -0.3f,
                          "bonus_star_trail", "bonus_star_impact",
-                         Mortar::Delegate1<void, Coin*>::MakeFree(&AddToScoreOnArrival), false);  // ASM-verified: v1.6.1 delayCap -0.3 @0x00163af4 (>=6 branch, 1st burst)
+                         Mortar::Delegate1<void, Coin*>::MakeFree(&AddToScoreOnArrival), false);  // ASM-spec (was ASM-verified; not checkable by markers.py): v1.6.1 delayCap -0.3 @0x00163af4 (>=6 branch, 1st burst)
         total = m_TotalScore;  // re-read (unchanged, just re-fetched -- matches binary)
         Coin::MakeCoins(total - 6, 6, base, 0, 0xff3a,
                          /*target=*/nullptr, -0.05f, -0.3f,
                          "bonus_star_trail", "bonus_star_impact",
-                         Mortar::Delegate1<void, Coin*>::MakeFree(&AddToScoreOnArrival), false);  // ASM-verified: v1.6.1 delayCap -0.3 @0x00163bcc (>=6 branch, 2nd burst)
+                         Mortar::Delegate1<void, Coin*>::MakeFree(&AddToScoreOnArrival), false);  // ASM-spec (was ASM-verified; not checkable by markers.py): v1.6.1 delayCap -0.3 @0x00163bcc (>=6 branch, 2nd burst)
     }
 
     // ASM-spec v1.6.1 BonusScreen::AwardScores @0x0016393c: primes the file-static
@@ -298,7 +298,7 @@ void BonusScreen::AwardScores() {
 
     GetCurrentScore(0);  // ASM-spec: call only, return value unused here (cache refresh side-effect).
 
-    // ASM-verified: 2026-07-24T00:00Z v1.6.1 BonusScreen::AwardScores tally SFXPlay @0x00163d80 (asm-inspector)
+    // ASM-spec (was ASM-verified; not checkable by markers.py): 2026-07-24T00:00Z v1.6.1 BonusScreen::AwardScores tally SFXPlay @0x00163d80 (asm-inspector)
     // "equip-unlock" (s0=0,s1=1,s2=0) => full volume, NOT silenced. Confirmed key is "equip-unlock", NOT "bonus-count-up".
     if (game_work.mGameSound) {
         game_work.mGameSound->SFXPlay("equip-unlock", 0.0f, 1.0f);
@@ -349,7 +349,7 @@ void BonusScreen::BuildBonusText() {
 
     // Per-award label/value boxes (loop i=0..count-1, up to 3).
     // Binary: r6+=4 per iteration == [i].
-    // ASM-verified: label font=13px ALL rows, value font=16px ALL rows (constants, not a per-row array).
+    // ASM-spec (was ASM-verified; not checkable by markers.py): label font=13px ALL rows, value font=16px ALL rows (constants, not a per-row array).
     // maxLines=1 for BOTH boxes (label @0x001622ac, value @0x00162330) -- same fix as m_ScoreBox
     // below; with maxLines=0 a long award name wraps to a 2nd line and overlaps the next row
     // (42px row pitch was never meant for 2 lines).
@@ -362,7 +362,8 @@ void BonusScreen::BuildBonusText() {
     // port-added and are gone; the whole function is already one-shot behind the +0xd8 latch.
     for (int i = 0; i < (int)m_Awards.size() && i < 3; ++i) {
         // m_RankLabelBoxes[i] (+0xC0): name label, w=220, h=10, align=1 (LEFT).
-        // ASM-verified: v1.6.1 BonusScreen::BuildBonusText @0x001621dc ctor align arg = 1.
+        // ASM-spec v1.6.1 BonusScreen::BuildBonusText @0x001621dc: (was ASM-verified; not confirmed by the asm-verify sweep)
+        // (prior marker note: ctor align arg = 1.)
         m_RankLabelBoxes[i] = new Mortar::BakedStringBox(
             font,
             13.0f,   // label font: 13px for ALL rows
@@ -377,7 +378,8 @@ void BonusScreen::BuildBonusText() {
         m_RankLabelBoxes[i]->Update();
 
         // m_RankValueBoxes[i] (+0xCC): tier value as "%i", w=60, h=10, align=0x0F.
-        // ASM-verified: v1.6.1 BonusScreen::BuildBonusText @0x162324 mov r2,#0xf -> align=0x0F.
+        // ASM-spec v1.6.1 BonusScreen::BuildBonusText @0x00162324: (was ASM-verified; not confirmed by the asm-verify sweep)
+        // (prior marker note: mov r2,#0xf -> align=0x0F.)
         // 0x0F = center-H (bits 1:0 = 3) + center-V (bits 3:2 = 3 = 0xC);
         // center-V path is implemented in BakedStringBox::Draw (vertAlign==0xc branch).
         char valBuf[16];
@@ -706,7 +708,7 @@ void BonusScreen::Update(float dt) {
                 // literals s0=0.1f (@0x1642bc), s1=10.0f (@0x41200000).
                 Shake(0.1f, 10.0f);
 
-                // ASM-verified: 2026-07-24T00:00Z v1.6.1 BonusScreen::Update explosion SFXPlay @0x00164598 (asm-inspector)
+                // ASM-spec (was ASM-verified; not checkable by markers.py): 2026-07-24T00:00Z v1.6.1 BonusScreen::Update explosion SFXPlay @0x00164598 (asm-inspector)
                 // "Bonus-Explosion-%i" (i=2n+1 -> 1,3,5), (s0=0,s1=1,s2=0) => full volume, NOT silenced.
                 // No mGameSound guard: @0x00164554..0x00164568 the binary loads game_work off
                 // the GOT, reads mGameSound (+0x18c) into r3, spills it and calls SFXPlay --
@@ -812,7 +814,7 @@ void BonusScreen::Update(float dt) {
     // handle is released past revealEnd, no SetVolume happens. The 2.0f is
     // hardcoded in the binary (NOT the award count); pool constants 0x001642a8 =
     // 0.666f, 0x001642ac = 1.166f. SetVolume takes a GAIN (vol*255 -> u8).
-    // ASM-verified: 2026-07-26T04:30Z v1.6.1 BonusScreen::Update drum-roll ramp @ 0x0016423c..0x001642e4 + SetVolume(s18) @ 0x001646a4..0x001646b4 (asm-inspector)
+    // ASM-spec (was ASM-verified; not checkable by markers.py): 2026-07-26T04:30Z v1.6.1 BonusScreen::Update drum-roll ramp @ 0x0016423c..0x001642e4 + SetVolume(s18) @ 0x001646a4..0x001646b4 (asm-inspector)
     // -----------------------------------------------------------------------
     // NOTE: GENUINE -- @0x001646a4..0x001646ac `ldr r0,[r4,#0xb4] / cmp r0,#0x0 /
     // beq 0x001646b8` guards the SetVolume(s18) call.
@@ -1080,7 +1082,8 @@ void BonusScreen::Draw(float* hudScaleRaw) {
         }
 
         // m_RankLabelBoxes[i]: pos+(-2,+6), SetTranslation flag=0 (left-aligned).
-        // ASM-verified: v1.6.1 BonusScreen::Draw @0x164cec flag=0.
+        // ASM-spec v1.6.1 BonusScreen::Draw @0x00164cec: (was ASM-verified; not confirmed by the asm-verify sweep)
+        // (prior marker note: flag=0.)
         // No null guard: @0x00164cb0 `ldr r3,[r8,#0xc0]` is used directly.
         // Binary order is SetTranslation (@0x00164cf4) THEN SetColour (@0x00164d28).
         m_RankLabelBoxes[i]->SetTranslation(
@@ -1091,7 +1094,8 @@ void BonusScreen::Draw(float* hudScaleRaw) {
         m_RankLabelBoxes[i]->Draw(_Vector2<float>(1.0f, 1.0f), 0.0f, 1);
 
         // m_RankValueBoxes[i]: pos+(220,+5), SetTranslation flag=0.
-        // ASM-verified: v1.6.1 BonusScreen::Draw @0x164d7c mov r2,#0 -> flag=0.
+        // ASM-spec v1.6.1 BonusScreen::Draw @0x00164d7c: (was ASM-verified; not confirmed by the asm-verify sweep)
+        // (prior marker note: mov r2,#0 -> flag=0.)
         // No null guard: @0x00164d40 `ldr r3,[r8,#0xcc]` used directly.
         // Binary order is SetTranslation (@0x00164d84) THEN SetColour (@0x00164db0).
         m_RankValueBoxes[i]->SetTranslation(

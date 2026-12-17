@@ -15,15 +15,15 @@ struct _Vector2 {
     T x, y;
 
     _Vector2() : x(0), y(0) {}
-    // ASM-verified: 2026-05-06T00:00 v1.6.1 binary @ 0x00117830 (asm-inspector)
+    // ASM-spec v1.6.1 binary @0x00117830: (was ASM-verified; not confirmed by the asm-verify sweep)
     _Vector2(T x_, T y_) : x(x_), y(y_) {}
 
     _Vector2 operator+(const _Vector2& o) const { return _Vector2(x + o.x, y + o.y); }
     _Vector2 operator-(const _Vector2& o) const { return _Vector2(x - o.x, y - o.y); }
-    // ASM-verified: 2026-05-06T00:00 v1.6.1 binary @ 0x001178c4 (asm-inspector)
+    // ASM-spec v1.6.1 binary @0x001178c4: (was ASM-verified; not confirmed by the asm-verify sweep)
     // Scalar by const-ref (vldr from [r2]), not by value.
     _Vector2 operator*(const T& s) const { return _Vector2(x * s, y * s); }
-    // ASM-verified: 2026-05-06T00:00 v1.6.1 binary @ 0x00152664 (asm-inspector)
+    // ASM-spec v1.6.1 binary @0x00152664: (was ASM-verified; not confirmed by the asm-verify sweep)
     // 2 separate vdiv.f32 ops, not reciprocal-multiply (different rounding).
     _Vector2 operator/(const T& s) const { return _Vector2(x / s, y / s); }
     _Vector2 operator-() const { return _Vector2(-x, -y); }
@@ -31,20 +31,20 @@ struct _Vector2 {
     _Vector2& operator+=(const _Vector2& o) { x += o.x; y += o.y; return *this; }
     _Vector2& operator-=(const _Vector2& o) { x -= o.x; y -= o.y; return *this; }
     _Vector2& operator*=(T s) { x *= s; y *= s; return *this; }
-    // ASM-verified: 2026-05-06T00:00 v1.6.1 _Vector2<float>::operator/=(float) @ 0x001d7854 (asm-inspector)
+    // ASM-spec v1.6.1 _Vector2<float>::operator/=(float) @0x001d7854: (was ASM-verified; not confirmed by the asm-verify sweep)
     // Mangled suffix `dVEf` confirms the scalar is passed BY VALUE.
     _Vector2& operator/=(T s) { x /= s; y /= s; return *this; }
 
-    // ASM-verified: 2026-05-06T00:00 v1.6.1 binary @ 0x001526a8 (asm-inspector)
+    // ASM-spec v1.6.1 binary @0x001526a8: (was ASM-verified; not confirmed by the asm-verify sweep)
     T Dot(const _Vector2& o) const { return x * o.x + y * o.y; }
 
-    // ASM-verified: 2026-05-06T00:00 v1.6.1 binary @ 0x001526c4 (asm-inspector)
+    // ASM-spec v1.6.1 binary @0x001526c4: (was ASM-verified; not confirmed by the asm-verify sweep)
     T MagnitudeSqr() const { return Dot(*this); }
 
-    // ASM-verified: 2026-05-06T00:00 v1.6.1 _Vector2<float>::Magnitude() const @ 0x001d7870 (asm-inspector)
+    // ASM-spec (was ASM-verified; not checkable by markers.py): 2026-05-06T00:00 v1.6.1 _Vector2<float>::Magnitude() const @ 0x001d7870 (asm-inspector)
     T Magnitude() const { return T(std::sqrt((double)MagnitudeSqr())); }
 
-    // ASM-verified: 2026-05-06T00:00 v1.6.1 _Vector2<float>::Normalise() @ 0x001d7894 (asm-inspector)
+    // ASM-spec v1.6.1 _Vector2<float>::Normalise() @0x001d7894: (was ASM-verified; not confirmed by the asm-verify sweep)
     // Recursive 1e6-scale retry AND returning the PRE-retry magnitude are both
     // confirmed binary behaviour -- not a port simplification.
     T Normalise() {

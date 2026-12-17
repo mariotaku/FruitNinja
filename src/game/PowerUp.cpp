@@ -186,7 +186,8 @@ void PowerUp::Parse(TiXmlElement* elem) {
 
 // Step 4: Activate
 // v1.6.1 PowerUp::Activate @0x00141e60 -- Vec3 by value (not const-ref) to match binary ABI
-// ASM-verified: 2026-07-15T00:00Z v1.6.1 PowerUp::Activate @ 0x00141e60..0x00141f9b (asm-inspector)
+// ASM-spec v1.6.1 PowerUp::Activate @0x00141e60: (was ASM-verified; not confirmed by the asm-verify sweep)
+// (prior marker note: (range 0x00141e60..0x00141f9b) (asm-inspector))
 //   -- logic/field-offset/call-graph faithful. NOTE two structural (non-logic) DIFFERS:
 //   Vec3 passed HFA-in-VFP vs binary by-hidden-ptr (port _Vector3 trivially-copyable);
 //   ApplyModifier dispatched via port vtable slot 8 (+0x20) vs binary slot 5 (+0x14).
@@ -449,15 +450,15 @@ PowerUp::PowerUp(PowerUp* src)
 }
 
 // @ 0x00117a44 — returns coin cost if purchaseable, else 0
-// ASM-verified: 2026-05-18 v1.6.1 binary @ 0x00117a44 (re-analyst)
+// ASM-spec v1.6.1 binary @0x00117a44: (was ASM-verified; not confirmed by the asm-verify sweep)
 // v1.6.1 PowerUp::Purchaseable @0x0013fe74 -- non-const to match binary ABI/mangling
-// ASM-verified: 2026-07-15T00:00Z v1.6.1 PowerUp::Purchaseable @ 0x0013fe74 (asm-inspector)
+// ASM-verified: v1.6.1 PowerUp::Purchaseable @0x0013fe74 hash=a16911883322fbd2
 int PowerUp::Purchaseable() {
     return m_pPurchaseInfo ? m_pPurchaseInfo->m_Cost : 0;
 }
 
 // @ 0x00117cdc — walk m_ModList; on type==2 mods, call DeferPoints
-// ASM-verified: 2026-05-18 v1.6.1 binary @ 0x00117cdc (re-analyst)
+// ASM-spec v1.6.1 binary @0x00117cdc: (was ASM-verified; not confirmed by the asm-verify sweep)
 void PowerUp::SetDeferedPoints(int points) {
     for (std::list<GameModifier*>::iterator it = m_ModList.begin();
          it != m_ModList.end(); ++it) {
@@ -468,7 +469,7 @@ void PowerUp::SetDeferedPoints(int points) {
 }
 
 // @ 0x00118350 — null-guarded UnloadTextures calls
-// ASM-verified: 2026-05-18 v1.6.1 binary @ 0x00118350 (re-analyst)
+// ASM-spec v1.6.1 binary @0x00118350: (was ASM-verified; not confirmed by the asm-verify sweep)
 void PowerUp::UnloadTextures() {
     if (m_pScreenEffect)  m_pScreenEffect->UnloadTextures();
     if (m_pPurchaseInfo)  m_pPurchaseInfo->UnloadTextures();

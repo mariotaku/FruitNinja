@@ -85,7 +85,7 @@ void BakedStringTTF_Surface::ClearVerts()
 // miss -> RenderGlyph; new GlyphTTF(0x44) filled from the rec. Port: the
 // hash/render path is FontCacheObjectTTF::GetGlyph (FreeType boundary,
 // // DIFFERS there); this does the rec -> GlyphTTF fill.
-// ASM-verified: 2026-07-09 v1.6.1 Mortar::FontCacheObjectTTF::FetchGlyph @ 0x0024fa24 (asm-inspector)
+// ASM-spec v1.6.1 Mortar::FontCacheObjectTTF::FetchGlyph @0x0024fa24: (was ASM-verified; not confirmed by the asm-verify sweep)
 GlyphTTF* FetchGlyph(FontCacheObjectTTF* fc, float scaledHeight, uint32_t cp,
                      uint32_t radius, uint8_t effect)
 {
@@ -165,7 +165,7 @@ BakedStringTTF::BakedStringTTF(FontCacheObjectTTF* fc,
     if (eff == FontCacheObjectTTF::FONT_EFFECT_NONE && n > 0) eff = FontCacheObjectTTF::FONT_EFFECT_STROKE;
     m_Base.m_FmtCount = (uint32_t)n;
     m_Base.m_Flag = (uint8_t)eff;
-    // ASM-verified: v1.6.1 BakedStringTTF ctor @0x00249a5c + FontInterface::Initialize @0x0010e620:
+    // ASM-spec (was ASM-verified; not checkable by markers.py): v1.6.1 BakedStringTTF ctor @0x00249a5c + FontInterface::Initialize @0x0010e620:
     //  fc[+0x10c]=FontInterface*; +0x10=m_InvFontScale. Initialize(1.0,...) => m_InvFontScale==1.0
     //  for ALL langs, so m_Weight = alignSigned * 1.0 is EXACT (not an approximation).
     m_Base.m_Weight = (float)alignSigned * 1.0f;
@@ -279,7 +279,7 @@ void BakedStringTTF::BuildGlyphs()
 
 // GetKerning: the baked pen step. Returns g->m_GlyphScale.x and IGNORES the
 // next-glyph argument (NOT a kern delta; no FreeType kerning in pen advance).
-// ASM-verified: 2026-07-09 v1.6.1 Mortar::GlyphTTF::GetKerning @ 0x0024ea78 (asm-inspector)
+// ASM-spec v1.6.1 Mortar::GlyphTTF::GetKerning @0x0024ea78: (was ASM-verified; not confirmed by the asm-verify sweep)
 // body: vldr s0,[r0,#0x8]; bx lr -- returns m_GlyphScale.x, ignores the pair arg.
 float BakedStringTTF::GetKerning(GlyphTTF* g, uint32_t /*nextCp -- ignored*/) const
 {
@@ -950,7 +950,7 @@ void BakedStringTTF::FitStringToWidth(FontCacheObjectTTF* fc, std::string& ioTex
         return;
     }
 
-    // ASM-verified: v1.6.1 BakedStringTTF ctor @0x00249a5c + FontInterface::Initialize @0x0010e620:
+    // ASM-spec (was ASM-verified; not checkable by markers.py): v1.6.1 BakedStringTTF ctor @0x00249a5c + FontInterface::Initialize @0x0010e620:
     //  fc[+0x10c]=FontInterface*; +0x10=m_InvFontScale. Initialize(1.0,...) => m_InvFontScale==1.0
     //  for ALL langs, so m_Weight = alignSigned * 1.0 is EXACT (not an approximation).
     // Same fc[+0x10c][+0x10] scale as the ctor's m_Weight computation.

@@ -107,7 +107,7 @@ void ListBox::Init() {
 }
 
 // vtable slot 3 -- Binary @ 0x00194528
-// ASM-verified: 2026-07-11 v1.6.1 ListBox::Release @ 0x00194528 (re-analyst)
+// ASM-spec v1.6.1 ListBox::Release @0x00194528: (was ASM-verified; not confirmed by the asm-verify sweep)
 //   if (m_pScroller) { HUD::RemoveControl(hud, m_pScroller);   // +0x88
 //                       m_pScroller->vtable[1](); }             // deleting dtor
 //                       m_pScroller = NULL;

@@ -30,7 +30,7 @@ void MatrixStack::Pop() {
     m_Version++;
 }
 
-// ASM-verified: 2026-07-27T14:40Z v1.6.1 MatrixStack::Scale @ 0x0015d100 (asm-inspector)
+// ASM-spec v1.6.1 MatrixStack::Scale @0x0015d100: (was ASM-verified; not confirmed by the asm-verify sweep)
 // Tail-calls _Matrix44<float>::Scale44 (PLT stub 0x0010370c -> GOT 0x2c15c0, .rel.plt
 // type-22 reloc to _ZN9_Matrix44IfE7Scale44Efff), then bumps m_Version. LEFT-multiply
 // (S*M), consistent with Translate/RotZ; TranslateLocal is the lone right-multiply.
@@ -39,7 +39,7 @@ void MatrixStack::Scale(const _Vector3<float>& s) {
     m_Version++;
 }
 
-// ASM-verified: 2026-07-27T14:40Z v1.6.1 MatrixStack::Translate @ 0x0015d040 (asm-inspector)
+// ASM-spec v1.6.1 MatrixStack::Translate @0x0015d040: (was ASM-verified; not confirmed by the asm-verify sweep)
 void MatrixStack::Translate(const _Vector3<float>& t) {
     m_Current.GlobalTranslate44(t);
     m_Version++;

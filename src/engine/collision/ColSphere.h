@@ -41,7 +41,8 @@ public:
     bool Intersects(const ColSphere& other) const;
     bool Contains(const _Vector3<float>& p) const;
 
-    // ASM-verified: 2026-06-26 v1.6.1 ColSphere::ColSphereLine @ 0x0025d114 (asm-inspector) -- sphere-vs-line penetration; returns 1 on hit.
+    // ASM-spec v1.6.1 ColSphere::ColSphereLine @0x0025d114: (was ASM-verified; not confirmed by the asm-verify sweep)
+    // (prior marker note: (asm-inspector) -- sphere-vs-line penetration; returns 1 on hit.)
     static int ColSphereLine(ColSphere*, ColLine*, _Vector3<float>*);
     // ASM-spec v1.6.1 ColSphere::ColSphereSphere @ 0x0025d228 -- sphere-vs-sphere penetration; returns 1 on hit.
     static int ColSphereSphere(ColSphere*, ColSphere*, _Vector3<float>*);

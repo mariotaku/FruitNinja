@@ -95,7 +95,7 @@ void TimeControl::Reset() {
     m_DrawColour = Colour(255, 255, 255, 255);
 }
 
-// ASM-verified: 2026-07-30 v1.6.1 TimeControl::Skip @ 0x001c089c (asm-inspector)
+// ASM-spec v1.6.1 TimeControl::Skip @0x001c089c: (was ASM-verified; not confirmed by the asm-verify sweep)
 //   Straight-line, no branches: unconditional m_TimeRemaining = game_work.m_SaveData->m_TimeRemainingSave
 //   (no Game::GetInstance() call, no m_SaveData null check in the binary), then m_SlowClockPhase = 0.
 void TimeControl::Skip() {

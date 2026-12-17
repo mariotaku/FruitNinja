@@ -1,0 +1,30 @@
+name: ASM-verified markers
+
+# Every `// ASM-verified:` marker in src/ must be backed by the committed ledger
+# (tools/asm-verify/verified.json). Pure Python stdlib: no docker, no binary.
+on:
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'tools/asm-verify/**'
+      - '.github/workflows/markers.yml'
+  push:
+    branches:
+      - main
+    paths:
+      - 'src/**'
+      - 'tools/asm-verify/**'
+      - '.github/workflows/markers.yml'
+
+jobs:
+  markers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Unit tests
+        run: python3 -m unittest discover tools/asm-verify/tests
+      - name: Check ASM-verified markers against the ledger
+        run: python3 tools/asm-verify/markers.py check

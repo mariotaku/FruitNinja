@@ -394,7 +394,7 @@ void MenuButton::CreateFruit() {
 
 // v1.6.1 MenuButton::Release @0x0019d064 -- clears the tracked entity's owner backref (leaves the
 // entity ALIVE), deletes the 3 labels, DeletePieces, releases m_Texture.
-// ASM-verified: 2026-07-03T00:00Z v1.6.1 MenuButton::Release @ 0x0019d064 (re-analyst disasm):
+// ASM-spec v1.6.1 MenuButton::Release @0x0019d064: (was ASM-verified; not confirmed by the asm-verify sweep)
 //   ldr m_pTrackedFruit(+0x14C); if non-null: if m_FruitType(+0x84) < MAX_FRUIT_TYPES ->
 //   fruit->m_pOwner(+0x160)=0 else if == -> bomb->m_pOwnerButton(+0x84)=0. Does NOT kill the fruit.
 // (An earlier port attempt force-KillFruit'd here to remove orphans; that prematurely pools the menu
@@ -422,7 +422,7 @@ void MenuButton::Release() {
 void MenuButton::Init() { Reset(); }
 
 // v1.6.1 MenuButton::Reset @0x0019a50c -- no-op
-// ASM-verified: 2026-05-06T00:00 v1.6.1 MenuButton::Reset @ 0x0019a50c (asm-inspector)
+// ASM-verified: v1.6.1 MenuButton::Reset @0x0019a50c hash=d632d0e149c868f9
 void MenuButton::Reset() {}
 
 // v1.6.1 MenuButton::Skip @0x0019a558 -- snaps animation to full
@@ -1197,14 +1197,14 @@ void MenuButton::Draw(float* hudScaleRaw) {
     }
 }
 
-// ASM-verified: 2026-08-06T00:00Z v1.6.1 MenuButton::LoadContent @0x0019c1a0 (re-analyst)
+// ASM-spec v1.6.1 MenuButton::LoadContent @0x0019c1a0: (was ASM-verified; not confirmed by the asm-verify sweep)
 void MenuButton::LoadContent() {
     s_TexScratchs      = Mortar::TextureManager::LoadLocalisedTexture("scratchs.tex");
     s_TexBlurryBacking = Mortar::TextureManager::LoadLocalisedTexture("blurry_backing.tex");
     s_TexNewItem       = Mortar::TextureManager::LoadLocalisedTexture("new_item.tex");
 }
 
-// ASM-verified: 2026-05-06T00:00 v1.6.1 MenuButton::UnLoadContent @ 0x0019c2a0 (asm-inspector)
+// ASM-spec v1.6.1 MenuButton::UnLoadContent @0x0019c2a0: (was ASM-verified; not confirmed by the asm-verify sweep)
 void MenuButton::UnLoadContent() {
     s_TexScratchs.SetNull();
     s_TexBlurryBacking.SetNull();

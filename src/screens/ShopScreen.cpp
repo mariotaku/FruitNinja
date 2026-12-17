@@ -1207,7 +1207,7 @@ void ShopScreen::Update(float dt) {
         // EVERY path except the IsEquipped(m_pSelectedItem->m_pItemInfo)!=0 branch,
         // which jumps here with dt still POSITIVE -- so the ring ramps up only for
         // the currently-equipped item and decays otherwise.
-        // ASM-verified: 2026-07-28T00:00Z v1.6.1 ShopScreen::Update @ 0x001b39e4 (asm-inspector)
+        // ASM-spec v1.6.1 ShopScreen::Update @0x001b39e4: (was ASM-verified; not confirmed by the asm-verify sweep)
         float fFrame = (float)m_AnimFrame + ringSignedDt * ANIM_FRAME_RATE;
         if (fFrame < 0.0f) {
             m_AnimFrame = 0;

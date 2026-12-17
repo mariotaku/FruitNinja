@@ -26,7 +26,7 @@ InputActionMapper::InputActionMapper(InputEvent ev, InputDeviceCallback cb,
     memcpy(&m_Param4, &ev.m_Delta, sizeof(m_Param4));
 }
 
-// ASM-verified: 2026-07-31T00:00Z v1.6.1 Mortar::InputActionMapper::ProcessEvent @ 0x00275728 (asm-inspector)
+// ASM-spec v1.6.1 Mortar::InputActionMapper::ProcessEvent @0x00275728: (was ASM-verified; not confirmed by the asm-verify sweep)
 //   compile-one.sh (Sourcery 4.4.1, -marm -O2) vs Ghidra disasm: 44 port instrs
 //   vs 43 binary, same branch skeleton throughout -- both tail-call the delegate
 //   on the MOVE/UP arms (`add r0,r0,#32; pop; b <Call>`) and use a plain `bl` +

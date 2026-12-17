@@ -255,7 +255,7 @@ public:
     std::list<WaveState> m_WaveStates;
 
     // +0x15c: queued pending unlocks; populated by AddToQue, ticked by Update.
-    // ASM-verified: 2026-05-18 v1.6.1 FruitSaveData::AddToQue @ 0x00154918 (re-analyst)
+    // ASM-spec v1.6.1 FruitSaveData::AddToQue @0x00154918: (was ASM-verified; not confirmed by the asm-verify sweep)
     std::map<uint32_t, AchievementItem> m_PendingUnlocks;
 
     // +0x174: fully unlocked achievements; persisted in <achievements> XML block.

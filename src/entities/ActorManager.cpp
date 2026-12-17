@@ -71,7 +71,7 @@ ActorManager* ActorManager::GetInstance() {
 // Port drops LinkedHeap and uses new[] (exactly N lists -- the binary's spare
 // slot is never indexed, so N vs N+1 is not observable); m_pHeap becomes a
 // non-null sentinel so the null-guard in Update/Draw behaves as in the binary.
-// ASM-verified: 2026-07-28T00:00Z v1.6.1 ActorManager::Initialise @ 0x001d3ca4 (re-analyst)
+// ASM-spec v1.6.1 ActorManager::Initialise @0x001d3ca4: (was ASM-verified; not confirmed by the asm-verify sweep)
 void ActorManager::Initialise(int numTypes, int heapSize) {
     // DIFFERS: original = no re-entry guard (v1.6.1 ActorManager::Initialise
     // @0x001d3ca4 unconditionally allocates a fresh LinkedHeap + list array on
@@ -164,7 +164,7 @@ Entity* ActorManager::Add(int entityType, bool /*unused — dead param in binary
                 m_FreePool[j] = m_FreePool[j + 1];
             // Mortar::Entity::Activate: flags &= 0xFE (clear bit 0 only) — only
             // ENT_INACTIVE (bit 0) is cleared; ENT_KILLED is NOT touched.
-            // ASM-verified: 2026-04-28T15:55Z v1.6.1 Mortar::Entity::Activate @ 0x001d45f8 (asm-inspector)
+            // ASM-spec v1.6.1 Mortar::Entity::Activate @0x001d45f8: (was ASM-verified; not confirmed by the asm-verify sweep)
             candidate->flags &= ~ENT_INACTIVE;
             return candidate;
         }
@@ -595,7 +595,7 @@ bool ActorManager::SendMessage(unsigned long typeHash, Entity* sender,
             !(sender != nullptr && (unsigned int)L->senderId == sender->m_RuntimeID))
             continue;
         if (L->callback) {
-            // ASM-verified: 2026-05-20 v1.6.1 ActorManager::SendMessage @ 0x001d3598 (asm-inspector)
+            // ASM-spec v1.6.1 ActorManager::SendMessage @0x001d3598: (was ASM-verified; not confirmed by the asm-verify sweep)
             // Binary: cb->vtable[+0x30](cb, sender, target, msg) — Delegate3 invoke.
             Mortar::Delegate3<void, Entity*, Entity*, Message*>* cb =
                 static_cast<Mortar::Delegate3<void, Entity*, Entity*, Message*>*>(L->callback);

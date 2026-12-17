@@ -61,7 +61,7 @@ static const float FADE_CLAMP        = 0.01f;     // DAT_00154fb4
 static const float FADE_IN_RATE      = 0.25f;     // state 2 ease-in: (1-alpha)*0.25
 static const float ACTIVE_THRESHOLD  = 0.999f;    // DAT_00154fbc  state 2->3
 static const float EXIT_THRESHOLD   = 0.001f;    // DAT_00154fc0  states 4/5/6
-// ASM-verified: 2026-05-08 binary @ DAT_00154fc4/d0/c8 (re-analyst).
+// ASM-spec (was ASM-verified; not checkable by markers.py): 2026-05-08 binary @ DAT_00154fc4/d0/c8 (re-analyst).
 // Previous port values (-2.0f / 240.0f) were wrong by orders of magnitude.
 // DAT_00154fd0 = 160.0f is the SCREEN-TOP-EDGE constant, reused as the base
 // for both this->pos.y (title slide-in) and quit.pos.y. DAT_00154fc8 =
@@ -176,7 +176,7 @@ void SkipToPause(bool force) {
 // IsEnabled -- v1.6.1 PauseScreen::IsEnabled @0x001a5588
 // -------------------------------------------------------------------------
 
-// ASM-verified: 2026-05-09 v1.6.1 PauseScreen::IsEnabled @ 0x001a5588 (re-analyst)
+// ASM-spec v1.6.1 PauseScreen::IsEnabled @0x001a5588: (was ASM-verified; not confirmed by the asm-verify sweep)
 // Returns TRUE when pause overlay is available -- transition timer at rest
 // (|t| < 0.001), no bomb-hit pause, and levelTransitionFlag == 0. Earlier port had
 // the comparison inverted -- the binary uses `bpl` after vcmpe which means
@@ -364,7 +364,7 @@ void PauseScreen::Init() {
 
 // -------------------------------------------------------------------------
 // vtable[3]: Release -- nulls 5 SmartPtr<Texture> slots, then deletes m_PausedText.
-// ASM-verified: 2026-07-26T00:00Z v1.6.1 PauseScreen::Release @0x001a5bbc (re-analyst)
+// ASM-spec v1.6.1 PauseScreen::Release @0x001a5bbc: (was ASM-verified; not confirmed by the asm-verify sweep)
 //
 // Slots nulled (5x SmartPtr::SetNull, binary order):
 //   +0x74 m_Texture (HUDControl3d primary)  @0x001a5bc4
@@ -549,7 +549,7 @@ bool PauseScreen::SetToMultiplayerState() {
 // Button delegate callbacks
 // -------------------------------------------------------------------------
 
-// ASM-verified: 2026-07-26T00:00Z v1.6.1 PauseScreen::PauseGameCallback @0x001a5978 (re-analyst)
+// ASM-spec v1.6.1 PauseScreen::PauseGameCallback @0x001a5978: (was ASM-verified; not confirmed by the asm-verify sweep)
 // Resume button press-action:
 //   Debounce: return while m_ButtonFadeAlpha != 0 (taps mid-fade are swallowed).
 //   State 0 -> 2 (pause from gameplay): m_PressIndex = 0; SFX "Pause" plays BEFORE
@@ -628,7 +628,7 @@ void PauseScreen::QuitGameCallback() {
 // (`strb r2,[r3,#0x89]` at 0x001a565c — +0x89, matching QuitGameCallback's own
 //  `strb r3,[r4,#0x89]` at 0x001a5624.)
 // Used by P2-Quit button in MP path.
-// ASM-verified: 2026-05-08T00:00 v1.6.1 PauseScreen::QuitGameCallback2 @ 0x001a5634 (re-analyst)
+// ASM-spec v1.6.1 PauseScreen::QuitGameCallback2 @0x001a5634: (was ASM-verified; not confirmed by the asm-verify sweep)
 // Defunct: multiplayer Quit2 path -- single-player port still wires the
 // resume-snapshot-flag clear so the cb retains its post-call observable state.
 void PauseScreen::QuitGameCallback2() {

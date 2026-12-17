@@ -173,7 +173,8 @@ public:
     //   flag!=0: m_ShadowScale >= 0.0f  (inner-glow mode; game uses offset=(0,0))
     // radius = clamp(ceil(m_ShadowScale * atlas->m_FontScale), 0, 32) [RASTER px] -- v1.6.1
     // BakedStringTTF ctor @0x00249a5c formula, computed in Draw() from the current atlas.
-    // ASM-verified: 2026-07-08 v1.6.1 FontInterface::Initialize @0x00250470 sets +0xc=m_FontScale
+    // ASM-spec v1.6.1 FontInterface::Initialize @0x00250470: (was ASM-verified; not confirmed by the asm-verify sweep)
+    // (prior marker note: sets +0xc=m_FontScale)
     //   (forward), +0x10=m_InvFontScale; the ctor scales the blur radius by +0xc (m_FontScale),
     //   and the shadow *offset* by +0x10 (m_InvFontScale). (asm-inspector)
     // ASM-spec v1.6.1 Mortar::BakedStringBox::SetShadow @0x002462c0: (float, Colour, _Vector3<float>, int).
@@ -238,7 +239,7 @@ public:
     // bottom-anchored:
     //   boxH
     //
-    // ASM-verified: 2026-06-29 v1.6.1 RebuildAlignments @0x00245c78 (asm-inspector + runtime HLE)
+    // ASM-spec v1.6.1 RebuildAlignments @0x00245c78: (was ASM-verified; not confirmed by the asm-verify sweep)
     static float ComputeBaselineY(int align, int nLines, int lineIdx,
                                   float maxBearingY, float minBottom,
                                   float boxH, float step, float maxSpan,

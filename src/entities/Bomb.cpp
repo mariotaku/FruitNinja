@@ -164,7 +164,7 @@ void Bomb::Init(void* /*p1*/, long /*p2*/, _Vector3<float>* scaleOrNull) {
 
     m_BombVariant = 0;
     m_bCollisionGuard = 0;
-    // ASM-verified: 2026-05-27 v1.6.1 Bomb::Init @ 0x001d69e0 (re-analyst)
+    // ASM-spec v1.6.1 Bomb::Init @0x001d69e0: (was ASM-verified; not confirmed by the asm-verify sweep)
     // `orr r3,r3,#0x2` @0x001d6af4 ; `bfi r3,r7,#0x4,#0x1` (r7 = 0) @0x001d6afc ;
     // `strb r3,[r4,#0xc]` -- confirms Entity::flags lives at +0xC, with
     // ENT_HAS_COLLISION = bit 1 and ENT_KILLED = bit 4.
@@ -221,7 +221,7 @@ void Bomb::Init(void* /*p1*/, long /*p2*/, _Vector3<float>* scaleOrNull) {
     flags &= ~ENT_SKIP_MASK;
 }
 
-// ASM-verified: 2026-04-28T00:00 v1.6.1 binary @ 0x0017121c (asm-inspector)
+// ASM-spec v1.6.1 binary @0x0017121c: (was ASM-verified; not confirmed by the asm-verify sweep)
 // Matches Bomb::SetCallback (0x0017121c)
 void Bomb::SetCallback(Mortar::Delegate0<void> cb, MenuButton* button) {
     m_bMenuBombHit   = 1;
@@ -439,7 +439,7 @@ void Bomb::Update(float dt) {
     }
 }
 
-// ASM-verified: 2026-05-09 v1.6.1 binary @ 0x001714e4 (asm-inspector)
+// ASM-spec v1.6.1 binary @0x001714e4: (was ASM-verified; not confirmed by the asm-verify sweep)
 // ASM-spec v1.6.1 Bomb::DrawUpdate (PostUpdate) @ 0x1d53a0
 // Pure 2D circle in XY using m_RotY only; emitter tip + direction cosines.
 void Bomb::PostUpdate(float /*dt*/) {
@@ -525,7 +525,7 @@ void Bomb::Chuck(float delay) {
     m_Countdown = delay;
 }
 
-// ASM-verified: 2026-06-18 v1.6.1 Bomb::GetHeighestBomb @ 0x001d5138 (asm-verify)
+// ASM-spec v1.6.1 Bomb::GetHeighestBomb @0x001d5138: (was ASM-verified; not confirmed by the asm-verify sweep)
 float Bomb::GetHeighestBomb() {
     Mortar::ActorManager* am = Mortar::ActorManager::GetInstance();
     Mortar::Entity* e = am->GetEntity(1L, 0UL);
@@ -657,7 +657,7 @@ int Bomb::GetNumActiveForPlayer(int playerIdx, bool countPrespawn) {
     return count;
 }
 
-// ASM-verified: 2026-05-18 v1.6.1 binary @ 0x0017171c (re-analyst)
+// ASM-spec v1.6.1 binary @0x0017171c: (was ASM-verified; not confirmed by the asm-verify sweep)
 // ASM-spec v1.6.1 Bomb::ClearUnspawned @ 0x1d56b4
 void Bomb::ClearUnspawned() {
     Mortar::ActorManager* am = Mortar::ActorManager::GetInstance();
@@ -686,14 +686,14 @@ void Bomb::DeactivateAll() {
     }
 }
 
-// ASM-verified: 2026-05-03 v1.6.1 Bomb::SetHit @0x0012c9e4 (re-analyst)
+// ASM-verified: v1.6.1 Bomb::SetHit @0x0012c9e4 hash=b8f5e23a0d0a7d34
 // ASM-spec v1.6.1 Bomb::SetHit @0x0012c9e4
 void Bomb::SetHit(float speed) {
     m_SpawnTimer = speed;
     m_bHit       = 1;
 }
 
-// ASM-verified: 2026-05-03 v1.6.1 binary @ 0x00126390 (asm-inspector)
+// ASM-spec v1.6.1 binary @0x00126390: (was ASM-verified; not confirmed by the asm-verify sweep)
 // ASM-spec v1.6.1 Bomb::SetForPlayer @0x0012702c
 void Bomb::SetForPlayer(int playerIdx) {
     m_BombVariant = playerIdx;
@@ -730,7 +730,7 @@ float GetBombZPosition() {
     return s_BombZCounter;
 }
 
-// ASM-verified: 2026-06-26 v1.6.1 BombFlashFull @ 0x001ca40c (asm-inspector)
+// ASM-spec v1.6.1 BombFlashFull @0x001ca40c: (was ASM-verified; not confirmed by the asm-verify sweep)
 // Two-stage vcmpe (vs 1.55f then 1.0f) reduces to (m_BombHitTimer < 1.0f) since <1.0 implies <1.55.
 bool BombFlashFull() {
     return game_work.m_BombHitTimer < 1.0f;

@@ -153,7 +153,7 @@ void GameTaskDraw(float /*dt*/) {
     // `ldr r3,[r4,r3]; vstr.32 s0,[r3,#0x38]; ldrb r3,[r3,#0x0]` -- game_work from
     // the GOT. No Game::GetInstance, no null test.
     uint8_t stateIdx = game_work.taskStateIndex;
-    // ASM-verified: 2026-07-03T00:00Z v1.6.1 GameTaskDraw @ 0x00119dfc (asm-inspector)
+    // ASM-spec v1.6.1 GameTaskDraw @0x00119dfc: (was ASM-verified; not confirmed by the asm-verify sweep)
     // flM_Dt assign and drawDt reset are UNCONDITIONAL -- only the draw dispatch itself
     // is gated. Previously both were nested inside the gate, so during a screen
     // transition (gate false, s_updated cleared by GameTaskExit) s_drawDt accumulated

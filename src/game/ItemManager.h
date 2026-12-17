@@ -111,7 +111,7 @@ public:
     bool PlayAlternateComboSound(int);
     // PlayAlternateImpactSound @ v1.6.1 0x00139aec — delegates to m_pCurrentSlashMod->m_ImpactSounds.PlaySound.
     // Returns true iff an alternate sound played (suppresses per-fruit impact SFX iteration).
-    // ASM-verified: 2026-05-23 v1.6.1 ItemManager::PlayAlternateImpactSound @ 0x00139aec (re-analyst)
+    // ASM-verified: v1.6.1 ItemManager::PlayAlternateImpactSound @0x00139aec hash=7176992e8948a0e4
     bool PlayAlternateImpactSound(float volume, float pitch);
     // PlayAlternateSwipeSound @ v1.6.1 0x00139b04 — delegates to m_DefaultItems[0]->m_SwipeSounds.PlaySound.
     // Returns PlaySound's m_bPlayOntop result: true suppresses the default Sword-swipe SFX;

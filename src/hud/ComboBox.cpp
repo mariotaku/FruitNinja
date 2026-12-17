@@ -311,7 +311,7 @@ void ComboBox::SetListTextColour(Colour c) {
 // Tears the open ListBox down: removes it from the HUD control list
 // IMMEDIATELY (not a deferred SetPendingRemoval flag) and destroys it inline,
 // then clears the pointer.
-// ASM-verified: 2026-07-11 v1.6.1 ComboBox::CleanUpListBox @ 0x00167f10 (re-analyst)
+// ASM-spec v1.6.1 ComboBox::CleanUpListBox @0x00167f10: (was ASM-verified; not confirmed by the asm-verify sweep)
 //   if (m_pListBox) { HUD::RemoveControl(hud, m_pListBox);   // immediate list erase
 //                      m_pListBox->vtable[1](); }             // deleting dtor -> ListBox::Release
 //                                                              //   (which in turn tears down the

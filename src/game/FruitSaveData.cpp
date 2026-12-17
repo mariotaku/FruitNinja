@@ -254,7 +254,7 @@ void FruitSaveData::UnlockTotals() {
 // Stagger semantics: default stagger timer is 2.9s (0x4039999a, loaded
 // unconditionally); overridden to 3.0s only when m_PendingUnlocks is
 // non-empty, so a popup already queued doesn't get stomped by the new one.
-// ASM-verified: 2026-05-18 v1.6.1 FruitSaveData::AddToQue @ 0x00154918 (re-analyst)
+// ASM-spec v1.6.1 FruitSaveData::AddToQue @0x00154918: (was ASM-verified; not confirmed by the asm-verify sweep)
 //   ldr.w r3,[this,#0x170]  -> m_PendingUnlocks._M_node_count (std::map
 //   stores its cached size at base+0x14; map base = +0x15c). cmp r3,#0;
 //   vmovne.f32 s15,0x40400000 (3.0f) overrides the default vmov.f32 s15,0x4039999a (2.9f).

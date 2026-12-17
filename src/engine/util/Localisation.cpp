@@ -14,7 +14,7 @@
 // Localisation::Load -- mirrors StringTableUtilLoadStrings @ 0x0014cccc.
 // Delegates to Mortar::StringTable::Load which implements the full
 // language-switch, header+body load, and english_us fallback.
-// ASM-verified: 2026-05-18 v1.6.1 binary @ 0x0014cccc (re-analyst)
+// ASM-spec v1.6.1 binary @0x0014cccc: (was ASM-verified; not confirmed by the asm-verify sweep)
 void Localisation::Load(const char* dataDir, int languageFlag) {
     Mortar::StringTable::Load(dataDir, languageFlag);
 }
