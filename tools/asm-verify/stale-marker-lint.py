@@ -210,7 +210,9 @@ Additional audit checks (informational; do not gate --check by default):
       entry deferred on it can be swept for re-triage together.
       report.json['deferred_no_blocker'] carries the full list.
 
-  SWEEP-CONTRADICTION (Check D) -- cross-checks every `// ASM-verified:`
+  SWEEP-CONTRADICTION (Check D) -- (the committed ledger, verified.json, checked
+      by markers.py check, is the CI gate for ASM-verified markers; Check D stays
+      as the live cross-check against a fresh sweep report) cross-checks every `// ASM-verified:`
       marker against the asm-verify sweep (tmp/asm-verify/report.json). The
       marker is authored by the same agent that benefits from it and NOTHING
       recomputed it, so fabricated and stale stamps have repeatedly misled
@@ -394,13 +396,14 @@ _HEX_ADDR = r'0x[0-9a-fA-F]{6,10}'
 # -- we capture the base address only.
 
 _PATTERNS = [
-    # ASM-verified: <date> v1.6.1 <Symbol> @ 0x<addr>
-    # e.g.: // ASM-verified: 2026-06-18 v1.6.1 Skeleton::BuildArrays @ 0x0023b6f0 (asm-inspector)
+    # ASM-verified: [<date>] v1.6.1 <Symbol> @ 0x<addr> [hash=<h>]
+    # canonical (markers.py stamp): // ASM-verified: v1.6.1 Skeleton::BuildArrays @0x0023b6f0 hash=<16 hex>
+    # legacy: // ASM-verified: 2026-06-18 v1.6.1 Skeleton::BuildArrays @ 0x0023b6f0 (asm-inspector)
     (
         "ASM-verified",
         re.compile(
             r'ASM-verified:\s+'
-            r'(?P<date>\S+)\s+'
+            r'(?:(?P<date>(?!v1\.6\.1)\S+)\s+)?'
             r'(?P<ver>v1\.6\.1)\s+'
             r'(?P<sym>[A-Za-z_][^\s@]+?)\s+'
             r'@\s*(?P<addr>' + _HEX_ADDR + r')'

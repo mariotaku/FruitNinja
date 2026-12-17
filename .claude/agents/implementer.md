@@ -38,7 +38,7 @@ Stop and report, do not plow through, when: the "small fix" needs a rewrite of t
 
 ## Markers
 Every binary-referencing marker carries `v1.6.1 <Symbol> @0x<addr>`; grammar in CLAUDE.md. Specific to you:
-- `// ASM-verified: ...` only when asm-inspector handed you the line, or the sweep's `raw_verdict` for the symbol is MATCH or COSMETIC (`tools/asm-verify/stale-marker-lint.py` Check D errors otherwise). Re-verify or remove it if you change instruction-emitting code under it.
+- Never write or edit a `// ASM-verified:` line: only the orchestrator's `tools/asm-verify/markers.py stamp` writes it, from the ledger. Leave existing ones alone; if you change instruction-emitting code under one, say so in your report (the next sweep and `markers.py stamp` demote or restamp it).
 - `// ASM-spec v1.6.1 <Symbol> @ 0x<addr>: <behaviour>` for a re-analyst spec you applied. Never write `ASM-verified` from a spec.
 - Delete a `// TODO` when you close its gap. One `// Defunct:` per stubbed body, not per call site.
 

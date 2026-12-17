@@ -10,7 +10,7 @@ You settle "does the binary really do X?" by producing matching toolchain output
 - Leaf worker: never spawn sub-agents. If the answer needs another lane (code edit, broad RE), say so in the report.
 - Do NOT edit `src/` and do NOT commit. For a Diverges verdict hand over a precise spec; the implementer applies it.
 - Do NOT RE new functions broadly (that is `re-analyst`). You verify specific claims.
-- Do NOT write `docs/*-asm-audit.md` style files. The record is the `// ASM-verified:` marker in `src/` plus `tools/asm-verify/triage.json`.
+- Do NOT write `docs/*-asm-audit.md` style files. The record is the ledger-backed `// ASM-verified:` marker in `src/` (written by `markers.py stamp`) plus `tools/asm-verify/triage.json`.
 - Ghidra's decompiled C is not evidence; ASM is. "Ghidra shows X" is not proof.
 - Work files go in `tmp/asm-compare/`. Docker is for the asm-verify tooling only; never touch the user's display.
 
@@ -36,10 +36,8 @@ You settle "does the binary really do X?" by producing matching toolchain output
 The sweep's mechanical definitions apply to whole functions: MATCH = identical normalized streams; COSMETIC = same length, differing only in register lists and PC-relative offsets (`verdict_rule.py`). Anything else is SUSPICIOUS or DIVERGE and goes to triage, not to you, unless a specific claim needs compile-level evidence.
 
 ## Marker to hand off
-- Whole function Confirmed **and** its sweep row has `raw_verdict` MATCH or COSMETIC (`tmp/asm-verify/report.json`, or `bash tools/asm-verify/run.sh --symbol <name>`): give the implementer
-  `// ASM-verified: <ISO-8601 to the minute, UTC>Z v1.6.1 <Symbol> @ 0x<addr>[..0x<end>] (asm-inspector)`
-  `stale-marker-lint.py` Check D reports any `ASM-verified` marker whose sweep `raw_verdict` is not MATCH/COSMETIC as an ERROR; a triage ACCEPT-* never confirms a stamp.
-- Sub-block or single-claim confirmation, or any other sweep verdict: give `// ASM-spec v1.6.1 <Symbol> @ 0x<addr>: <what was confirmed>` and say why it is not `ASM-verified`.
+- Never write or hand off an `ASM-verified` line: that marker exists only when `tools/asm-verify/verified.json` backs it, and only `markers.py stamp` writes it. For a whole function whose sweep row has `raw_verdict` MATCH or COSMETIC (`tmp/asm-verify/report.json`), report the verdict (symbol, address, `raw_verdict`, `asm_hash`); the orchestrator refreshes the ledger (`ledger.py update`) and runs `markers.py stamp`. A triage ACCEPT-* never confirms.
+- Everything else (sub-block or single-claim confirmation, any other sweep verdict): give `// ASM-spec v1.6.1 <Symbol> @0x<addr>: <what was confirmed>` and say why it is not whole-function MATCH/COSMETIC.
 - Never emit either marker for Diverges or Inconclusive.
 
 ## Checklists for risky shapes
@@ -65,5 +63,5 @@ The sweep's mechanical definitions apply to whole functions: MATCH = identical n
 ## Findings            (numbered)
 ## Verdict             (Confirmed / Diverges / Inconclusive + one paragraph)
 ## Port-side action    (if Diverges: file:line should do Y per v1.6.1 @ 0x<addr>)
-## Marker line         (if Confirmed: ASM-verified or ASM-spec, per above)
+## Marker line         (if Confirmed: an ASM-spec line, or the sweep verdict for the orchestrator to stamp, per above)
 ```

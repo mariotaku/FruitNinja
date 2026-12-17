@@ -214,7 +214,24 @@ streams exactly), so it needs no re-sweep; it enriches each row with
 `pairing_suspect` while preserving the report's mtime, which is the freshness
 signal the other audits compare against `git log -1 -- src`.
 
+## ASM-verified ledger (`ledger.py`, `markers.py`)
+
+An `// ASM-verified:` marker is valid only if the committed ledger `verified.json` backs it. Canonical form, written only by `markers.py stamp`:
+
+```
+// ASM-verified: v1.6.1 <Symbol> @0x<addr8> hash=<asm_hash16>
+```
+
+- **Ledger** (`verified.json`): written only by `python3 tools/asm-verify/ledger.py update --report <report.json>`. Entries (keyed by mangled symbol: demangled `name`, Ghidra `addr`, `asm_hash`, `raw_verdict`) exist only for rows whose machine `raw_verdict` is MATCH or COSMETIC. The header `sweep` is a hash of `asm-verify.py`, `verdict_rule.py`, `operand_resolve.py`, `forwarder_rule.py`; editing any of them invalidates the ledger until a new full sweep is ingested.
+- **Full vs partial**: `report.json` records the `--filter` glob of its run. `null` = whole manifest: the ledger is replaced. A glob (`--class` / `--symbol` / `--filter`): symbols in the report are replaced or removed, the rest kept. A report with no `filter` key needs `--full` or `--partial`; a flag that contradicts the report is refused.
+- **`markers.py stamp [--dry-run]`**: backed marker -> canonical form with the current hash; unbacked -> demoted to `// ASM-spec v1.6.1 <Symbol> @0x<addr>: (was ASM-verified; ...)`; unparsable (ranges, several symbols, no address) -> untouched and listed. Idempotent. To promote an `ASM-spec`, write `// ASM-verified: v1.6.1 <Symbol> @0x<addr>` (no hash) and stamp.
+- **`markers.py check`** (CI, `.github/workflows/markers.yml`; stdlib only): every marker must parse, carry `hash=`, and match a ledger entry on address, symbol name and hash with verdict MATCH/COSMETIC; the ledger's sweep id must match the scripts. Output: summary on stdout, `tmp/markers/check.json`.
+- **After a sweep**: `bash tools/asm-verify/run.sh` -> `python3 tools/asm-verify/ledger.py update --report tmp/asm-verify/report.json` -> `python3 tools/asm-verify/markers.py stamp` -> commit `verified.json` + `src/`. Scoped run: same with `report.scoped.json`.
+- Tests: `python3 -m unittest discover tools/asm-verify/tests`.
+
 ## ASM-verified marker corroboration (`stale-marker-lint.py` Check D)
+
+Check D is the live cross-check against a fresh sweep report (it also covers address/name staleness); the ledger is the committed gate.
 
 A `// ASM-verified:` marker is written by the same agent that benefits from it
 and **nothing recomputes it**. Check D makes the sweep recompute it: every

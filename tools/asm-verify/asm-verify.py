@@ -654,7 +654,7 @@ def triage_counts(results: list[dict]) -> list:
     return out
 
 
-def write_report(results: list[dict]) -> pathlib.Path:
+def write_report(results: list[dict], scope_filter=None) -> pathlib.Path:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     out = OUT_DIR / "report.md"
     lines = ["# asm-verify report", ""]
@@ -729,6 +729,9 @@ def write_report(results: list[dict]) -> pathlib.Path:
         })
     json_out.write_text(json.dumps({
         "resolve_operands": _resolve_enabled(),
+        # --filter glob this run was scoped to (None = whole manifest). Read by
+        # ledger.py update to tell a partial sweep (merge) from a full one.
+        "filter": scope_filter,
         "symbols": json_payload,
     }, indent=2))
     return out
@@ -862,7 +865,7 @@ def main():
     # Apply sticky triage decisions before rendering the report.
     results = apply_triage(results, triage)
 
-    out = write_report(results)
+    out = write_report(results, scope_filter=args.filter)
     try:
         out_disp = out.relative_to(PROJECT_ROOT).as_posix()
     except ValueError:

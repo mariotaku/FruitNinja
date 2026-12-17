@@ -102,7 +102,7 @@ The port treats **source code as the canonical RE record**:
 - Struct layouts live in headers (`src/**/*.h`).
 - Function logic lives in `.cpp`.
 - Each unimplemented sub-block carries a `// TODO: v1.6.1 0x<addr> (<Symbol>) — <gap>` comment that **is the spec** for that gap.
-- `// ASM-verified: <ISO-time UTC> v1.6.1 <Symbol> @ 0x<addr> (asm-inspector)` markers list functions ASM-checked against the binary.
+- `// ASM-verified: v1.6.1 <Symbol> @0x<addr> hash=<asm_hash>` markers list functions whose whole body the asm-verify sweep proved MATCH/COSMETIC (ledger-backed; see the comment grammar below).
 - `// DIFFERS: original = X from DAT_addr (v1.6.1 <Symbol> @0x<addr>), using Y because <reason>` flags deliberate deviations.
 
 This replaces the prior practice of authoring large `docs/*-deep-re.md` / `docs/structs/*.md` / per-class narratives. Those have been removed; only a small reference set survives — file formats, init order, coordinate convention, intentional-skip lists, toolchain provenance.
@@ -139,7 +139,7 @@ Specialised agents handle distinct phases of the RE+port workflow. **Each agent 
 - `re-analyst` returns a report; it does NOT edit `src/` and does NOT author narrative docs.
 - `implementer` reads source-side specs (`// TODO` / `// ASM-verified` / `// DIFFERS`) plus the small load-bearing reference doc set; **must not RE new functions** — if the source-side spec is incomplete, return a list of gaps so the user can dispatch `re-analyst` again.
 - `doc-writer` updates only the load-bearing reference doc whitelist (see `doc-writer.md`). Does not RE, does not write code.
-- `asm-inspector` does not edit `src/`; hands off a precise spec + `// ASM-verified:` marker line when verdict is Confirmed.
+- `asm-inspector` does not edit `src/`; hands off a precise spec (as `ASM-spec`) and its verdict; the orchestrator refreshes the ledger and runs `markers.py stamp`.
 
 **Dispatch granularity:**
 - When a request involves multiple distinct items (e.g. "verify Fruit, Bomb, MenuButton"; "RE these 5 functions"; "fix these 3 bugs"), prefer **subdividing into multiple agent calls** rather than packing everything into one. Smaller scopes return faster and give the user real progress milestones (1-of-N done is visible) instead of an opaque long-running blob.
@@ -157,7 +157,7 @@ Specialised agents handle distinct phases of the RE+port workflow. **Each agent 
 - **LOG_* macros need no individual gates.** The cross-build defines `__bada__`, which makes `LOG_INFO`/`LOG_DEBUG`/`LOG_ERROR`/`LOG_WARN` expand to `((void)0)` (see `src/debug/Logger.h` lines 24-30). Individual `#ifndef __bada__` guards around LOG calls are redundant for cross-build scores. Do not add new ones; remove existing ones when working on the containing function.
 - **Source-side comment grammar** (greppable, load-bearing). **Every binary-referencing marker MUST carry the binary VERSION + the SYMBOL name + the ADDRESS** — e.g. `v1.6.1 MenuButton::Update @0x0019a860`. A marker that cites an address but **no version is treated as OUTDATED** (presumed stale v1.5.x — the port migrated v1.5.1→v1.6.1 and most addresses moved; this has repeatedly misled RE); re-verify it against the v1.6.1 binary before trusting the address. **When you finish verifying/porting a function, update its marker to the `v1.6.1 <Symbol> @0x<addr>` form.**
   - `// TODO: v1.6.1 0x<addr> (<Symbol>) — <gap>` — unimplemented sub-block; the comment is the canonical spec for that gap. Delete the line when you close the gap. (Version-less / old-address TODOs are suspect — confirm against v1.6.1.)
-  - `// ASM-verified: <ISO-time UTC> v1.6.1 <Symbol> @ 0x<addr> (asm-inspector)` — confirmed by ASM diff. Inventory: `grep -rn 'ASM-verified:' src/`.
+  - `// ASM-verified: v1.6.1 <Symbol> @0x<addr> hash=<asm_hash>` — the sweep's `raw_verdict` for this symbol is MATCH/COSMETIC and `tools/asm-verify/verified.json` holds the same address, symbol and hash. Written only by `tools/asm-verify/markers.py stamp` from that ledger (the orchestrator promotes a marker by writing it without `hash=` and running stamp); agents write `ASM-spec`, never `ASM-verified`. `markers.py check` (CI) fails on any marker the ledger does not back. See `tools/asm-verify/README.md`.
   - `// ASM-spec v1.6.1 <Symbol> @ 0x<addr>: <behaviour>` — RE'd spec pasted by the implementer (not yet ASM-diffed).
   - `// DIFFERS: original = X from DAT_addr (v1.6.1 <Symbol> @0x<addr>), using Y because <reason>` — deliberate deviation.
   - `// Defunct: <subsystem> — no-op stub; v1.6.1 <Symbol> @ 0x<addr>` — feature is permanently dead (online services, P2P MP, etc.) but the call shape and class layout are preserved per the "stub-don't-skip" policy. Inventory: `grep -rn 'Defunct:' src/`.
