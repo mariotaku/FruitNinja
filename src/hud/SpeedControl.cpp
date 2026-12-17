@@ -123,7 +123,7 @@ void SpeedControl::Update(float dt) {
         s_PulseTriggerPending = false;
     }
 
-    // ASM-verified: 2026-05-20 v1.6.1 SpeedControl::Update @0x001b8290 (re-analyst)
+    // ASM-spec v1.6.1 SpeedControl::Update @0x001b8290: (was ASM-verified; not confirmed by the asm-verify sweep)
     // Gate reads game_work+0x02 = bM_Mode, NOT +0x05 = bM_bPaused.
     // Wrong gate caused Arcade-entry white-line flash: bM_bPaused=1
     // at Arcade start, port returned early, default opaque-white m_DrawColour
@@ -212,7 +212,7 @@ void SpeedControl::Update(float dt) {
             Mortar::Delegate1<bool, Mortar::MortarSound*> loopCb =
                 Mortar::Delegate1<bool, Mortar::MortarSound*>::Make(
                     this, &SpeedControl::SoundNeedsLooping);
-            // ASM-verified: 2026-05-18 v1.6.1 SpeedControl::Update @0x001b8290 (re-analyst)
+            // ASM-spec v1.6.1 SpeedControl::Update @0x001b8290: (was ASM-verified; not confirmed by the asm-verify sweep)
             m_pSound = gs->SFXPlay(kStreamSfx, m_SoundVolume, 0.0f, loopCb);
         }
         if (m_pSound) {

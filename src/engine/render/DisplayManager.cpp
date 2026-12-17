@@ -149,7 +149,7 @@ void DisplayManager::SetLightDirection(_Vector3<float> dir) {
     m_lightDirection = dir;
 }
 
-// ASM-verified: 2026-07-15T09:12Z v1.6.1 Mortar::DisplayManager::SetTextureOverloadPrefix @ 0x0011eba4 (asm-inspector)
+// ASM-spec v1.6.1 Mortar::DisplayManager::SetTextureOverloadPrefix @0x0011eba4: (was ASM-verified; not confirmed by the asm-verify sweep)
 // Body: AlternativeTextureLoader::Prefix.Set(prefix); Texture::UseAlternativeTextureLoader
 // = (prefix.Length() != 0). Writes the GLOBAL Prefix, not the instance field.
 void DisplayManager::SetTextureOverloadPrefix(const Mortar::AsciiString& prefix) {
@@ -177,7 +177,7 @@ GLenum DisplayManager::GetPlatformWrapT() {
 // Binary @ 0x0019da38 -- DisplayManager::Destroy is a single `bx lr` (empty
 // no-op). The Bada build had no GL/platform display state to release here, so
 // the faithful port body is empty.
-// ASM-verified: 2026-06-07T00:00Z v1.6.1 binary @ 0x0019da38 (asm-inspector)
+// ASM-spec v1.6.1 binary @0x0019da38: (was ASM-verified; not confirmed by the asm-verify sweep)
 void DisplayManager::Destroy() {}
 
 // ASM-spec v1.6.1 Mortar::DisplayManagerBada::GetAspectWvH @0x25695c (vtable slot 17)

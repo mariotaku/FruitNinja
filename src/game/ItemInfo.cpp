@@ -33,7 +33,7 @@ int ParseItemType(const char* str) {
 // ItemInfo
 // -----------------------------------------------------------------------
 
-// ASM-verified: 2026-06-20T00:00Z v1.6.1 ItemInfo::ItemInfo @ 0x0013a714 (asm-inspector)
+// ASM-spec v1.6.1 ItemInfo::ItemInfo @0x0013a714: (was ASM-verified; not confirmed by the asm-verify sweep)
 // ItemInfo::ItemInfo ctor @ 0x0013a714 (thunk 0x001145a0)
 ItemInfo::ItemInfo()
     : m_pName(nullptr)
@@ -268,7 +268,7 @@ void SlashSoundMods::Update(float dt) {
 }
 
 // SlashSoundMods::GetNextSound @ 0x00139630
-// ASM-verified: 2026-05-20 v1.6.1 SlashSoundMods::GetNextSound @ 0x00139630 (asm-inspector)
+// ASM-spec v1.6.1 SlashSoundMods::GetNextSound @0x00139630: (was ASM-verified; not confirmed by the asm-verify sweep)
 int SlashSoundMods::GetNextSound() {
     if (!m_SoundNames || m_SoundCount <= 0) return -1;
     if (m_SoundCount == 1) return 0;
@@ -412,7 +412,7 @@ extern int ParseSlashModColourType(const char* str);
 // SlashModInfo
 // -----------------------------------------------------------------------
 
-// ASM-verified: 2026-06-20T00:00Z v1.6.1 SlashModInfo::SlashModInfo @ 0x0013ae78 (asm-inspector)
+// ASM-spec v1.6.1 SlashModInfo::SlashModInfo @0x0013ae78: (was ASM-verified; not confirmed by the asm-verify sweep)
 // SlashModInfo ctor @ 0x0013ae78
 SlashModInfo::SlashModInfo()
     : ItemInfo()

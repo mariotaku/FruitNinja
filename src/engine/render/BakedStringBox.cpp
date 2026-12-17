@@ -811,7 +811,7 @@ void BakedStringBox::SetStroke(float width, Colour c0, Colour c1, Colour c2) {
     }
 }
 
-// ASM-verified: 2026-06-29 v1.6.1 RebuildAlignments @0x00245c78 (asm-inspector + runtime HLE):
+// ASM-spec v1.6.1 RebuildAlignments @0x00245c78: (was ASM-verified; not confirmed by the asm-verify sweep)
 // single-line center-V takes the *else* sub-branch @0x00245e74 (FontInterface::GetInstance()[0]=0x48!=0
 // at runtime; the metric-based if-branch @0x00245d74 is dead code). baselineY = -boxH*0.5 - (fontSize+4.0)*0.5
 // Pure stateless vertical baseline computation. See BakedStringBox.h ComputeBaselineY doc for formulas.
@@ -824,12 +824,12 @@ float BakedStringBox::ComputeBaselineY(int align, int nLines, int lineIdx,
     const int vertAlign = align & 0xc;
     if (vertAlign == 0xc) {
         if (nLines == 1) {
-            // ASM-verified: 2026-06-29 v1.6.1 RebuildAlignments @0x00245c78 (asm-inspector + runtime HLE):
+            // ASM-spec v1.6.1 RebuildAlignments @0x00245c78: (was ASM-verified; not confirmed by the asm-verify sweep)
             // single-line center-V else-branch @0x00245e74 -- metric-independent.
             // VFP const 4.0 = 0x40800000.
             return -boxH * 0.5f - (fontSize + 4.0f) * 0.5f;
         } else {
-            // ASM-verified: 2026-06-29T00:00Z v1.6.1 Mortar::BakedStringBox::RebuildAlignments @0x00245c78 (asm-inspector)
+            // ASM-spec v1.6.1 Mortar::BakedStringBox::RebuildAlignments @0x00245c78: (was ASM-verified; not confirmed by the asm-verify sweep)
             // multi-line center-V per line i: (lineH*nLines)*0.5 - lineH*0.5 - boxH*0.5 - maxSpan*0.5 - i*lineH
             // binary descent term (pBVar11) evaluates to 0 -- no minDescent subtracted here.
             return (step * (float)nLines) * 0.5f - step * 0.5f - boxH * 0.5f

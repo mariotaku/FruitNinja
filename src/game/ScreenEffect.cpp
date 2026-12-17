@@ -533,7 +533,8 @@ void ScreenEffect::Activate() {
         img.m_pHudCtrl    = ctrl;
         img.m_CurrentVis  = 0.0f;
 
-        // ASM-verified: 2026-07-26T00:00Z v1.6.1 ScreenEffect::Activate @ 0x00149174..0x00149194 (asm-inspector)
+        // ASM-spec v1.6.1 ScreenEffect::Activate @0x00149174: (was ASM-verified; not confirmed by the asm-verify sweep)
+        // (prior marker note: (range 0x00149174..0x00149194) (asm-inspector))
         // HUD null -> zero the breadcrumb byte (strbeq, r0 is 0 in that arm) and
         // skip the add; otherwise AddControl and leave the flag at its ctor
         // default of 1. The binary never writes m_bAddedToHUD = true here, and

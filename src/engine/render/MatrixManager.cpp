@@ -26,7 +26,8 @@ MatrixManager::MatrixManager()
 // in practice but the vtable slots must exist.
 MatrixManager::~MatrixManager() {}
 
-// ASM-verified: 2026-05-09 v1.6.1 binary @ 0x0019e280..0x0019e2a9 (asm-inspector)
+// ASM-spec v1.6.1 binary @0x0019e280: (was ASM-verified; not confirmed by the asm-verify sweep)
+// (prior marker note: (range 0x0019e280..0x0019e2a9) (asm-inspector))
 void MatrixManager::ResetAllStacks() {
     m_Projection.Reset();
     m_View.Reset();
@@ -34,7 +35,8 @@ void MatrixManager::ResetAllStacks() {
     m_Texture.Reset();
 }
 
-// ASM-verified: 2026-05-09 v1.6.1 binary @ 0x0019e5a4..0x0019e5cb + OrthoW body
+// ASM-spec v1.6.1 binary @0x0019e5a4: (was ASM-verified; not confirmed by the asm-verify sweep)
+// (prior marker note: (range 0x0019e5a4..0x0019e5cb) + OrthoW body)
 // @ 0x0019e7a8..0x0019e829 (asm-inspector). Arg order (top, bottom, left,
 // right, near, far) is genuinely non-standard for glOrtho. Verified via
 // callee-body trace: s0->top, s1->bottom, s2->left, s3->right, s4->near,

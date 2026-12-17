@@ -103,7 +103,7 @@ void MortarSound::Stop(float /*fadeTime*/) {
     }
 }
 
-// ASM-verified: 2026-07-26T04:30Z v1.6.1 MortarSound::SetVolume @ 0x00230228 (asm-inspector)
+// ASM-spec v1.6.1 MortarSound::SetVolume @0x00230228: (was ASM-verified; not confirmed by the asm-verify sweep)
 // vol is a GAIN, not an attenuation: `s15 = vol * 255.0f` (pool @0x00230278 = 255.0f),
 // `vcvt.u32.f32`, `uxtb`, tail-call MAMAudioController::SetSoundVolume(handle, byte).
 // 0.0 -> byte 0 -> silent; 1.0 -> 255 -> full.
@@ -148,7 +148,7 @@ void MortarSound::Load(const char* name) {
     InternalLoad(name);
 }
 
-// ASM-verified: 2026-05-18 v1.6.1 Mortar::MortarSound::InternalLoad @ 0x002301d0 (re-analyst)
+// ASM-spec v1.6.1 Mortar::MortarSound::InternalLoad @0x002301d0: (was ASM-verified; not confirmed by the asm-verify sweep)
 // Calling InternalLoad on an actively-playing sound silently stops it
 // because InternalDestroy calls Stop(0) and zeros m_Handle before m_Name is replaced.
 void MortarSound::InternalLoad(const char* name) {
@@ -158,7 +158,7 @@ void MortarSound::InternalLoad(const char* name) {
     memcpy(m_Name, name, n);
 }
 
-// ASM-verified: 2026-05-18 v1.6.1 Mortar::MortarSound::IsReady @ 0x002302bc (re-analyst)
+// ASM-verified: v1.6.1 Mortar::MortarSound::IsReady @0x002302bc hash=f7e4e67847e0867a
 // Note: binary is a no-op stub; loads complete synchronously.
 bool MortarSound::IsReady() {
     if (m_Handle == 0) m_State = 0;

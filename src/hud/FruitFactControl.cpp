@@ -100,7 +100,8 @@ FruitFactControl::~FruitFactControl() {
 void FruitFactControl::Init() {
     // Binary @ 0x0017160c: save m_PageFlag, clear it to 0, run Init body,
     // restore m_PageFlag, then call HUDControl::Init.
-    // ASM-verified: v1.6.1 FruitFactControl::Init @0x0017160c -- save/restore +0x9C
+    // ASM-spec v1.6.1 FruitFactControl::Init @0x0017160c: (was ASM-verified; not confirmed by the asm-verify sweep)
+    // (prior marker note: -- save/restore +0x9C)
     int saved = m_PageFlag;
     m_PageFlag = 0;
 
@@ -132,7 +133,8 @@ void FruitFactControl::Init() {
     }
 
     // 5. Set the fact offset Vec3.
-    // ASM-verified: v1.6.1 FruitFactControl @ 0x0017160c -- Init sets m_FactOffset = Vec3(-69,53,0)
+    // ASM-spec v1.6.1 FruitFactControl @0x0017160c: (was ASM-verified; not confirmed by the asm-verify sweep)
+    // (prior marker note: -- Init sets m_FactOffset = Vec3(-69,53,0))
     m_FactOffset = _Vector3<float>(-69.0f, 53.0f, 0.0f);
 
     // 6. Combo-mode seed: if game session state+4 == 3 (Zen combo mode).
@@ -148,7 +150,8 @@ void FruitFactControl::Init() {
     }
 
     // 7. Snapshot game mode.
-    // ASM-verified: v1.6.1 FruitFactControl @ 0x0017160c -- strb gameMode -> [this+0xA8]
+    // ASM-spec v1.6.1 FruitFactControl @0x0017160c: (was ASM-verified; not confirmed by the asm-verify sweep)
+    // (prior marker note: -- strb gameMode -> [this+0xA8])
     m_GameStateSnapshot = (uint8_t)game_work.gameMode;
 
     // 8. Seed current fact string.
@@ -173,7 +176,8 @@ void FruitFactControl::Init() {
     m_LayerFlags = 0x80;
 
     // 12. Restore m_PageFlag then call base Init.
-    // ASM-verified: v1.6.1 FruitFactControl::Init @0x0017160c -- restore this+0x9C, then HUDControl::Init
+    // ASM-spec v1.6.1 FruitFactControl::Init @0x0017160c: (was ASM-verified; not confirmed by the asm-verify sweep)
+    // (prior marker note: -- restore this+0x9C, then HUDControl::Init)
     m_PageFlag = saved;
     HUDControl::Init();
 }

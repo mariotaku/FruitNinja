@@ -8,7 +8,7 @@ static const uint64_t kDefaultSeed  = 0x00000000DEADBEEFULL;
 static const uint64_t kMultiplier   = 0x5D588B656C078965ULL; // Knuth MMIX LCG
 static const uint64_t kIncrement    = 0x0000000000269EC3ULL;
 
-// ASM-verified: 2026-05-06T13:42 v1.6.1 Math::Random::Random() @ 0x00242074 (asm-inspector)
+// ASM-spec v1.6.1 Math::Random::Random() @0x00242074: (was ASM-verified; not confirmed by the asm-verify sweep)
 // DEADBEEF seed / 0x5D588B656C078965 multiplier / 0x269EC3 increment all confirmed.
 Random::Random()
     : m_State(kDefaultSeed)
@@ -32,7 +32,8 @@ void Random::Seed(uint32_t seed) {
     FN_TRACE("rngseed", "src=%c seed=%u", this == &g_Random ? 'g' : 'w', (unsigned int)seed);
 }
 
-// ASM-verified: 2026-06-19T00:00Z v1.6.1 Math::Random::Rand32 @ 0x00121c2c..0x00121c74 (asm-inspector)
+// ASM-spec v1.6.1 Math::Random::Rand32 @0x00121c2c: (was ASM-verified; not confirmed by the asm-verify sweep)
+// (prior marker note: (range 0x00121c2c..0x00121c74) (asm-inspector))
 // gate is max in [1,0xFFFFFFFE]; Rand32(1) returns 0.
 // Binary: add r12,r1,#-1; cmn r12,#3; it ls; umull.ls r2,r3,r1,r3; mov r0,r3
 uint32_t Random::Rand32(uint32_t max) {
@@ -88,7 +89,8 @@ void SeedGlobalRng(uint32_t seed) {
 // binary's literal lo + (hi-lo)*RandF(1.0f) is fine: RandF(scale) is
 // (r/524287)*scale, so multiplication commutativity makes the two forms
 // IEEE-identical and both take exactly one draw.
-// ASM-verified: 2026-07-15T00:00Z v1.6.1 GetRandBetween<float> @ 0x001e2f00..0x001e2f74 (asm-inspector)
+// ASM-spec v1.6.1 GetRandBetween<float> @0x001e2f00: (was ASM-verified; not confirmed by the asm-verify sweep)
+// (prior marker note: (range 0x001e2f00..0x001e2f74) (asm-inspector))
 template<> float GetRandBetween<float>(float lo, float hi, float signFlipProb) {
     float res = lo;
     if (lo != hi) {

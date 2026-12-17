@@ -205,16 +205,16 @@ public:
     PowerUp(PowerUp* src);
 
     // @ 0x00117a44 — returns coin cost if purchaseable, else 0
-    // ASM-verified: 2026-05-18 v1.6.1 binary @ 0x00117a44 (re-analyst)
+    // ASM-spec v1.6.1 binary @0x00117a44: (was ASM-verified; not confirmed by the asm-verify sweep)
     // v1.6.1 PowerUp::Purchaseable @0x0013fe74 -- non-const to match binary ABI/mangling
     int Purchaseable();
 
     // @ 0x00117cdc — walk m_ModList, forward to ScoreModifier::DeferPoints on type==2
-    // ASM-verified: 2026-05-18 v1.6.1 binary @ 0x00117cdc (re-analyst)
+    // ASM-spec v1.6.1 binary @0x00117cdc: (was ASM-verified; not confirmed by the asm-verify sweep)
     void SetDeferedPoints(int points);
 
     // @ 0x00118350 — null-guarded calls to m_pScreenEffect and m_pPurchaseInfo
-    // ASM-verified: 2026-05-18 v1.6.1 binary @ 0x00118350 (re-analyst)
+    // ASM-spec v1.6.1 binary @0x00118350: (was ASM-verified; not confirmed by the asm-verify sweep)
     void UnloadTextures();
 };
 

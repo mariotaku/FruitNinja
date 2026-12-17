@@ -31,7 +31,7 @@ static Mortar::SmartPtr<Mortar::Texture> s_slider;   // thumb
 
 // ---------------------------------------------------------------------------
 // Constructor -- Binary @ 0x001b7474
-// ASM-verified: 2026-07-11T00:00Z v1.6.1 SliderControl::SliderControl @ 0x001b7474 (re-analyst)
+// ASM-spec v1.6.1 SliderControl::SliderControl @0x001b7474: (was ASM-verified; not confirmed by the asm-verify sweep)
 //   Utf8StringIterator ctor on m_Label(+0x9C); Delegate0 ctor on m_OnValueChanged(+0xB8);
 //   size(+0x20); m_FontSize(+0x84); pos(+0x8);
 //   m_TrackWidth (+0x8C) = s_box.width  * size.x;   m_TrackHeight(+0x90) = s_box.height  * size.y;

@@ -119,7 +119,7 @@ public:
     // singleton dtor at atexit — idempotent, safe to call twice.
     void UnLoadAchievementInfo();
 
-    // ASM-verified: 2026-05-18T00:00 v1.6.1 AchievementManager::AchievementExists @ 0x00116ea8 (asm-inspector)
+    // ASM-spec v1.6.1 AchievementManager::AchievementExists @0x00116ea8: (was ASM-verified; not confirmed by the asm-verify sweep)
     // Returns iterator index if hash found, -1 otherwise.
     int  AchievementExists(uint32_t hash);
 

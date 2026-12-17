@@ -96,7 +96,7 @@ void Touch::StateUpdate(TouchState& s) {
 // per-slot state machine via StateUpdate (frees released slots by zeroing
 // extId/touchId on phase==1; promotes phase -1 -> 0; rolls prev <- curr).
 // IMPORTANT: StateUpdate runs on states2 (the LIVE mailbox), not states1.
-// ASM-verified: 2026-05-06T17:00 v1.6.1 Mortar::Touch::_Update @ 0x00242958 (re-analyst)
+// ASM-spec v1.6.1 Mortar::Touch::_Update @0x00242958: (was ASM-verified; not confirmed by the asm-verify sweep)
 // -- re-confirmed on v1.6.1: `add r0,r0,#0xe0` at 0x00242990 then bl Touch::State::Update,
 // loop bound `cmp r5,#0x8`. So r0 = (this + i*0x1c) + 0xe0 = &states2[i],
 // not the copy in states1. Running StateUpdate on states1 (the dead snapshot)

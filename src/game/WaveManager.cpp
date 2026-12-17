@@ -86,7 +86,7 @@ int WaveManager::SplitWords(const char* str, std::vector<std::string>& out) {
             out.push_back(std::string(start, end));
     }
     return (int)out.size();
-    // ASM-verified: 2026-05-18 v1.6.1 binary @ 0x001231d8 (re-analyst)
+    // ASM-spec v1.6.1 binary @0x001231d8: (was ASM-verified; not confirmed by the asm-verify sweep)
 }
 
 // v1.6.1 ParsePlacement @0x001291c0: StringHash(side) vs {BOTTOM,TOP,LEFT,RIGHT,LEFT_RIGHT}.
@@ -303,7 +303,7 @@ void WaveManager::Init() {
             } else if (strcmp(elName, "WaveInfo") == 0) {
                 WAVE_INFO* wi = new WAVE_INFO();
                 wi->m_WaveIndex = waveIndex++;
-                // ASM-verified: 2026-07-06 v1.6.1 WaveInfo::WaveInfo(DefaultWaveInfo*) @0x0012a9f0
+                // ASM-spec v1.6.1 WaveInfo::WaveInfo(DefaultWaveInfo*) @0x0012a9f0: (was ASM-verified; not confirmed by the asm-verify sweep)
                 // (re-analyst): the binary constructs each WaveInfo FROM the per-mode DefaultWaveInfo,
                 // copying ALL <defaults> fields; the XML parse below then overrides per-wave. The port
                 // previously copied only wfe/wfp/pool, so waves without a <NextWaveDelay> child kept the
@@ -667,7 +667,8 @@ void WaveManager::Reset(bool fullReset) {
         m_Random.Seed(Math::g_Random.Rand32(0));
     }
 
-    // ASM-verified: 2026-05-23 v1.6.1 binary @ 0x00125bfe..0x00125c0a (re-analyst).
+    // ASM-spec v1.6.1 binary @0x00125bfe: (was ASM-verified; not confirmed by the asm-verify sweep)
+    // (prior marker note: (range 0x00125bfe..0x00125c0a) (re-analyst).)
     // Reset prologue: load arcade powerup textures unconditionally on every
     // Reset when gameMode == ARCADE, independent of fullReset. This is the
     // ONLY path that loads ScreenEffect / EffectImage textures during normal
@@ -847,7 +848,8 @@ void WaveManager::Resume() {
     // m_ComboTimer <- sd+0x100 (combo timer snapshot).
     // m_ColdTimer  <- sd+0x108 (cold-timer snapshot; binary vldr/vstr raw word move).
     m_ComboTimer = sd->m_Speed_P0;
-    m_ColdTimer  = sd->m_Speed_P1;  // ASM-verified: v1.6.1 WaveManager::Resume @0x0012bf58 vldr/vstr -- raw word move
+    m_ColdTimer  = sd->m_Speed_P1;  // ASM-spec v1.6.1 WaveManager::Resume @0x0012bf58: (was ASM-verified; not confirmed by the asm-verify sweep)
+    // (prior marker note: vldr/vstr -- raw word move)
 
     // 3. Restore was-game-over flag.
     game_work.m_bUnsullied = sd->m_bWasGameOver;
@@ -993,7 +995,8 @@ void WaveManager::Resume() {
         // inherited from earlier RE was misleading.
         m_SyncWaveIdx        = sd->m_pCurrentWave_P1;   // saved wave index
         m_ComboTimer         = sd->m_Speed_P0;
-        m_ColdTimer          = sd->m_Speed_P1;  // ASM-verified: v1.6.1 WaveManager::Resume @0x0012bf58 vldr/vstr -- raw word move
+        m_ColdTimer          = sd->m_Speed_P1;  // ASM-spec v1.6.1 WaveManager::Resume @0x0012bf58: (was ASM-verified; not confirmed by the asm-verify sweep)
+        // (prior marker note: vldr/vstr -- raw word move)
         m_WaveActive = 1; m_SyncLocalReady = 1;
         m_SyncRemotePending = 0; m_SyncReceived = 0;
         m_ComboSpeed         = sd->m_Speed_P0_alias;
@@ -1115,10 +1118,12 @@ int WaveManager::SaveWaveInfo(FruitSaveData* sd) {
         sd->m_WaveDelay       = m_NextWaveDelay_P0;
         sd->m_WaveWait        = m_NextWaveDelay_P1;
         sd->m_Speed_P0        = m_ComboSpeed;
-        sd->m_Speed_P1        = m_ColdTimer;  // ASM-verified: v1.6.1 WaveManager::SaveWaveInfo @0x001254b0 vldr/vstr -- raw word move
+        sd->m_Speed_P1        = m_ColdTimer;  // ASM-spec v1.6.1 WaveManager::SaveWaveInfo @0x001254b0: (was ASM-verified; not confirmed by the asm-verify sweep)
+        // (prior marker note: vldr/vstr -- raw word move)
         sd->m_Speed_P0_alias  = m_TargetComboSpeed;
         memcpy(&sd->m_FruitQueue[0], &m_FruitQueue[0], 0x80);
-        // ASM-verified: v1.6.1 WaveManager::SaveWaveInfo @0x001254b0 reads +0x2d0 (m_RecentFruitCount[0]) into save+0x7c.
+        // ASM-spec v1.6.1 WaveManager::SaveWaveInfo @0x001254b0: (was ASM-verified; not confirmed by the asm-verify sweep)
+        // (prior marker note: reads +0x2d0 (m_RecentFruitCount[0]) into save+0x7c.)
         sd->m_FruitQueueCount = m_RecentFruitCount[0];
         return 1;
     }
@@ -1161,7 +1166,8 @@ void WaveManager::NewGame() {
     PowerUpManager::GetInstance()->Reset(true);
 }
 
-// ASM-verified: 2026-06-24 v1.6.1 PowersEnabled @ 0x0011a034 (thunk 0x001069e0) (asm-inspector)
+// ASM-verified: v1.6.1 PowersEnabled @0x0011a034 hash=2ddd1adce4125378
+// (prior marker note: (thunk 0x001069e0) (asm-inspector))
 //   Cross-compile matches binary instruction-for-instruction: ldrb game_work+0x4 == 2, movne/moveq.
 bool PowersEnabled() {
     // Binary: ldrb game_work+0x4 (1-byte gameMode) == 2 (GAME_MODE_ARCADE); no Game::GetInstance guard.
@@ -1357,7 +1363,7 @@ void WaveManager::Update(float dt) {
 // top of UpdateWave; set to 1 in the pre-spawn-timer-ticking branch (when
 // m_NextWaveDelay_P0 > 0); read by the wave-end block to suppress GetNextWave
 // while the pre-spawn delay is still counting down.
-// ASM-verified: 2026-05-10 v1.6.1 binary @ 0x001253b0 / 0x00125928 / 0x0012593e
+// ASM-spec (was ASM-verified; not checkable by markers.py): 2026-05-10 v1.6.1 binary @ 0x001253b0 / 0x00125928 / 0x0012593e
 // (asm-inspector). Without this gate the wave-end block fires GetNextWave
 // every frame the pre-spawn delay is active (no entities yet but timer is
 // ticking), which resets m_NextWaveDelay_P0 -> infinite loop -> first wave never
@@ -1420,7 +1426,7 @@ void WaveManager::UpdateWave(float dt, int playerIdx, int /*unk*/) {
 
                 spawner.m_SpawnTimer -= dt * dtMod;
 
-                // ASM-verified: 2026-07-08 v1.6.1 WaveManager::UpdateWave reroll+pick @0x00125e5c..0x00125f20 (asm-inspector)
+                // ASM-spec (was ASM-verified; not checkable by markers.py): 2026-07-08 v1.6.1 WaveManager::UpdateWave reroll+pick @0x00125e5c..0x00125f20 (asm-inspector)
                 // ASM-spec v1.6.1 WaveManager::UpdateWave @0x00125d7c (pick 0x00125e9c-ebc, reroll-guard 0x00125ec0-edc,
                 // reroll-loop 0x00125ee0-f20): when m_FruitTypeCount>1 and bombs spawned by this spawner this tick
                 // >= half its remaining-count snapshot, reroll while the picked slot is a bomb (-2).
@@ -1457,13 +1463,13 @@ void WaveManager::UpdateWave(float dt, int playerIdx, int /*unk*/) {
                     }
 
                     if (fruitType == -2) {
-                        // ASM-verified: 2026-07-08 v1.6.1 WaveManager::UpdateWave bomb/fruit-chance gates @0x001263f8/0x0012642c (asm-inspector)
+                        // ASM-spec (was ASM-verified; not checkable by markers.py): 2026-07-08 v1.6.1 WaveManager::UpdateWave bomb/fruit-chance gates @0x001263f8/0x0012642c (asm-inspector)
                         // ASM-spec v1.6.1 WaveManager::UpdateWave @0x00125d7c (0x001263f8-14 bomb gate, 0x0012642c-38 fruit gate):
                         // SpawnBomb/SpawnFruit only fire when m_BombChance/m_FruitChance > 0. LATENT on shipped data.
                         if (m_BombChance > 0.0f) SpawnBomb(1, &spawner, playerIdx);
                         bombsThisTick++;
                     } else if (fruitType == -1 || spawner.m_FruitTypeNames[typeIdx] == "1fruit") {
-                        // ASM-verified: 2026-07-08 v1.6.1 WaveManager::UpdateWave 1fruit-divert @0x00125f24..0x00125f58 (asm-inspector)
+                        // ASM-spec (was ASM-verified; not checkable by markers.py): 2026-07-08 v1.6.1 WaveManager::UpdateWave 1fruit-divert @0x00125f24..0x00125f58 (asm-inspector)
                         // ASM-spec v1.6.1 WaveManager::UpdateWave @0x00125d7c (0x00125f24-58): a spawner slot whose NAME
                         // == "1fruit" is diverted into the SAME override/blitz block as the -1 path (its type is already
                         // resolved to one fixed fruit for the whole wave). chosenType seeds from fruitType so a non-firing
@@ -1531,7 +1537,8 @@ void WaveManager::UpdateWave(float dt, int playerIdx, int /*unk*/) {
                                     // entirely -- checked BEFORE those gates, not after.
                                     if (!(po.m_PercentChance > 0 && blitzAdvance != 0)) {
                                         if (po.m_PerWave > 0 && po.m_Counter >= po.m_PerWave) continue;
-                                        // ASM-verified: 2026-05-27 v1.6.1 binary @ 0x00125606..0x00125622 (re-analyst).
+                                        // ASM-spec v1.6.1 binary @0x00125606: (was ASM-verified; not confirmed by the asm-verify sweep)
+                                        // (prior marker note: (range 0x00125606..0x00125622) (re-analyst).)
                                         // Uses m_WaveCount[playerIdx] at binary offset this+0x238+p*4.
                                         if (waveCount >= 0
                                                 && po.m_PerWaveCount > 0
@@ -1614,7 +1621,7 @@ void WaveManager::UpdateWave(float dt, int playerIdx, int /*unk*/) {
                         if (chosenType < 0) {
                             chosenType = Fruit::RandomFruit(false);
                         }
-                        // ASM-verified: 2026-07-08 v1.6.1 WaveManager::UpdateWave bomb/fruit-chance gates @0x001263f8/0x0012642c (asm-inspector)
+                        // ASM-spec (was ASM-verified; not checkable by markers.py): 2026-07-08 v1.6.1 WaveManager::UpdateWave bomb/fruit-chance gates @0x001263f8/0x0012642c (asm-inspector)
                         // ASM-spec v1.6.1 CheckForGlobalProbabilityOveride @0x00123228.
                         GlobalProbabilityOveride* gpo = 0;
                         Mortar::Entity* spawnedGPO = nullptr;
@@ -1640,7 +1647,7 @@ void WaveManager::UpdateWave(float dt, int playerIdx, int /*unk*/) {
                         // fixed/concrete-type direct path also runs CheckForGlobalProbabilityOveride (may rewrite type in place),
                         // not just the -1/override path.
                         int concreteType = fruitType;
-                        // ASM-verified: 2026-07-08 v1.6.1 WaveManager::UpdateWave fixed-type GPO inside fruit-chance gate @0x0012642c..0x00126458 (asm-inspector)
+                        // ASM-spec (was ASM-verified; not checkable by markers.py): 2026-07-08 v1.6.1 WaveManager::UpdateWave fixed-type GPO inside fruit-chance gate @0x0012642c..0x00126458 (asm-inspector)
                         GlobalProbabilityOveride* gpo = 0;
                         Mortar::Entity* spawnedGPO = nullptr;
                         if (m_FruitChance > 0.0f) {
@@ -1744,7 +1751,8 @@ void WaveManager::UpdateComboSpeed(float dtIn) {
     if (!sc) {
         sc = new SpeedControl();
         m_SpeedControl[1] = sc;
-        // ASM-verified: v1.6.1 WaveManager::UpdateComboSpeed @0x001238dc (re-analyst) constructs a
+        // ASM-spec v1.6.1 WaveManager::UpdateComboSpeed @0x001238dc: (was ASM-verified; not confirmed by the asm-verify sweep)
+        // (prior marker note: (re-analyst) constructs a)
         // Delegate1<void, HUDControl*>::QCallee<WaveManager>(this, &DeleteSpeedControl)
         // and stores it into sc->m_RemoveCallback so HUD::Release nulls
         // m_SpeedControl when the control is torn down on GameExit.
@@ -1859,7 +1867,7 @@ void WaveManager::GetNextWave(int playerIdx) {
                        (waveCount <= wi->m_EndScore || wi->m_EndScore == -2);
         if (!inRange) continue;
 
-        // ASM-verified: 2026-07-08 v1.6.1 WaveManager::GetNextWave ExclusiveTag filter @0x001258f4..0x0012592c (asm-inspector)
+        // ASM-spec (was ASM-verified; not checkable by markers.py): 2026-07-08 v1.6.1 WaveManager::GetNextWave ExclusiveTag filter @0x001258f4..0x0012592c (asm-inspector)
         // ASM-spec v1.6.1 WaveManager::GetNextWave @0x0012573c (candidate filter 0x001258f4-2c;
         // comparator 0x00108150 is an unresolved ARM veneer). Defunct on shipped data (see
         // CompareExclusiveTag) -- always matches, kept for candidate-filter parity.
@@ -2016,7 +2024,7 @@ void WaveManager::ClearUnspawned() {
 // IsWaveProcessing — per wave-system-impl.md §4
 // ----------------------------------------------------------------------------
 
-// ASM-verified: 2026-05-22 v1.6.1 WaveManager::IsWaveProcessing @ 0x00123294 (re-analyst).
+// ASM-spec v1.6.1 WaveManager::IsWaveProcessing @0x00123294: (was ASM-verified; not confirmed by the asm-verify sweep)
 // Updated 2026-05-22: restored the entry-flag gate (was incorrectly removed
 // as "invented" -- the binary genuinely has `ldrb r3,[r4,#0x244+p]; cbz r3, ...`
 // at 0x00122a48). Flag is set by Reset (m_WaveActive = 1 for player 0) and
@@ -2336,7 +2344,7 @@ void WaveManager::Draw(int playerIdx) {
     }
 }
 
-// ASM-verified: 2026-05-03 v1.6.1 binary @ 0x001217d4 (re-analyst)
+// ASM-spec v1.6.1 binary @0x001217d4: (was ASM-verified; not confirmed by the asm-verify sweep)
 void WaveManager::DeleteSpeedControl(HUDControl* c) {
     // Binary @ 0x001217d4: ldr from [r0, #0x4] — slot [1] (+0x04), the SpeedControl widget.
     // (Old port comment "slot 0" was the collapse bug; binary checks +0x04, not +0x00.)

@@ -113,7 +113,7 @@ public:
     static Mortar::SmartPtr<Font> Create(const char* path);
 
     // Matches Font_DrawString (0x00198e44).
-    // ASM-verified: 2026-05-09 (asm-inspector) -- second float arg is the
+    // ASM-spec (was ASM-verified; not checkable by markers.py): 2026-05-09 (asm-inspector) -- second float arg is the
     // Y-axis line-pitch divisor on maxWH.y, NOT a word-wrap limit. The
     // prologue does:
     //     maxWH.x /= scale;
@@ -130,7 +130,7 @@ public:
 
     // Binary-shape wrapper @ 0x00199aa0.
     //
-    // ASM-verified: 2026-05-09 (asm-inspector) -- exact arg order so the
+    // ASM-spec (was ASM-verified; not checkable by markers.py): 2026-05-09 (asm-inspector) -- exact arg order so the
     // hard-float ABI lays out as in the binary:
     //   r0 = this
     //   r1 = Utf8StringIterator& (by-reference; binary copies to local)
@@ -195,7 +195,8 @@ public:
 
     CharTemplate* GetCharTemplate(uint32_t cp) const;
 
-    // ASM-verified: 2026-05-09 v1.6.1 binary @ 0x00198528 (re-analyst) -- the
+    // ASM-spec v1.6.1 binary @0x00198528: (was ASM-verified; not confirmed by the asm-verify sweep)
+    // (prior marker note: (re-analyst) -- the)
     // shipped Bada build's GetKerning is a 2-instruction stub:
     //     vldr.32 s0, [pc, #0x4]   ; literal 0.0f
     //     bx      lr

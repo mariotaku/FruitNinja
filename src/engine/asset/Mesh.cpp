@@ -100,7 +100,7 @@ Matrix44 Mesh::GetBoneLocalTransform(unsigned long idx) const {
 // retval ptr to a 24-byte Bounds3D). Computes AABB by transforming each
 // bone's local bounds through its world matrix, then min/max-reducing
 // across all bones. Initial values: +/-1e30 (DAT_00272c8c / DAT_00272c90).
-// ASM-verified: 2026-04-29T00:00Z v1.6.1 binary @ 0x001b07f0 (asm-inspector)
+// ASM-spec v1.6.1 binary @0x001b07f0: (was ASM-verified; not confirmed by the asm-verify sweep)
 Bounds3D Mesh::GetBounds() const {
     Bounds3D out(_Vector3<float>( 1e30f,  1e30f,  1e30f),
                  _Vector3<float>(-1e30f, -1e30f, -1e30f));
@@ -392,14 +392,14 @@ void Mesh::DrawQuadUnCached(Colour colour, float uMin, float uMax, float vMin, f
 }
 
 // Binary @ 0x00240e34
-// ASM-verified: 2026-05-24 v1.6.1 Mesh::DrawTriList @ 0x00240e34 (re-analyst)
+// ASM-spec v1.6.1 Mesh::DrawTriList @0x00240e34: (was ASM-verified; not confirmed by the asm-verify sweep)
 void Mesh::DrawTriList(QUADCUSTOMVERTEX const* verts, long count,
                        bool /*blend*/, DrawEffectContainer* fx, TextureAtlasPage* atlas) {
     DrawTris(verts, count, 4 /*GL_TRIANGLES*/, fx != 0, fx, atlas);
 }
 
 // Binary @ 0x00240e10
-// ASM-verified: 2026-05-24 v1.6.1 Mesh::DrawTriStrip @ 0x00240e10 (re-analyst)
+// ASM-spec v1.6.1 Mesh::DrawTriStrip @0x00240e10: (was ASM-verified; not confirmed by the asm-verify sweep)
 void Mesh::DrawTriStrip(QUADCUSTOMVERTEX const* verts, long count,
                         bool /*blend*/, DrawEffectContainer* fx, TextureAtlasPage* atlas) {
     DrawTris(verts, count, 5 /*GL_TRIANGLE_STRIP*/, fx != 0, fx, atlas);

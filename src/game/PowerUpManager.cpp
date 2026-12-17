@@ -82,7 +82,7 @@ void PowerUpManager::Release() {
     m_ActiveScreenEffects.clear();
 }
 
-// ASM-verified: 2026-06-19T00:00Z v1.6.1 PowerUpManager::SetDefaults @ 0x0013feb8 (asm-inspector)
+// ASM-spec v1.6.1 PowerUpManager::SetDefaults @0x0013feb8: (was ASM-verified; not confirmed by the asm-verify sweep)
 void PowerUpManager::SetDefaults() {
     m_HighestActiveProgress = 0.0f;
     m_StopClockAccum        = 0.0f;
@@ -589,7 +589,7 @@ void PowerUpManager::StopClock(float duration) {
 }
 
 // @ 0x00117c50 — return first active purchasable; set outIt to its position
-// ASM-verified: 2026-05-18 v1.6.1 binary @ 0x00117c50 (re-analyst)
+// ASM-spec v1.6.1 binary @0x00117c50: (was ASM-verified; not confirmed by the asm-verify sweep)
 PowerUp* PowerUpManager::GetFirstPurchasable(std::list<PowerUp*>::iterator& outIt) {
     outIt = m_ActivePowerUps.begin();
     if (outIt == m_ActivePowerUps.end()) return NULL;
@@ -600,7 +600,7 @@ PowerUp* PowerUpManager::GetFirstPurchasable(std::list<PowerUp*>::iterator& outI
 }
 
 // @ 0x00117bf4 — advance it, return next active purchasable
-// ASM-verified: 2026-05-18 v1.6.1 binary @ 0x00117bf4 (re-analyst)
+// ASM-spec v1.6.1 binary @0x00117bf4: (was ASM-verified; not confirmed by the asm-verify sweep)
 PowerUp* PowerUpManager::GetNextPurchasable(std::list<PowerUp*>::iterator& it) {
     ++it;
     if (it == m_ActivePowerUps.end()) return NULL;
@@ -610,7 +610,7 @@ PowerUp* PowerUpManager::GetNextPurchasable(std::list<PowerUp*>::iterator& it) {
     return byHash->second;
 }
 
-// ASM-verified: 2026-05-18 v1.6.1 PowerUpManager::SetAppropriateScoreCallback @ 0x001417c0 (re-analyst)
+// ASM-spec v1.6.1 PowerUpManager::SetAppropriateScoreCallback @0x001417c0: (was ASM-verified; not confirmed by the asm-verify sweep)
 void PowerUpManager::SetAppropriateScoreCallback() {
     for (std::list<PowerUp*>::iterator it = m_ActivePowerUps.begin();
          it != m_ActivePowerUps.end(); ++it) {
@@ -631,7 +631,7 @@ void PowerUpManager::SetAppropriateScoreCallback() {
 }
 
 // @ 0x0011836c — walk m_AllPowerUps and m_ScreenEffectPool, call UnloadTextures
-// ASM-verified: 2026-05-18 v1.6.1 binary @ 0x0011836c (re-analyst)
+// ASM-spec v1.6.1 binary @0x0011836c: (was ASM-verified; not confirmed by the asm-verify sweep)
 void PowerUpManager::UnloadTextures() {
     for (std::map<uint32_t, PowerUp*>::iterator it = m_AllPowerUps.begin();
          it != m_AllPowerUps.end(); ++it) {

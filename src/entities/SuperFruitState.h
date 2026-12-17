@@ -33,7 +33,8 @@ struct SuperFruitState {
     // Binary @ 0x001b9acc. Reads "time"/"hits"/"sliceTime"/"rot" XML attrs.
     void Parse(TiXmlElement* elem);
 
-    // ASM-verified: v1.6.1 SuperFruitState::WriteToElement @0x001b9a10. Binary heap-allocates
+    // ASM-spec v1.6.1 SuperFruitState::WriteToElement @0x001b9a10: (was ASM-verified; not confirmed by the asm-verify sweep)
+    // (prior marker note: . Binary heap-allocates)
     // a new <superFruitState> element (operator_new(0x50) + TiXmlElement ctor), sets attrs
     // ("time"/"hits"/"sliceTime"/"rot"), and returns the TiXmlElement* -- no parameters,
     // this is not a member element.

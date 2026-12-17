@@ -44,7 +44,7 @@ struct _Quaternion {
     // "QuatFromAxisAngle used in Fruit::Update", which Fruit::Update never called.
     // Removed; use CreateFromAxisAngle with a 16-bit angle index instead.
 
-    // ASM-verified: 2026-05-06T00:00 v1.6.1 Matrix33Unit @0x001e3064 / Matrix44Unit @0x001e32cc / Copy33To44 @0x001bf3b8 (asm-inspector)
+    // ASM-spec (was ASM-verified; not checkable by markers.py): 2026-05-06T00:00 v1.6.1 Matrix33Unit @0x001e3064 / Matrix44Unit @0x001e32cc / Copy33To44 @0x001bf3b8 (asm-inspector)
     // (Matrix33Unit + Copy33To44 pipeline collapsed into a single column-major write;
     //  bit-identical 16-float output -- verified against the binary's row-major M[]
     //  followed by the Copy33To44 padding/fill-with-0/1 pattern.)

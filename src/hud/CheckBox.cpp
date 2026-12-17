@@ -23,7 +23,7 @@ Mortar::SmartPtr<Mortar::Texture> CheckBox::s_checked;
 Mortar::SmartPtr<Mortar::Texture> CheckBox::s_unchecked;
 
 // Binary @ 0x00166a10
-// ASM-verified: 2026-07-11T00:00Z v1.6.1 CheckBox::CheckBox(Vec3,Vec3,char const*) @ 0x00166a10 (re-analyst)
+// ASM-spec (was ASM-verified; not checkable by markers.py): 2026-07-11T00:00Z v1.6.1 CheckBox::CheckBox(Vec3,Vec3,char const*) @ 0x00166a10 (re-analyst)
 //   Field writes: m_Label(+0x80)=label, m_Checked(+0x7C)=1, Delegate0 ctor on
 //   m_OnToggle(+0x94), size(+0x20), pos(+0x8), m_TouchId(+0x84)=-1, m_LayerFlags(+0x34)=0x80.
 CheckBox::CheckBox(_Vector3<float> inPos, _Vector3<float> inSize, const char* label)
@@ -41,7 +41,7 @@ CheckBox::CheckBox(_Vector3<float> inPos, _Vector3<float> inSize, const char* la
 }
 
 // Binary @ 0x00166ab8
-// ASM-verified: 2026-07-11T00:00Z v1.6.1 CheckBox::CheckBox(Vec3,Vec3,LocalizedString) @ 0x00166ab8 (re-analyst)
+// ASM-spec v1.6.1 CheckBox::CheckBox(Vec3,Vec3,LocalizedString) @0x00166ab8: (was ASM-verified; not confirmed by the asm-verify sweep)
 //   Resolves the string-table id via GETSTRING_CAST_0(param_4), then duplicates the
 //   char* ctor body inline with the resolved string as m_Label.
 CheckBox::CheckBox(_Vector3<float> inPos, _Vector3<float> inSize, LocalizedString loc)

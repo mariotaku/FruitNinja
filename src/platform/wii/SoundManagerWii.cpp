@@ -863,7 +863,7 @@ void SoundManager::SetSFXVolume(float vol) {
 // SoundManagerSDL.cpp's SyncMutes exactly, plus (Wii-specific) pushes the
 // resulting mute state down to live ASND voices, since ASND has no separate
 // "muted" concept -- silence is expressed as volume 0.
-// ASM-verified: 2026-04-29T00:00Z v1.6.1 Mortar::SyncMutes @ 0x002302e4 (asm-inspector)
+// ASM-spec v1.6.1 Mortar::SyncMutes @0x002302e4: (was ASM-verified; not confirmed by the asm-verify sweep)
 void SoundManager::SyncMutes() {
     bool wasSFXMuted   = s_SFXMuted;
     bool wasMusicMuted = s_MusicMuted;

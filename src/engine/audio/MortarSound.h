@@ -9,7 +9,7 @@ namespace Mortar {
 // Matches original MortarSound (0x10 = 16 bytes)
 // +0x00 vtable, +0x04 m_Name, +0x08 m_Handle, +0x0c m_State
 // vtable @0x002cfcc0. The ctor body confirms the layout above.
-// ASM-verified: 2026-04-29T00:00Z v1.6.1 Mortar::MortarSound::MortarSound @ 0x00230030 (asm-inspector)
+// ASM-spec v1.6.1 Mortar::MortarSound::MortarSound @0x00230030: (was ASM-verified; not confirmed by the asm-verify sweep)
 class MortarSound {
 public:
     char*    m_Name;    // +0x04: heap-allocated sound name; NULL when idle

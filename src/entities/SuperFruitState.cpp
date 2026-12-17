@@ -13,7 +13,8 @@ void SuperFruitState::Parse(TiXmlElement* elem)
     elem->QueryFloatAttribute("rot",       &m_Spin);
 }
 
-// ASM-verified: v1.6.1 SuperFruitState::WriteToElement @0x001b9a10: operator_new(0x50) +
+// ASM-spec v1.6.1 SuperFruitState::WriteToElement @0x001b9a10: (was ASM-verified; not confirmed by the asm-verify sweep)
+// (prior marker note: : operator_new(0x50) +)
 // TiXmlElement::ctor("superFruitState"), SetDoubleAttribute("time", m_Timer),
 // SetAttribute("hits", m_SliceCount), SetDoubleAttribute("sliceTime", m_Lifetime),
 // SetDoubleAttribute("rot", m_Spin), return elem (TiXmlElement*, heap-allocated, no param).

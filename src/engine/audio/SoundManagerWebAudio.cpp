@@ -960,7 +960,7 @@ void SoundManager::SetSFXVolume(float vol) {
 // Binary per channel: muted = (MasterMute || vol < 0.1) -> SetMusicMute / SetSfxMute.
 // MasterMute has no writer (SoundManager::MuteSound @0x00230578 has zero in-binary
 // callers), so the port drops the OR and pushes the result to the JS gain gates.
-// ASM-verified: 2026-04-29T00:00Z v1.6.1 Mortar::SyncMutes @ 0x002302e4 (asm-inspector)
+// ASM-spec v1.6.1 Mortar::SyncMutes @0x002302e4: (was ASM-verified; not confirmed by the asm-verify sweep)
 void SoundManager::SyncMutes() {
     s_SFXMuted   = ((double)s_SFXVolume   < 0.1);
     s_MusicMuted = ((double)s_MusicVolume < 0.1);

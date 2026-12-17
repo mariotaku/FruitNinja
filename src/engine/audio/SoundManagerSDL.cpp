@@ -303,7 +303,7 @@ SoundBuffer* SoundManager::LoadSound(const char* name) {
 
     // hdr[0] = type (1), hdr[1] = sampleRate (16000), hdr[2] = bitDepth (16),
     // hdr[3] = sampleCount, hdr[4] = loop-start sample offset (0 = no loop).
-    // ASM-verified: 2026-07-26T09:09Z v1.6.1 MAMAudioController::LoadSound @ 0x0022f46c (asm-inspector)
+    // ASM-spec v1.6.1 MAMAudioController::LoadSound @0x0022f46c: (was ASM-verified; not confirmed by the asm-verify sweep)
     // Bomb-Fuse hdr[4] = 12736: skip the 0.8s ignition intro, loop the 5.4s
     // burn tail forever. Matches the binary's MAMAudioThread::FillBuffer
     // rewind-to-loopStart behaviour.
@@ -423,7 +423,7 @@ void SoundManager::AudioCallback(void* userdata, uint8_t* stream, int len) {
     SDL_memset(s_MixAccum, 0, sizeof(int32_t) * (size_t)mixSamples);
 
     // Mix each SFX voice.
-    // ASM-verified: 2026-07-26T09:09Z v1.6.1 MAMAudioThread::FillBuffer @ 0x0022f7f0 (asm-inspector)
+    // ASM-spec v1.6.1 MAMAudioThread::FillBuffer @0x0022f7f0: (was ASM-verified; not confirmed by the asm-verify sweep)
     // What the binary does: the per-voice volume byte (voice+0xf) is a pure
     // ON/OFF GATE, never a gain. It is read exactly once, as `cmp r3,#0x5 /
     // bls skip` -- byte <= 5 takes the skip-mix path, byte >= 6 mixes RAW at
@@ -709,7 +709,7 @@ void SoundManager::SFXResume(uint32_t handle) {
 // store, no arithmetic -- exactly as the binary does it. AudioCallback then
 // applies it as a linear gain (the binary applied it as a >5 gate; see the
 // DIFFERS there).
-// ASM-verified: 2026-07-26T09:09Z v1.6.1 MAMAudioThread::SetSoundVolume @ 0x0022f3ec (asm-inspector)
+// ASM-spec v1.6.1 MAMAudioThread::SetSoundVolume @0x0022f3ec: (was ASM-verified; not confirmed by the asm-verify sweep)
 void SoundManager::SFXSetVolume(uint32_t handle, uint8_t vol) {
     if (!m_AudioDevice || handle == 0) return;
 
@@ -898,7 +898,7 @@ void SoundManager::SetSFXVolume(float vol) {
 // The MasterMute byte has NO writer in FruitNinja -- its only setter,
 // SoundManager::MuteSound @0x00230578, has zero in-binary callers -- so the port
 // omits the OR. If MuteSound() is ever ported, OR its result in here.
-// ASM-verified: 2026-04-29T00:00Z v1.6.1 Mortar::SyncMutes @ 0x002302e4 (asm-inspector)
+// ASM-spec v1.6.1 Mortar::SyncMutes @0x002302e4: (was ASM-verified; not confirmed by the asm-verify sweep)
 void SoundManager::SyncMutes() {
     s_SFXMuted   = ((double)s_SFXVolume   < 0.1);
     s_MusicMuted = ((double)s_MusicVolume < 0.1);

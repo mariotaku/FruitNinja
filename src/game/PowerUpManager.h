@@ -202,20 +202,20 @@ private:
 
 public:
     // @ 0x00117c50 — iterator-style walk: returns first purchasable, sets outIt
-    // ASM-verified: 2026-05-18 v1.6.1 binary @ 0x00117c50 (re-analyst)
+    // ASM-spec v1.6.1 binary @0x00117c50: (was ASM-verified; not confirmed by the asm-verify sweep)
     PowerUp* GetFirstPurchasable(std::list<PowerUp*>::iterator& outIt);
 
     // @ 0x00117bf4 — iterator-style walk: advances it, returns next purchasable
-    // ASM-verified: 2026-05-18 v1.6.1 binary @ 0x00117bf4 (re-analyst)
+    // ASM-spec v1.6.1 binary @0x00117bf4: (was ASM-verified; not confirmed by the asm-verify sweep)
     PowerUp* GetNextPurchasable(std::list<PowerUp*>::iterator& it);
 
     // v1.6.1 PowerUpManager::SetAppropriateScoreCallback @0x001417c0 — bind active
     // ScoreModifier's OnScore delegate or reset to default
-    // ASM-verified: 2026-05-18 v1.6.1 PowerUpManager::SetAppropriateScoreCallback @ 0x001417c0 (re-analyst)
+    // ASM-spec v1.6.1 PowerUpManager::SetAppropriateScoreCallback @0x001417c0: (was ASM-verified; not confirmed by the asm-verify sweep)
     void SetAppropriateScoreCallback();
 
     // @ 0x0011836c — walk m_AllPowerUps and m_ScreenEffectPool, call UnloadTextures on each
-    // ASM-verified: 2026-05-18 v1.6.1 binary @ 0x0011836c (re-analyst)
+    // ASM-spec v1.6.1 binary @0x0011836c: (was ASM-verified; not confirmed by the asm-verify sweep)
     void UnloadTextures();
 };
 

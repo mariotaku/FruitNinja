@@ -43,7 +43,7 @@ static Mortar::FontCacheObjectTTF* GetClassicFactTTFFont() {
 // head/body textures from GameOverScreen's static arrays.
 // Binary: uses GameOverScreen::m_senseiHeads[headIdx] / m_senseiBody[bodyIdx].
 // Port: accesses via GameOverScreen::GetSenseiHeadTex / GetSenseiBodyTex.
-// ASM-verified: v1.6.1 FruitFactClassicFactPage @ 0x00174e30
+// ASM-spec v1.6.1 FruitFactClassicFactPage @0x00174e30: (was ASM-verified; not confirmed by the asm-verify sweep)
 FruitFactClassicFactPage::FruitFactClassicFactPage(
     FruitFactControl* pCtrl, int headIdx, int bodyIdx)
     : FruitFactPage(pCtrl)
@@ -68,7 +68,7 @@ void FruitFactClassicFactPage::Init() {
 
     // ctrl 1: sensei body background slot (binary: m_senseiBody[bodyIdx=0])
     // Binary reads param_3 (bodyIdx) for this first control.
-    // ASM-verified: v1.6.1 FruitFactClassicFactPage @ 0x00174e30
+    // ASM-spec v1.6.1 FruitFactClassicFactPage @0x00174e30: (was ASM-verified; not confirmed by the asm-verify sweep)
     {
         Mortar::SmartPtr<Mortar::Texture> bodyTex =
             GameOverScreen::GetSenseiBodyTex(0);
@@ -81,7 +81,7 @@ void FruitFactClassicFactPage::Init() {
     // ctrl 2: sensei head slot (binary: m_senseiHeads[headIdx=0])
     // Binary reads param_2 (headIdx) for this second control.
     // Position = Vec3(-202, -24, 0) + Vec3(9, 40, 0) = Vec3(-193, 16, 0).
-    // ASM-verified: v1.6.1 FruitFactClassicFactPage @ 0x00174e30
+    // ASM-spec v1.6.1 FruitFactClassicFactPage @0x00174e30: (was ASM-verified; not confirmed by the asm-verify sweep)
     {
         Mortar::SmartPtr<Mortar::Texture> headTex =
             GameOverScreen::GetSenseiHeadTex(0);
@@ -119,7 +119,8 @@ void FruitFactClassicFactPage::DrawOrder(float* /*hudScaleRaw*/, int /*layerMask
         // r2=(1,8,0) (subtrahend); operator+ @0x0013610c then adds local_64=(-86,0,0).
         // (A prior decompile read this as "local_64 - pos", REVERSING the operands,
         // which put the board on the opposite side of its own title/body text.)
-        // ASM-verified: v1.6.1 FruitFactClassicFactPage::DrawOrder @0x00175368 (operator-), @0x00175378 (operator+)
+        // ASM-spec v1.6.1 FruitFactClassicFactPage::DrawOrder @0x00175368: (was ASM-verified; not confirmed by the asm-verify sweep)
+        // (prior marker note: (operator-), @0x00175378 (operator+))
         _Vector3<float> t = pos + _Vector3<float>(-87.0f, -8.0f, 0.0f);
         mm.GetWorldStack().Translate(t);
 

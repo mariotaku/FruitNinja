@@ -379,7 +379,7 @@ private:
 
     // GetKerning: returns g->m_GlyphScale.x -- the baked pen step. IGNORES the
     // next-glyph argument (NOT a kern delta; no FreeType kerning in pen advance).
-    // ASM-verified: 2026-07-09 v1.6.1 Mortar::GlyphTTF::GetKerning @ 0x0024ea78 (asm-inspector)
+    // ASM-spec v1.6.1 Mortar::GlyphTTF::GetKerning @0x0024ea78: (was ASM-verified; not confirmed by the asm-verify sweep)
     // body: vldr s0,[r0,#0x8]; bx lr -- returns m_GlyphScale.x, ignores the pair arg.
     // (called from ApplyFormatting_LeftJustify @0x00247874 / FitStringToWidth @0x00248734).
     float GetKerning(GlyphTTF* g, uint32_t nextCp) const;

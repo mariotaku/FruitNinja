@@ -89,7 +89,7 @@ bool FontCacheObjectTTF::IsValid() const {
 //   char_height_26.6 = trunc(max(0, scaledHeight * m_FontScale * 64.0))
 //   (binary then calls its own Bada IFont cache API with m_CacheSize -- not
 //   FreeType; see SetCharSize below for the port-side FT_Set_Char_Size call)
-// ASM-verified: 2026-06-14T00:00Z v1.6.1 binary @ 0x0024f568,0x002502e0,0x00250470 (asm-inspector)
+// ASM-spec (was ASM-verified; not checkable by markers.py): 2026-06-14T00:00Z v1.6.1 binary @ 0x0024f568,0x002502e0,0x00250470 (asm-inspector)
 static long ComputeCharHeight26_6(float requestedSize,
                                   float globalSizeScale,
                                   float fontScale) {
@@ -350,7 +350,7 @@ const GlyphAtlasEntry* FontCacheObjectTTF::GetGlyph(uint32_t cp, float requested
     entry.width    = (float)glyph.width  * invLogical;
     entry.height   = (float)glyph.height * invLogical;
 
-    // ASM-verified: v1.6.1 RenderGlyph @0x0024f5dc + RenderGlyphMetrics @0x0024fe5c:
+    // ASM-spec (was ASM-verified; not checkable by markers.py): v1.6.1 RenderGlyph @0x0024f5dc + RenderGlyphMetrics @0x0024fe5c:
     //  layoutX = trunc(advance.x/64) - bitmap_left (FT_GlyphSlot +0x40 adv, +0x64 bearingL).
     //  Binary is intentionally tight by bitmap_left/glyph; cellOrigin.x=0 (no re-add). Faithful.
     // layoutY = (horiBearingY - height)/64 (ink bottom, baseline-relative).

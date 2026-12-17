@@ -123,7 +123,8 @@ ScrollingMenu::ScrollingMenu()
 {
     // Binary ctor helper @ 0x0015b2bc writes { -120, +320, +120, -320 } for both
     // outer and inner: [0]=LEFT, [1]=TOP, [2]=RIGHT, [3]=BOTTOM.
-    // ASM-verified: 2026-05-24 v1.6.1 binary @ 0x0015b3b0 ctor (asm-inspector)
+    // ASM-spec v1.6.1 binary @0x0015b3b0: (was ASM-verified; not confirmed by the asm-verify sweep)
+    // (prior marker note: ctor (asm-inspector))
     m_OuterRegion[0] = -120.0f;  // LEFT
     m_OuterRegion[1] =  320.0f;  // TOP
     m_OuterRegion[2] =  120.0f;  // RIGHT
@@ -147,7 +148,8 @@ ScrollingMenu::~ScrollingMenu() {
 // Binary @ 0x001479a0: vstr.32 s0,[r0,#0xa4] then derives 4 fields:
 //   +0xe0 = w*-0.5, +0xe8 = w*0.5, +0xf0 = w*-0.5*1.25, +0xf8 = w*0.5*1.25
 // [0] must be negative (xMin) so Phase-2 TouchInRegion(xMin<=x<=xMax) accepts.
-// ASM-verified: 2026-06-06 v1.6.1 binary @ 0x001479a0 (re-analyst) -- SetWidth: +0xe0=w*-0.5(xMin) +0xe8=w*0.5(xMax) +0xf0=w*-0.5*1.25 +0xf8=w*0.5*1.25; [1]/[3] keep ctor +-320. Region[0]=xMin must be negative so Phase-2 TouchInRegion(xMin<=x<=xMax) accepts.
+// ASM-spec v1.6.1 binary @0x001479a0: (was ASM-verified; not confirmed by the asm-verify sweep)
+// (prior marker note: (re-analyst) -- SetWidth: +0xe0=w*-0.5(xMin) +0xe8=w*0.5(xMax) +0xf0=w*-0.5*1.25 +0xf8=w*0.5*1.25; [1]/[3] keep ctor +-320. Region[0]=xMin must be negative so Phase-2 TouchInRegion(xMin<=x<=xMax) accepts.)
 // Note: port "outer"/"inner" names are functionally swapped vs binary semantics
 // (+0xe0 group is the tighter ACQUIRE region; +0xf0 group is the 1.25x-wider HOLD region).
 // ---------------------------------------------------------------------------
@@ -207,7 +209,7 @@ ScrollingMenuItem* ScrollingMenu::Collide(int touchSlot) {
 // body verbatim (byte-identical ASM) -- no split, no UpdateRealtime, no new
 // members exist there at all.
 // ---------------------------------------------------------------------------
-// ASM-verified: 2026-07-15T02:35Z v1.6.1 ScrollingMenu::Update @ 0x001b03b4 (asm-inspector)
+// ASM-spec v1.6.1 ScrollingMenu::Update @0x001b03b4: (was ASM-verified; not confirmed by the asm-verify sweep)
 void ScrollingMenu::Update(float /*dt*/) {
     using namespace Mortar;
 
@@ -476,7 +478,8 @@ void ScrollingMenu::Update(float /*dt*/) {
         } else if (m_DragTargetIdx == i) {
             // This is the dragged item
             m_ClosestIdx = m_DragTargetIdx;
-            // ASM-verified: 2026-07-25T00:00Z v1.6.1 ScrollingMenu::Update @0x001b098c (asm-inspector) -- drag-target arm refreshes the snap delta every frame (folds to curY-pos.y), same as the closest arm; omitting it froze the delta -> velocity ramp.
+            // ASM-spec v1.6.1 ScrollingMenu::Update @0x001b098c: (was ASM-verified; not confirmed by the asm-verify sweep)
+            // (prior marker note: (asm-inspector) -- drag-target arm refreshes the snap delta every frame (folds to curY-pos.y), same as the closest arm; omitting it froze the delta -> velocity ramp.)
             m_SnapDist = curY - pos.y;
             closestDist = curY - pos.y;
             if (closestDist < 0.0f) closestDist = -closestDist;
@@ -562,7 +565,8 @@ void ScrollingMenu::Update(float /*dt*/) {
     // Binary @ 0x0015bd7c reads +0xa0 at 0x0015bd9e (vldr.32 s13,[r4,#0xa0]):
     //   bottom = field_0xa0 - m_TotalHeight  (SetHeight field minus accumulated item heights)
     //   [bottom, 0] is the valid scroll range; bottom is NEGATIVE when content overflows.
-    // ASM-verified: 2026-06-06 v1.6.1 binary @ 0x0015bd7c (asm-inspector) -- scroll clamp bottom = SetHeight-field(+0xa0) - m_TotalHeight(+0xa8); SetHeight=vtable+0x4c->+0xa0, SetWidth=vtable+0x50->+0xa4, SetItemHeight=vtable+0x54->+0x9c. Shop: SetWidth(290)/SetHeight(80)/SetItemHeight(80).
+    // ASM-spec v1.6.1 binary @0x0015bd7c: (was ASM-verified; not confirmed by the asm-verify sweep)
+    // (prior marker note: (asm-inspector) -- scroll clamp bottom = SetHeight-field(+0xa0) - m_TotalHeight(+0xa8); SetHeight=vtable+0x4c->+0xa0, SetWidth=vtable+0x50->+0xa4, SetItemHeight=vtable+0x54->+0x9c. Shop: SetWidth(290)/SetHeight(80)/SetItemHeight(80).)
     float offset = m_Velocity.y;
     // m_Height = port name for binary +0xa0 (the SetHeight target).
     float totalScrollH = m_Height - m_TotalHeight;
@@ -585,7 +589,8 @@ void ScrollingMenu::Update(float /*dt*/) {
     m_Velocity.y = offset;
 
     // Apply friction to pending velocity again (end-of-phase)
-    // ASM-verified: 2026-05-24 v1.6.1 binary @ 0x0015b744 Phase 7 (re-analyst)
+    // ASM-spec v1.6.1 binary @0x0015b744: (was ASM-verified; not confirmed by the asm-verify sweep)
+    // (prior marker note: Phase 7 (re-analyst))
     Vec3Scale_ScrollMenu(&m_PendingVelocity);
 #endif
 }
@@ -711,7 +716,8 @@ void ScrollingMenu::UpdateRealtime(float dtSeconds) {
             }
         } else if (m_DragTargetIdx == i) {
             m_ClosestIdx = m_DragTargetIdx;
-            // ASM-verified: 2026-07-25T00:00Z v1.6.1 ScrollingMenu::Update @0x001b098c (asm-inspector) -- drag-target arm refreshes the snap delta every frame (folds to curY-pos.y), same as the closest arm; omitting it froze the delta -> velocity ramp.
+            // ASM-spec v1.6.1 ScrollingMenu::Update @0x001b098c: (was ASM-verified; not confirmed by the asm-verify sweep)
+            // (prior marker note: (asm-inspector) -- drag-target arm refreshes the snap delta every frame (folds to curY-pos.y), same as the closest arm; omitting it froze the delta -> velocity ramp.)
             m_SnapDist = curY - pos.y;
             closestDist = curY - pos.y;
             if (closestDist < 0.0f) closestDist = -closestDist;
@@ -783,7 +789,7 @@ ScrollingMenuItem* ScrollingMenu::AddItem(ScrollingMenuItem* item) {
     item->SetParent(this);
     m_Items.push_back(item);
     return item;
-    // ASM-verified: 2026-05-24 v1.6.1 binary @ 0x0015be54 (re-analyst)
+    // ASM-spec v1.6.1 binary @0x0015be54: (was ASM-verified; not confirmed by the asm-verify sweep)
 }
 
 // ---------------------------------------------------------------------------
@@ -861,7 +867,7 @@ ScrollingMenuItem* ScrollingMenu::GetItemClosestToZero() {
 // DIFFERS: original does not Reset world stack between items; port adds
 // world.Reset() because ShopListItem's Draw leaks Scale44 into the next
 // item's first draw call. Fix the leak in ShopListItem to match binary.
-// ASM-verified: 2026-05-24 v1.6.1 binary @ 0x0015af98 (re-analyst)
+// ASM-spec v1.6.1 binary @0x0015af98: (was ASM-verified; not confirmed by the asm-verify sweep)
 // ---------------------------------------------------------------------------
 void ScrollingMenu::Draw(float* /*hudScaleRaw*/) {
     MatrixStack& world = MatrixManager::GetInstance().GetWorldStack();
@@ -881,7 +887,7 @@ void ScrollingMenu::DestroyList() {
     }
     m_Items.clear();
     // Binary does NOT zero m_TotalWidth/m_TotalHeight here.
-    // ASM-verified: 2026-05-24 v1.6.1 binary @ 0x0015afd0 (re-analyst)
+    // ASM-spec v1.6.1 binary @0x0015afd0: (was ASM-verified; not confirmed by the asm-verify sweep)
 }
 
 // ---- Lifecycle methods ported from binary (re-analyst 2026-05-18) ----
@@ -929,7 +935,7 @@ void ScrollingMenu::Reset() {
     m_SnapDist          = 1.0f;
     m_PendingVelocity   = _Vector3<float>(0.0f, 0.0f, 0.0f);
     // Note: binary does NOT clear m_bDragging (+0xc8) in Reset.
-    // ASM-verified: 2026-05-24 v1.6.1 binary @ 0x0015aeb8 (re-analyst)
+    // ASM-spec v1.6.1 binary @0x0015aeb8: (was ASM-verified; not confirmed by the asm-verify sweep)
 #ifndef __bada__
     // Port specific: clear the wheel-servo state (see ScrollByPixels).
     m_WheelTargetY = 0.0f;

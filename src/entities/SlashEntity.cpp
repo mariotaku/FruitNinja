@@ -800,7 +800,7 @@ void SlashEntity::OnTouchActive(float x, float y) {
         // per-tick TouchDown then sees m_BladeActive==0, calls Reset() (wiping the
         // trail -> a visibly disconnected segment) AND re-advances the disco mod
         // colour -- splitting one swipe into multiple differently-coloured pieces.
-        // ASM-verified: 2026-06-16 v1.6.1 binary @ 0x1ea3d0 (asm-inspector)
+        // ASM-spec v1.6.1 binary @0x001ea3d0: (was ASM-verified; not confirmed by the asm-verify sweep)
         if (m_PointCount > 0) {
             m_BladeActive |= 1;
         }
@@ -889,7 +889,7 @@ void SlashEntity::OnTouchActive(float x, float y) {
 
     // Binary LAB_001ea3d0 (UpdateTouchDown epilogue): re-arm bit0 every tick a
     // TouchDown event arrives so the latch shift sees an active fuse.
-    // ASM-verified: 2026-06-16 v1.6.1 binary @ 0x1ea3d0 (asm-inspector)
+    // ASM-spec v1.6.1 binary @0x001ea3d0: (was ASM-verified; not confirmed by the asm-verify sweep)
     m_BladeActive |= 1;
 }
 
@@ -1083,7 +1083,8 @@ static int s_slashes = 0;
 
 // ---------------------------------------------------------------------------
 // UpdatePoints -- v1.6.1 @ 0x1e6914
-// ASM-verified: 2026-06-15T00:00 v1.6.1 UpdatePoints @ 0x1e6914 (user Ghidra decompile)
+// ASM-spec v1.6.1 UpdatePoints @0x001e6914: (was ASM-verified; not confirmed by the asm-verify sweep)
+// (prior marker note: (user Ghidra decompile))
 //
 // Mod globals (decompiler name -> port global):
 //   ModSlashThickness            -> g_Scale1  (SetModScales p2; default 1.0 @ 0x2D8D78)
@@ -2222,7 +2223,7 @@ void SlashEntity::Update(float dt) {
 // Draw -- Entity vtable slot 5. v1.6.1 SlashEntity::Draw @0x001e6168 is 4 bytes,
 // a single `bx lr`. The blade is rendered by DrawSlice from GameDraw's 16-slot
 // loop instead.
-// ASM-verified: 2026-05-18 v1.6.1 SlashEntity::Draw @ 0x001e6168 (re-analyst)
+// ASM-verified: v1.6.1 SlashEntity::Draw @0x001e6168 hash=d632d0e149c868f9
 // ---------------------------------------------------------------------------
 void SlashEntity::Draw(Renderer& /*r*/) {
 }
@@ -2331,12 +2332,12 @@ void SlashEntity::DrawSlice() {
 
 // ---------------------------------------------------------------------------
 // Init (3-arg binary form) -- v1.6.1 @ 0x1e7a34
-// ASM-verified: 2026-05-18 v1.6.1 binary @ 0x0017C65C (re-analyst)
+// ASM-spec v1.6.1 binary @0x0017c65c: (was ASM-verified; not confirmed by the asm-verify sweep)
 // ---------------------------------------------------------------------------
 void SlashEntity::Init(void* /*unused*/, long /*unused*/, _Vector3<float>* /*unused*/) {
     // 1. Allocate ColLine into m_Col (+0x38).
     m_Col = new ColLine();
-    // ASM-verified: 2026-05-27 v1.6.1 binary @ 0x0017c68c (re-analyst)
+    // ASM-spec v1.6.1 binary @0x0017c68c: (was ASM-verified; not confirmed by the asm-verify sweep)
     flags |= ENT_HAS_COLLISION;
 
     // 2. Reset scale-adjacent float at +0x94.
@@ -2398,7 +2399,7 @@ void SlashEntity::Init(void* /*unused*/, long /*unused*/, _Vector3<float>* /*unu
 // Allocates m_pLeftBuffer/m_pRightBuffer each as (count+2) QUADCUSTOMVERTEX.
 // Binary: 162 * 36 = 5832 bytes per buffer for count=160.
 // Fills elements with zeroed pos/normal.xy, normal.z=1.0, uv=(0,0), white colour.
-// ASM-verified: 2026-05-18 v1.6.1 InitPoints @ 0x1e75d0 (re-analyst)
+// ASM-spec v1.6.1 InitPoints @0x001e75d0: (was ASM-verified; not confirmed by the asm-verify sweep)
 // ---------------------------------------------------------------------------
 void SlashEntity::InitPoints(long count) {
     Colour whiteColour(255, 255, 255, 255);
@@ -2533,7 +2534,7 @@ void SlashEntity::InitModColours()
     g_ModTexture.SetNull();
 }
 
-// ASM-verified: 2026-06-16 v1.6.1 binary @ 0x1e60a8 (re-analyst)
+// ASM-spec v1.6.1 binary @0x001e60a8: (was ASM-verified; not confirmed by the asm-verify sweep)
 // Binary param order: (length, thickness, endThickness, pointScale, flipUD, loop, uvNormalLen)
 // ModSlashLength=p1->g_Scale3, ModSlashThickness=p2->g_Scale1, ModSlashEndThickness=p3->g_Scale2
 void SlashEntity::SetModScales(

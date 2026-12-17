@@ -705,7 +705,7 @@ int AchievementManager::UnlockComboAchievement(int comboLen, int* fruitArr) {
         //   no timer HUD), reject. If comboLen <= 2, reject. If countdown still
         //   running, reject. Only when the Arcade/Zen-timed countdown has hit 0.0f
         //   does the achievement become eligible.
-        // ASM-verified: 2026-08-03 v1.6.1 AchievementManager::UnlockComboAchievement @ 0x001175e8 (re-analyst)
+        // ASM-spec v1.6.1 AchievementManager::UnlockComboAchievement @0x001175e8: (was ASM-verified; not confirmed by the asm-verify sweep)
         // NOTE: the mCountDown null test below is GENUINE, not a port addition. The
         // binary fuses it with the comboLen test at 0x001176c8-0x001176d4:
         //   ldr r3,[r3,#0x184] ; cmp r3,#0x0 ; cmpne r5,#0x2 ; ble reject

@@ -58,7 +58,7 @@ int SPAWNER_INFO::GetRandCount(float waveRevisitCounter) {
     return lo + (int)WaveManager::GetInstance()->GetRandom().Rand32((uint32_t)range);
 }
 
-// ASM-verified: 2026-07-06 v1.6.1 SPAWNER_INFO::ResetDelay @0x0012dfa0 (re-analyst).
+// ASM-verified: v1.6.1 SPAWNER_INFO::ResetDelay @0x0012dfa0 hash=7c0aa80f93149112
 // m_SpawnTimer = max(0, m_Delay + revisit*m_DelayInc). The revisit term is ADDED (vmla).
 void SPAWNER_INFO::ResetDelay(float waveRevisitCounter) {
     float t = m_Delay + waveRevisitCounter * m_DelayInc;
@@ -66,7 +66,7 @@ void SPAWNER_INFO::ResetDelay(float waveRevisitCounter) {
     m_SpawnTimer = t;
 }
 
-// ASM-verified: 2026-07-06 v1.6.1 SPAWNER_INFO::Reset @0x0012dfc8 (re-analyst).
+// ASM-spec v1.6.1 SPAWNER_INFO::Reset @0x0012dfc8: (was ASM-verified; not confirmed by the asm-verify sweep)
 void SPAWNER_INFO::Reset(float waveRevisitCounter) {
     float count = (float)GetRandCount(waveRevisitCounter);
     m_reserved58     = 0;
@@ -119,7 +119,7 @@ void PROBABILITY_OVERIDE::Parse(TiXmlElement* xml) {
 // PROBABILITY_OVERIDE::GetType — binary @ 0x001217e4
 // Picks a random entry from m_TypeQueue[0..m_TypeCount).
 // SelectType() is called once at Reset/NewGame; GetType() is called per-spawn.
-// ASM-verified: 2026-05-18 v1.6.1 binary @ 0x001217e4 (re-analyst)
+// ASM-spec v1.6.1 binary @0x001217e4: (was ASM-verified; not confirmed by the asm-verify sweep)
 int PROBABILITY_OVERIDE::GetType() {
     if (m_TypeCount <= 0) return -1;
     uint32_t idx = WaveManager::GetInstance()->GetRandom().Rand32((uint32_t)m_TypeCount);

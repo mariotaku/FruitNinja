@@ -64,7 +64,7 @@ bool IFile_Direct::Write(const void* src, unsigned long n) {
     return fwrite(src, 1, (size_t)n, m_fp) == n;
 }
 
-// ASM-verified: 2026-06-29 v1.6.1 IFile_Direct::Seek @ 0x00255104 (re-analyst)
+// ASM-spec v1.6.1 IFile_Direct::Seek @0x00255104: (was ASM-verified; not confirmed by the asm-verify sweep)
 // Binary @ IFile vtbl+0x1c (IFile_Direct slot 7) @ 0x00255104
 // whence: 0=SEEK_SET, 1=SEEK_CUR, 2=SEEK_END (matches POSIX / FileSeekMode)
 // Returns 1=success / 0=fail (binary formula: (fseekret>1)?0:(1-fseekret))

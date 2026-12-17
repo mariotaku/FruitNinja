@@ -22,7 +22,7 @@ struct _Matrix44 {
         m[0] = m[5] = m[10] = m[15] = T(1);
     }
 
-    // ASM-verified: 2026-05-06T00:00 v1.6.1 binary @ 0x0019e7a8 (asm-inspector)
+    // ASM-spec v1.6.1 binary @0x0019e7a8: (was ASM-verified; not confirmed by the asm-verify sweep)
     // Parameter order (top, bottom, left, right, near, far, w) matches binary.
     // The `w` argument is DEAD in the binary -- it re-materialises 1.0 into
     // m[15] regardless of the passed value. Port keeps the param for API
@@ -48,7 +48,7 @@ struct _Matrix44 {
         out.m[5]  = T(2) * invTB;
     }
 
-    // ASM-verified: 2026-07-27T14:40Z v1.6.1 _Matrix44<float>::GlobalTranslate44 @ 0x0015d018 (asm-inspector)
+    // ASM-spec v1.6.1 _Matrix44<float>::GlobalTranslate44 @0x0015d018: (was ASM-verified; not confirmed by the asm-verify sweep)
     // col[3] += (tx, ty, tz) -- world-space translate.
     void GlobalTranslate44(T tx, T ty, T tz) {
         m[12] += tx;
@@ -60,7 +60,7 @@ struct _Matrix44 {
         GlobalTranslate44(t.x, t.y, t.z);
     }
 
-    // ASM-verified: 2026-05-06T00:00 v1.6.1 binary @ 0x0019a3d4 (asm-inspector)
+    // ASM-spec v1.6.1 binary @0x0019a3d4: (was ASM-verified; not confirmed by the asm-verify sweep)
     // col[3] += col[0]*tx + col[1]*ty + col[2]*tz -- local-space translate.
     void LocalTranslate44(T tx, T ty, T tz) {
         m[12] += m[0] * tx + m[4] * ty + m[8]  * tz;
@@ -82,7 +82,7 @@ struct _Matrix44 {
         m[8]  *= sz; m[9]  *= sz; m[10] *= sz; m[11] *= sz;
     }
 
-    // ASM-verified: 2026-07-27T14:40Z v1.6.1 _Matrix44<float>::Scale44 @ 0x0015d06c (asm-inspector)
+    // ASM-spec v1.6.1 _Matrix44<float>::Scale44 @0x0015d06c: (was ASM-verified; not confirmed by the asm-verify sweep)
     // Left-multiply by diag(sx,sy,sz,1) -- scales rows 0/1/2 (S*M), which includes
     // the translation elements m[12]/m[13]/m[14]. This is the OPPOSITE side from
     // ApplyScale above (which scales columns, i.e. M*S). This is the primitive
@@ -110,7 +110,7 @@ struct _Matrix44 {
         return r;
     }
 
-    // ASM-verified: 2026-05-06T00:00 v1.6.1 _Matrix44<float>::RotX44(float,float) @ 0x001d7748 (asm-inspector)
+    // ASM-spec v1.6.1 _Matrix44<float>::RotX44(float,float) @0x001d7748: (was ASM-verified; not confirmed by the asm-verify sweep)
     // PRE-multiply by Rot_std_X(+alpha). Per col c, mix m[c*4+1] (row 1)
     // with m[c*4+2] (row 2):
     //   new_row1 = cos*row1 - sin*row2
@@ -124,7 +124,7 @@ struct _Matrix44 {
         }
     }
 
-    // ASM-verified: 2026-05-06T00:00 v1.6.1 _Matrix44<float>::RotY44(float,float) @ 0x001d77cc (asm-inspector)
+    // ASM-spec v1.6.1 _Matrix44<float>::RotY44(float,float) @0x001d77cc: (was ASM-verified; not confirmed by the asm-verify sweep)
     //   new_row0 = cos*row0 + sin*row2
     //   new_row2 = -sin*row0 + cos*row2
     void RotY44(T sinA, T cosA) {
@@ -136,7 +136,7 @@ struct _Matrix44 {
         }
     }
 
-    // ASM-verified: 2026-05-06T00:00 v1.6.1 _Matrix44<float>::RotZ44(float,float) @ 0x0015f3fc (asm-inspector)
+    // ASM-spec v1.6.1 _Matrix44<float>::RotZ44(float,float) @0x0015f3fc: (was ASM-verified; not confirmed by the asm-verify sweep)
     // A 3-arg overload _Matrix44<float>::RotZ44(float,float,_Matrix44&) @0x0016f53c also
     // exists in the binary; not ported (no port-side call site).
     //   new_row0 = cos*row0 - sin*row1

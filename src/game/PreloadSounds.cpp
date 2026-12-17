@@ -22,7 +22,7 @@ static const char* const k_PreloadedSounds[24] = {
     "achievement", "Bonus-count-up", "Pause", "time-up",
 };
 
-// ASM-verified: 2026-05-03T15:05 v1.6.1 PreloadSounds @ 0x0011bb94 (asm-inspector)
+// ASM-spec v1.6.1 PreloadSounds @0x0011bb94: (was ASM-verified; not confirmed by the asm-verify sweep)
 void PreloadSounds() {
     Mortar::SoundManager* sm = &Mortar::SoundManager::GetInstance();
     sm->Initialise(nullptr);

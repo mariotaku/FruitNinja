@@ -53,7 +53,8 @@ public:
     int      m_reservedA0;                       // +0xA0  purpose unknown (write-only)
 
     // +0xA4: RETRY button (binary name misleadingly m_pQuitBtn at +0xA4)
-    // ASM-verified: v1.6.1 GameOverScreen @ 0x001882a0 — +0xA4 = RETRY, +0xB0 = QUIT
+    // ASM-spec v1.6.1 GameOverScreen @0x001882a0: (was ASM-verified; not confirmed by the asm-verify sweep)
+    // (prior marker note: — +0xA4 = RETRY, +0xB0 = QUIT)
     MenuButton*  m_pRetryBtn;                    // +0xA4
 
     HUDControl*  m_pSlotA8;                      // +0xA8

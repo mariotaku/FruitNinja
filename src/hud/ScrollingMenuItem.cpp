@@ -18,7 +18,7 @@
 // DAT_0015b668 = 0.0f (m_Width default). m_Height default = 25.0f (ctor literal).
 // m_Size is loaded from a global Vec3 ptr (zeroed at load time = all 0.0f).
 
-// ASM-verified: 2026-04-29T00:00Z v1.6.1 binary @ 0x0015b5dc (asm-inspector)
+// ASM-spec v1.6.1 binary @0x0015b5dc: (was ASM-verified; not confirmed by the asm-verify sweep)
 ScrollingMenuItem::ScrollingMenuItem()
     : m_pParent(nullptr)
     , m_Colour(0xFFFFFFFF)
@@ -37,7 +37,7 @@ ScrollingMenuItem::ScrollingMenuItem()
     pos.z = 0.0f;
 }
 
-// ASM-verified: 2026-07-04T00:00Z v1.6.1 ScrollingMenuItem::~ScrollingMenuItem @ 0x001b1488 (asm-inspector)
+// ASM-spec v1.6.1 ScrollingMenuItem::~ScrollingMenuItem @0x001b1488: (was ASM-verified; not confirmed by the asm-verify sweep)
 ScrollingMenuItem::~ScrollingMenuItem() {
     if (m_pText != nullptr) {
         delete[] m_pText;
@@ -55,7 +55,7 @@ void ScrollingMenuItem::SetParent(ScrollingMenu* parent) {
     m_pParent = parent;
 }
 
-// ASM-verified: 2026-07-04T00:00Z v1.6.1 ScrollingMenuItem::SetText @ 0x001afb14 (asm-inspector)
+// ASM-spec v1.6.1 ScrollingMenuItem::SetText @0x001afb14: (was ASM-verified; not confirmed by the asm-verify sweep)
 void ScrollingMenuItem::SetText(const char* text) {
     if (m_pText != nullptr) {
         delete[] m_pText;

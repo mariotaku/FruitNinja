@@ -59,7 +59,7 @@ struct MatrixStack {
     void Push();
     void Pop();
 
-    // ASM-verified: 2026-07-27T14:40Z v1.6.1 MatrixStack::Scale @ 0x0015d100 (asm-inspector)
+    // ASM-spec v1.6.1 MatrixStack::Scale @0x0015d100: (was ASM-verified; not confirmed by the asm-verify sweep)
     // LEFT-multiply m_Current by diag(s.x, s.y, s.z, 1) via _Matrix44<float>::Scale44
     // (S*M), then ++Version. Rows 0/1/2 are scaled, INCLUDING the translation
     // elements m[12]/m[13]/m[14] -- an already-translated matrix has its translation
@@ -68,7 +68,7 @@ struct MatrixStack {
     // Called from MenuButton::Draw's sparkle-ring block @0x0019cca4.
     void Scale(const _Vector3<float>& s);
 
-    // ASM-verified: 2026-07-27T14:40Z v1.6.1 MatrixStack::Translate @ 0x0015d040 (asm-inspector)
+    // ASM-spec v1.6.1 MatrixStack::Translate @0x0015d040: (was ASM-verified; not confirmed by the asm-verify sweep)
     // World-space offset added to the translation column (T*M).
     void Translate(const _Vector3<float>& t);
 

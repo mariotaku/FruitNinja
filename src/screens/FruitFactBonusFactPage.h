@@ -11,7 +11,7 @@
 //   +0x98..+0xBB : 0x24 bytes padding (no named fields beyond base)
 //   total: 0xBC
 //
-// ASM-verified: v1.6.1 FruitFactBonusFactPage @ 0x001743b8
+// ASM-spec v1.6.1 FruitFactBonusFactPage @0x001743b8: (was ASM-verified; not confirmed by the asm-verify sweep)
 //
 
 #include "FruitFactPage.h"
@@ -30,7 +30,7 @@ public:
 
 private:
     // +0x98..+0xBB: 0x24 bytes padding (no named fields in binary beyond base)
-    // ASM-verified: v1.6.1 FruitFactBonusFactPage @ 0x001743b8
+    // ASM-spec v1.6.1 FruitFactBonusFactPage @0x001743b8: (was ASM-verified; not confirmed by the asm-verify sweep)
     uint8_t _pad[0x24];
 };
 

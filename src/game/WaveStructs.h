@@ -95,7 +95,8 @@ struct SPAWNER_INFO {
         , m_VelXScale(1.0f), m_VelYScale(1.0f)
         , m_HorizMin(-1.0f), m_HorizMax(1.0f)
         , m_SpawnType(PLACEMENT_BOTTOM)
-        // ASM-verified: v1.6.1 SPAWNER_INFO::SPAWNER_INFO @0x00122ec4 sets m_SpawnMin=0.0, m_SpawnMax=0.0
+        // ASM-spec v1.6.1 SPAWNER_INFO::SPAWNER_INFO @0x00122ec4: (was ASM-verified; not confirmed by the asm-verify sweep)
+        // (prior marker note: sets m_SpawnMin=0.0, m_SpawnMax=0.0)
         , m_SpawnMin(0.0f), m_MinGrowthInc(0.0f), m_SpawnMax(0.0f)
         , m_GrowthInc(0.0f)
         , m_Delay(0.0f), m_DelayInc(0.0f)
@@ -178,7 +179,8 @@ struct WaveInfo {
     // +0x3c: "chance" attr (selection weight)
     int                      m_Chance;           // +0x3c
     // +0x40: running copy of m_Chance; ResetWaveChances writes +0x40 = +0x3c
-    // ASM-verified: v1.6.1 WaveManager::ResetWaveChances @0x0012b8c0 writes +0x40 = +0x3c.
+    // ASM-spec v1.6.1 WaveManager::ResetWaveChances @0x0012b8c0: (was ASM-verified; not confirmed by the asm-verify sweep)
+    // (prior marker note: writes +0x40 = +0x3c.)
     // NOTE: WaveInfo::WaveInfo(DefaultWaveInfo*) @0x0012a9f0 does NOT write +0x40; it is
     // seeded to m_Chance either by ResetWaveChances or by WaveManager::Init post-parse.
     // Replaces former port-tail field m_CurrentMax (which was off-struct).
@@ -186,7 +188,8 @@ struct WaveInfo {
     // +0x44: "chanceRegrowth" attr
     float                    m_ChanceRegrowth;   // +0x44
     // +0x48: running copy of m_ChanceRegrowth; ResetWaveChances writes +0x48 = +0x44
-    // ASM-verified: v1.6.1 WaveManager::ResetWaveChances @0x0012b87c; type is float (0x3e800000 = 0.25)
+    // ASM-spec v1.6.1 WaveManager::ResetWaveChances @0x0012b87c: (was ASM-verified; not confirmed by the asm-verify sweep)
+    // (prior marker note: ; type is float (0x3e800000 = 0.25))
     // Replaces former port-tail field m_CurrentRegrowth (which was off-struct).
     float                    m_CurrentRegrowth;  // +0x48
     // +0x4c: "games"/"gamesMin" attr
@@ -223,7 +226,7 @@ struct WaveInfo {
         , m_NextWaveDelay(2.0f), m_NextWaveDelayInc(0.0f)
         , m_NextWaveWait(0.0f), m_reserved2c(0.0f)
         , m_NextWaveWaitSpInc(0.0f)
-        // ASM-verified: 2026-07-06 v1.6.1 WaveInfo::WaveInfo(DefaultWaveInfo*) @0x0012a9f0 (re-analyst):
+        // ASM-spec v1.6.1 WaveInfo::WaveInfo(DefaultWaveInfo*) @0x0012a9f0: (was ASM-verified; not confirmed by the asm-verify sweep)
         // the ctor stores flM_RevisitCounter = 0.0 (not 1.0). ResetWaveChances @0x0012b8c0 later
         // sets it to 1.0 at Reset; the ctor default is 0.0.
         , m_RevisitCounter(0.0f)
@@ -248,7 +251,8 @@ struct WaveInfo {
 };
 
 // DEFAULT_WAVE_INFO — size 0x40 (64 bytes), stored at WaveManager+0xdc per mode.
-// ASM-verified: 2026-07-06 v1.6.1 DefaultWaveInfo::Reset @0x00126fa8 (re-analyst) -- writes all defaults.
+// ASM-spec v1.6.1 DefaultWaveInfo::Reset @0x00126fa8: (was ASM-verified; not confirmed by the asm-verify sweep)
+// (prior marker note: (re-analyst) -- writes all defaults.)
 // WaveInfo::WaveInfo(DefaultWaveInfo*) @0x0012a9f0 copies these into per-wave WaveInfos.
 struct DEFAULT_WAVE_INFO {
     int     m_WaveChance;            // +0x00 XML "waveChance"           default 10

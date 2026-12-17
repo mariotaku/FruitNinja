@@ -171,7 +171,7 @@ public:
     bool operator!=(decltype(nullptr)) const noexcept { return m_bEmpty == 0; }
 
     // Delegate equality — used by EventN::operator-= / UnRegister via DelegateEqual().
-    // ASM-verified: 2026-06-24 v1.6.1 Mortar::Delegate0<void>::operator== @ 0x00167530
+    // ASM-spec v1.6.1 Mortar::Delegate0<void>::operator== @0x00167530: (was ASM-verified; not confirmed by the asm-verify sweep)
     //   (wrapper: a==b->true / b-null->false guards) + BaseDelegate::operator== @ 0x001674e0
     //   (GetTypeID@vt+0x10, Compare@vt+0x14) (asm-inspector):
     //   if (a->GetTypeID() != b->GetTypeID()) return false;  // vtable+0x10
@@ -216,7 +216,7 @@ public:
     static Delegate Noop() noexcept { return Delegate(); }
 
 private:
-    // ASM-verified: 2026-07-31T00:00Z v1.6.1 Mortar::Delegate1<bool,InputEvent*>::Call @ 0x002757d4 (asm-inspector)
+    // ASM-spec v1.6.1 Mortar::Delegate1<bool,InputEvent*>::Call @0x002757d4: (was ASM-verified; not confirmed by the asm-verify sweep)
     //   With this order the port's out-of-line Delegate1<bool,InputEvent*>::operator()
     //   compiles to `ldrb [r0,#32]; cmp #0; ...; ldr ip,[r3]; ldr r3,[ip,#12]; blx r3`
     //   — the `ldr r3,[r3,#0xc]` now matches the binary instruction for instruction.
@@ -344,7 +344,7 @@ namespace Mortar {
 // Each shim wraps the variadic Mortar::Delegate so it inherits all the
 // templated callable-construction. Same 36-byte ABI as Delegate.
 
-// ASM-verified: 2026-06-21T00:00Z v1.6.1 Mortar::Delegate0<void> {ctor@0x15d2a8, Resolve@0x15d298, Delete@0x15d2bc, operator()@0x15f490, CopyConstruct@0x15d604} -- inline object at +0x00 (vptr), m_bInline@0x20 (0=inline/1=heap-empty), size 0x24 (asm-inspector)
+// ASM-spec (was ASM-verified; not checkable by markers.py): 2026-06-21T00:00Z v1.6.1 Mortar::Delegate0<void> {ctor@0x15d2a8, Resolve@0x15d298, Delete@0x15d2bc, operator()@0x15f490, CopyConstruct@0x15d604} -- inline object at +0x00 (vptr), m_bInline@0x20 (0=inline/1=heap-empty), size 0x24 (asm-inspector)
 template<typename Ret>
 class Delegate0 {
     Delegate<Ret()> m_d;

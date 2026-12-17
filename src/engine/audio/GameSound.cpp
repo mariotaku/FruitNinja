@@ -43,7 +43,7 @@ GameSound::~GameSound() {
     }
 }
 
-// ASM-verified: 2026-07-31T00:00Z v1.6.1 GameSound::FindFree @ 0x00151a7c (asm-inspector)
+// ASM-spec v1.6.1 GameSound::FindFree @0x00151a7c: (was ASM-verified; not confirmed by the asm-verify sweep)
 // First-fit, and ONLY first-fit: scan slots 0..31 (stride 0x3c, isFree at slot+0x08 =
 // this+0x10), return the first index whose isFree is non-zero, else -1. There is no
 // second predicate -- the binary never inspects id, sound, pausedBySystem or volume,
@@ -67,7 +67,7 @@ int GameSound::FindFree() {
     return -1;
 }
 
-// ASM-verified: 2026-07-24T00:00Z v1.6.1 GameSound::SFXPlay @0x00151d04 (asm-inspector)
+// ASM-spec v1.6.1 GameSound::SFXPlay @0x00151d04: (was ASM-verified; not confirmed by the asm-verify sweep)
 // s0 is an ATTENUATION term, not raw volume: finalVol = (1 - (1-master)*s0) * s1. So s0=0.0 => full volume.
 // DIFFERS: binary v1.6.1 GameSound::SFXPlay @0x00151d04 calls SoundManager::SFXPlay(name, 0, NULL, 0x40, -1);
 //          port simplifies to 2-arg form. Mirror of the marker in MortarSound.cpp::Play.

@@ -263,7 +263,7 @@ void ScoreControl::Update(float dt) {
     // m_LastDigitCount against Fruit::s_consecutiveType (g_ComboFruitType), not digitsActive;
     // on mismatch-then-decay-to-zero it captures g_ComboFruitType (read at function entry),
     // not the digit count. digitsActive/g_ComboCount stays the loop bound / m_DigitCount source.
-    if (game_work.gameMode == GAME_MODE_COMBO /* ASM-verified: == 1 at 0x001585A8 */) {
+    if (game_work.gameMode == GAME_MODE_COMBO /* ASM-spec (was ASM-verified; not checkable by markers.py): == 1 at 0x001585A8 */) {
         if (g_ComboFruitType == m_LastDigitCount) {
             for (int i = 0; i < digitsActive; i++) {
                 m_DigitAlpha[i] += 6.0f * dt;
@@ -695,7 +695,7 @@ void ScoreControl::PreDraw(float* /*hudScale*/) {
     }
 }
 
-// ASM-verified: 2026-05-13 v1.6.1 ScoreControl::AddMultipliyer @ 0x001abc68 (re-analyst).
+// ASM-spec v1.6.1 ScoreControl::AddMultipliyer @0x001abc68: (was ASM-verified; not confirmed by the asm-verify sweep)
 // Body is a single `bx lr` -- returns r0 (= the int arg) unchanged. No
 // internal callers in the shipping binary; the multiplier path is owned
 // by ScoreMultiplyerBoard. Kept here only so the port's symbol table
